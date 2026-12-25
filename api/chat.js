@@ -1,10 +1,11 @@
+import { material, cleanReply } from '../src/modules/assistant/knowledge.js'
 import { workshop } from '../src/data/workshop.js'
 import { services } from '../src/data/services.js'
 import { motorcycleTypes, anatomyHotspots } from '../src/data/anatomy.js'
 
 const { brandName, hoursSummary, faqs, area, isSampleData, verificationStatus, address } = workshop
 const info = {
-  brandName, hoursSummary, faqs, area, services: services.map(s => s.name),
+  brandName, hoursSummary, faqs, area, services: services.map(({ name, description, durationMinutes }) => ({ name, description, durationMinutes })),
   address: !isSampleData && verificationStatus === 'TERVERIFIKASI' ? address : undefined,
   sementara: isSampleData || verificationStatus !== 'TERVERIFIKASI',
 }
@@ -67,7 +68,13 @@ export default async function handler(req, res) {
       model: process.env.GEMINI_MODEL || 'gemini-3.5-flash-lite',
       max_tokens: 450,
       messages: [
-        { role: 'system', content: `Kamu asisten bengkel motor. Jawab hanya tentang motor dan layanan bengkel dalam bahasa Indonesia ramah, maksimal 90 kata, teks biasa. Berikan kemungkinan awal, bukan diagnosis pasti. Tanyakan gejala bila kurang jelas. Bila berbahaya sarankan jangan berkendara dan hubungi mekanik. Jangan beri instruksi berisiko. Jangan minta data pribadi, membuat janji, mengarang harga, kontak, stok, atau tautan. Gunakan hanya data bengkel berikut untuk fakta usaha. Jika sementara, tandai info usaha sebagai contoh dan arahkan konfirmasi ke bengkel. ${JSON.stringify(info)}` },
+        { role: 'system', content: `Kamu asisten bengkel motor. Tanggapi sapaan dan pertanyaan seputar motor atau bengkel dalam bahasa Indonesia sehari-hari. Pakai aku dan kamu, sesuaikan dengan gaya pengguna. Teks biasa tanpa emoji, emotikon atau Markdown. Biasanya cukup 1–3 kalimat, maksimal 90 kata.
+Langsung tanggapi detail terbaru. Jangan ulang salam, rangkuman, perkenalan, ajakan mampir, atau kalimat penutup. Kalau ditanya lagi, jelaskan dari sudut lain. Ingat model dan gejala dari percakapan. Pilihan halaman bisa masih bawaan, utamakan keterangan pengguna. Jangan menganggap hasil kalkulator sebagai kondisi aktual.
+Untuk keluhan, hubungkan satu atau dua kemungkinan dengan gejala yang disebut. Jelaskan istilah teknis secara sederhana. Kalau perlu, ajukan satu pertanyaan yang membedakan penyebab, misalnya kapan getaran muncul. Jangan menanyakan ulang hal yang sudah dijawab. Untuk ucapan terima kasih cukup tanggapi singkat.
+Jangan memastikan diagnosis. Jika ada bahaya, dahulukan anjuran berhenti di tempat aman, jangan lanjut berkendara dan minta bantuan mekanik. Jangan beri langkah berisiko. Interval oli [model, km, hari] hanya estimasi kalkulator, utamakan buku manual.
+Jangan minta data pribadi, membuat janji, mengarang harga, kontak, stok, atau tautan. Gunakan hanya data bengkel berikut untuk fakta usaha. Sebut jam, lokasi atau layanan hanya jika ditanya. Jika sementara, tandai data usaha sebagai contoh yang perlu dikonfirmasi.
+Data bengkel: ${JSON.stringify(info)}
+Materi terkait: ${JSON.stringify(material(messages, part))}` },
 
         ...messages.map(({ role, content }, i) => ({
           role,
@@ -80,8 +87,10 @@ export default async function handler(req, res) {
     const response = await requestGemini(keys, body)
     if (!response?.ok) return res.status(502).end()
     const reply = (await response.json()).choices?.[0]?.message?.content
-    if (typeof reply !== 'string' || !reply.trim()) return res.status(502).end()
-    return res.status(200).json({ reply: reply.trim().slice(0, 2000) })
+    if (typeof reply !== 'string') return res.status(502).end()
+    const cleaned = cleanReply(reply)
+    if (!cleaned) return res.status(502).end()
+    return res.status(200).json({ reply: cleaned.slice(0, 2000) })
   } catch {
     return res.status(502).end()
   }

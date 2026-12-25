@@ -42,3 +42,24 @@ for (const [name, statuses, expected, code] of [
     assert.deepEqual(res.data, code === 200 ? { reply: 'OK' } : undefined)
   })
 }
+
+import { cleanReply, material } from '../src/modules/assistant/knowledge.js'
+import { localAnswer } from '../src/modules/assistant/chat.js'
+
+test('remove emoji sequences without changing mileage', () => {
+  assert.equal(cleanReply('**2.000 km** \u{1F44D}\u{1F3FD} \u{1F1EE}\u{1F1E9}'), '2.000 km')
+})
+
+test('short follow-up retains the oil topic and model reference', () => {
+  const data = material([{role:'user',content:'oli NMAX'}, {role:'assistant',content:'Berapa km?'}, {role:'user',content:'2500'}])
+  assert.ok(data.oil.some(([model]) => model.includes('NMAX')))
+  assert.ok(!material([{role:'user',content:'rem bunyi'}]).oil)
+})
+
+test('local follow-up adds signs instead of repeating the first response', () => {
+  const first = localAnswer('matic getar', {}, {})
+  const next = localAnswer('cuma pas awal', {}, {}, [first])
+  assert.equal(next.suggestion.partId, 'penggerak')
+  assert.notEqual(next.content, first.content)
+  assert.equal(localAnswer('makasih', {}, {}).content, 'Sama-sama.')
+})

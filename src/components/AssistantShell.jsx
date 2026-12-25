@@ -32,7 +32,7 @@ export default function AssistantShell({
     setMessages(next)
     setDraft('')
     setPending(true)
-    const answer = localAnswer(content, workshop, activeContext)
+    const answer = localAnswer(content, workshop, activeContext, messages)
     try {
       answer.content = await ask(next, activeContext)
       answer.ai = true
@@ -105,10 +105,10 @@ export default function AssistantShell({
               <div key={index} className="rounded-xl rounded-tl-sm bg-[var(--color-workshop-bg)] p-3">
                 <p className="mb-1 text-xs font-semibold text-[var(--color-workshop-steel)]">{message.ai ? 'Asisten AI' : 'Panduan lokal'}</p>
                 <p className="whitespace-pre-line wrap-anywhere">{message.content}</p>
-                <button className="mt-2 text-left text-xs font-semibold underline underline-offset-4"
+                {message.label && <button className="mt-2 text-left text-xs font-semibold underline underline-offset-4"
                   onClick={() => { close(); onApplySuggestion?.(message.suggestion) }}>
                   {message.label} →
-                </button>
+                </button>}
               </div>
             ))}
             {pending && <p role="status">Sedang menjawab…</p>}

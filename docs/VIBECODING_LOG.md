@@ -71,3 +71,7 @@ Tujuannya mencatat **bagaimana tim mengarahkan AI secara terstruktur untuk memec
 
 ### [2026-12-25] Tahap 7 — Kompatibilitas nama kunci
 - Mendukung nomor kunci dengan dan tanpa garis bawah agar sesuai konfigurasi produksi. Uji simulasi lulus.
+
+### [2026-12-25] Tahap 8 — Percakapan konsultasi
+- Memilih materi anatomi dan interval oli sesuai topik percakapan, menambahkan penjelasan layanan, serta mengatur jawaban singkat tanpa emoji. Sumber edukasi tetap perlu ditinjau mekanik.
+- Menambah uji konteks lanjutan, respons lokal dan penyaringan emoji. Sepuluh pengujian serta build lulus.

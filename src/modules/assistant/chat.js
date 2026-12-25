@@ -1,6 +1,13 @@
+import { topic } from './knowledge.js'
 import { anatomyHotspots } from '../../data/anatomy.js'
 
-export function localAnswer(text, workshop, context) {
+export function localAnswer(text, workshop, context, history = []) {
+  const previous = history.at(-1)
+  const plain = content => ({ content })
+  if (/^(makasih|terima kasih|thanks|oke|sip)\b/i.test(text.trim()) && text.trim().split(/\s+/).length <= 2)
+    return plain(previous?.content === 'Sama-sama.' ? 'Semoga membantu.' : 'Sama-sama.')
+  if (/^(hai|halo|hi|pagi|siang|malam)[!. ]*$/i.test(text.trim()))
+    return plain(previous ? 'Ada yang mau kamu tanyakan lagi?' : 'Hai, motornya lagi kenapa?')
   const link = (content, label, sectionId, extra) => ({
     content, label, suggestion: { sectionId, ...extra },
   })
@@ -20,19 +27,22 @@ export function localAnswer(text, workshop, context) {
     return link((context.oilStatus?.valid ? 'Hasil kalkulator: ' + context.oilStatus.statusLabel + '. ' : '') +
       'Cek jadwal berdasarkan model, kilometer dan waktu sejak ganti oli terakhir. Ikuti buku manual motor untuk interval resminya.', 'Cek jadwal oli', 'cek-oli')
 
-  const id = [
-    [/rem|cakram|tromol/i, 'rem'], [/\bban\b|bocor ban/i, 'ban'], [/lampu|sein/i, 'lampu'],
-    [/aki\b|starter|kelistrikan/i, 'aki_kelistrikan'], [/getar|gredek|cvt|rantai|kopling|tarikan/i, 'penggerak'],
-  ].find(([pattern]) => pattern.test(text))?.[1] || (/ini|tadi/i.test(text) && context.selectedPart?.id)
+  const id = topic(text) || (/ini|tadi|cuma|pas |waktu|kadang|kalau/i.test(text) &&
+    (previous?.suggestion?.partId || context.selectedPart?.id))
   const base = anatomyHotspots.find(p => p.id === id)
   if (base) {
-    const vehicleType = /ma[tt]?ic|matik|cvt/i.test(text) ? 'matic' : /bebek/i.test(text) ? 'bebek' : /sport/i.test(text) ? 'sport' : context.vehicleType
+    const vehicleType = /ma[tt]?ic|matik|cvt/i.test(text) ? 'matic' : /bebek/i.test(text) ? 'bebek' : /sport/i.test(text) ? 'sport' : previous?.suggestion?.vehicleType || context.vehicleType || 'matic'
     const part = base.byVehicleType?.[vehicleType] || base
-    return link('Kemungkinan pada ' + part.label + ': ' + part.commonIssues.slice(0, 2).join(' ') +
+    const followUp = previous?.suggestion?.partId === id && !previous.ai
+    const detail = followUp
+      ? 'Yang juga perlu diperhatikan pada ' + part.label + ': ' + part.replacementSigns.slice(0, 2).join(' ')
+      : part.commonIssues.slice(0, 2).join(' ')
+    return link(detail +
       ' Jika motor terasa tidak aman, jangan dikendarai. Minta mekanik memeriksanya.',
       'Lihat ' + part.label, 'anatomi', { partId: id, vehicleType })
   }
-  return info('Aku bisa bantu soal rem, ban, aki, lampu, tarikan, oli, biaya atau jam buka. Untuk keluhan lain, konsultasikan langsung dengan mekanik.')
+  if (previous) return plain('Aku belum bisa memastikan dari panduan lokal. Coba sebut bagian yang bermasalah, misalnya rem, aki, atau tarikan motor.')
+  return plain('Aku bisa bantu soal rem, ban, aki, lampu, tarikan, oli, biaya atau jam buka. Untuk keluhan lain, konsultasikan langsung dengan mekanik.')
 }
 
 export async function ask(messages, context) {
