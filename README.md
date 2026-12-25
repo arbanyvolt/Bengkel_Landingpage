@@ -39,3 +39,11 @@ npm run preview  # pratinjau hasil build produksi
 ## Disclaimer Keselamatan & Data
 
 Seluruh panduan teknis, tanda kerusakan, dan interval ganti oli di website bersifat **edukasi & estimasi awal**, bukan pengganti diagnosa fisik oleh mekanik profesional.
+
+## Tanya Motor di Vercel
+
+Gunakan root proyek yang memuat package.json dan api/chat.js. Di Settings → Environment Variables, tambahkan `nibie_tes` untuk Production (dan Preview jika diperlukan), lalu deploy ulang. Alternatif nama variabel adalah `NIBIE_API_KEY`. Simpan hanya di server tanpa awalan VITE_. Model bawaan `qwen3.8-flash` dapat diganti melalui `NIBIE_MODEL`.
+
+`npm run dev` hanya menjalankan antarmuka dengan panduan lokal. Untuk menguji function gunakan Vercel Dev atau deployment Preview. Buka Tanya Motor, kirim pertanyaan dan cek label Asisten AI. Panduan lokal muncul jika kunci belum tersedia, permintaan gagal atau waktu tunggu habis.
+
+Hingga tujuh pesan terakhir dan pilihan motor, komponen serta status oli dikirim ke Nibie untuk menjawab pertanyaan. Hindari data pribadi. Sebelum publikasi, verifikasi data contoh di src/data/workshop.js dan atur pembatasan permintaan untuk /api/chat di Vercel agar pemakaian API terkendali.

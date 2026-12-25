@@ -1,20 +1,7 @@
-import { useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
+import { ask, localAnswer } from '../modules/assistant/chat.js'
 import { MessageSquare, X, Wrench, Send } from 'lucide-react'
 
-/**
- * AssistantShell — Kerangka / Layout Plug-and-Play untuk Fitur Chatbot / Asisten Motor
- *
- * KONTRAK INTEGRASI (UNTUK REKAN TIM):
- * - File UI/logika lanjutan silakan dikembangkan di `src/modules/assistant/` dan dipasang di sini.
- * - Props yang disediakan oleh `App.jsx`:
- *   @param {object} workshop - Data tunggal dari `src/data/workshop.js`
- *   @param {{ vehicleType: string, selectedPart: object|null, oilStatus: object|null }} activeContext
- *   @param {(suggestion: { vehicleType?: string, partId?: string, sectionId?: string }) => void} onApplySuggestion
- *
- * ATURAN KEAMANAN:
- * - JANGAN menaruh API key LLM di kode frontend atau repo GitHub publik!
- * - Jika menggunakan AI eksternal, wajib lewat Vercel Serverless Function + fallback lokal.
- */
 export default function AssistantShell({
   workshop,
   activeContext = {},
@@ -22,32 +9,48 @@ export default function AssistantShell({
 }) {
   const [open, setOpen] = useState(false)
 
-  const quickPrompts = [
-    {
-      label: 'Motor matic getar pas tarikan awal',
-      suggestion: { vehicleType: 'matic', partId: 'penggerak', sectionId: 'anatomi' },
-    },
-    {
-      label: 'Kapan harus ganti oli motor saya?',
-      suggestion: { sectionId: 'cek-oli' },
-    },
-    {
-      label: 'Tanda kampas rem sudah harus diganti',
-      suggestion: { partId: 'rem', sectionId: 'anatomi' },
-    },
-    {
-      label: 'Cek jam buka & konsultasi WhatsApp',
-      suggestion: { sectionId: 'info-bengkel' },
-    },
-  ]
+  const [draft, setDraft] = useState('')
+  const [messages, setMessages] = useState([])
+  const [pending, setPending] = useState(false)
+  const log = useRef(null)
+  const launcher = useRef(null)
+  const quickPrompts = ['Motor matic getar pas tarikan awal', 'Kapan harus ganti oli?', 'Tanda kampas rem aus', 'Jam buka bengkel']
+
+  useEffect(() => {
+    if (open) log.current.scrollTop = log.current.scrollHeight
+  }, [open, messages, pending])
+
+  function close() {
+    setOpen(false)
+    launcher.current.focus()
+  }
+
+  async function send(value) {
+    const content = value.trim()
+    if (!content || pending) return
+    const next = [...messages, { role: 'user', content }]
+    setMessages(next)
+    setDraft('')
+    setPending(true)
+    const answer = localAnswer(content, workshop, activeContext)
+    try {
+      answer.content = await ask(next, activeContext)
+      answer.ai = true
+    } catch {
+      answer.ai = false
+    } finally {
+      setMessages([...next, { ...answer, role: 'assistant' }])
+      setPending(false)
+    }
+  }
 
   return (
-    <div className="fixed right-4 bottom-4 z-40 flex flex-col items-end gap-3">
+    <div className="fixed right-4 bottom-4 z-[60] flex flex-col items-end gap-3">
       {open && (
         <section
-          role="dialog"
+          role="dialog" onKeyDown={e => { if (e.key === 'Escape') close() }}
           aria-label="Asisten Konsultasi Motor"
-          className="flex h-[440px] w-[min(92vw,360px)] flex-col overflow-hidden rounded-2xl border border-[var(--color-workshop-line)] bg-[var(--color-workshop-surface)] shadow-2xl"
+          className="flex h-[min(540px,calc(100dvh-96px))] w-[min(92vw,360px)] flex-col overflow-hidden rounded-2xl border border-[var(--color-workshop-line)] bg-[var(--color-workshop-surface)] shadow-2xl"
         >
           {/* Header */}
           <header className="flex items-center justify-between bg-[var(--color-workshop-steel)] px-4 py-3 text-white">
@@ -62,7 +65,7 @@ export default function AssistantShell({
             </div>
             <button
               type="button"
-              onClick={() => setOpen(false)}
+              onClick={close}
               aria-label="Tutup asisten"
               className="rounded-lg p-1.5 text-white/80 transition hover:bg-white/15 hover:text-white"
             >
@@ -70,21 +73,14 @@ export default function AssistantShell({
             </button>
           </header>
 
-          {/* Body Slot — area implementasi rekan tim */}
-          <div className="flex-1 space-y-3 overflow-y-auto p-4 text-sm">
-            <div className="rounded-xl rounded-tl-sm bg-[var(--color-workshop-bg)] p-3 text-[var(--color-workshop-ink)]">
-              <p className="font-medium">Halo! Ini kerangka Asisten Konsultasi Motor.</p>
-              <p className="mt-1 text-xs leading-relaxed text-[var(--color-workshop-muted)]">
-                Logika percakapan akan diintegrasikan rekan tim di{' '}
-                <code>src/modules/assistant/</code>. Sementara ini, klik topik cepat di bawah untuk langsung melompat ke fitur terkait.
-              </p>
-              <p className="mt-2 text-[11px] text-[var(--color-workshop-steel)]">
-                Konteks aktif: <strong>{activeContext?.vehicleType || 'matic'}</strong>
-                {activeContext?.selectedPart?.label ? ` · ${activeContext.selectedPart.label}` : ''}
-                {activeContext?.oilStatus?.valid ? ` · Oli: ${activeContext.oilStatus.statusLabel}` : ''}
+          <div ref={log} role="log" className="flex-1 space-y-3 overflow-y-auto overscroll-contain p-4 text-sm">
+            <div className="rounded-xl rounded-tl-sm bg-[var(--color-workshop-bg)] p-3">
+              <p>Halo! Ada keluhan apa dengan motormu? Ceritakan gejalanya dan kapan muncul.</p>
+              <p className="mt-2 text-xs text-[var(--color-workshop-steel)]">
+                Motor {activeContext.vehicleType} {activeContext.selectedPart?.label}
               </p>
             </div>
-
+            {!messages.length &&
             <div className="space-y-1.5">
               <p className="text-[11px] font-semibold tracking-wide text-[var(--color-workshop-muted)] uppercase">
                 Topik Cepat
@@ -92,41 +88,53 @@ export default function AssistantShell({
               <div className="flex flex-wrap gap-1.5">
                 {quickPrompts.map((item) => (
                   <button
-                    key={item.label}
+                    key={item}
                     type="button"
-                    onClick={() => {
-                      onApplySuggestion?.(item.suggestion)
-                      setOpen(false)
-                    }}
+                    onClick={() => send(item)}
                     className="rounded-full border border-[var(--color-workshop-line)] bg-white px-3 py-1.5 text-left text-xs text-[var(--color-workshop-ink)] transition hover:border-[var(--color-workshop-accent)] hover:text-[var(--color-workshop-accent)]"
                   >
-                    {item.label}
+                    {item}
                   </button>
                 ))}
               </div>
             </div>
+            }
+            {messages.map((message, index) => message.role === 'user' ? (
+              <p key={index} className="ml-auto w-fit max-w-[90%] rounded-xl rounded-tr-sm bg-[var(--color-workshop-steel)] px-3 py-2 text-white wrap-anywhere">{message.content}</p>
+            ) : (
+              <div key={index} className="rounded-xl rounded-tl-sm bg-[var(--color-workshop-bg)] p-3">
+                <p className="mb-1 text-xs font-semibold text-[var(--color-workshop-steel)]">{message.ai ? 'Asisten AI' : 'Panduan lokal'}</p>
+                <p className="whitespace-pre-line wrap-anywhere">{message.content}</p>
+                <button className="mt-2 text-left text-xs font-semibold underline underline-offset-4"
+                  onClick={() => { close(); onApplySuggestion?.(message.suggestion) }}>
+                  {message.label} →
+                </button>
+              </div>
+            ))}
+            {pending && <p role="status">Sedang menjawab…</p>}
           </div>
-
-          {/* Input Slot (placeholder non-aktif hingga logika terpasang) */}
           <footer className="border-t border-[var(--color-workshop-line)] bg-white p-3">
-            <div className="flex items-center gap-2">
+            <form className="flex items-center gap-2" onSubmit={e => { e.preventDefault(); send(draft) }}>
               <input
-                type="text"
-                disabled
-                placeholder="Tulis keluhan motor (segera terhubung)..."
-                className="flex-1 rounded-xl border border-[var(--color-workshop-line)] bg-[var(--color-workshop-bg)] px-3 py-2 text-xs text-[var(--color-workshop-muted)] outline-none"
+                autoFocus
+                aria-label="Keluhan motor"
+                maxLength={600}
+                value={draft}
+                onChange={e => setDraft(e.target.value)}
+                placeholder="Tulis keluhan motor…"
+                className="min-w-0 flex-1 rounded-xl border border-[var(--color-workshop-line)] px-3 py-2 text-base"
               />
               <button
-                type="button"
-                disabled
+                type="submit"
+                disabled={pending || !draft.trim()}
                 aria-label="Kirim pesan"
-                className="flex h-9 w-9 items-center justify-center rounded-xl bg-[var(--color-workshop-steel)] text-white opacity-50"
+                className="flex h-9 w-9 items-center justify-center rounded-xl bg-[var(--color-workshop-steel)] text-white disabled:opacity-50"
               >
                 <Send className="h-4 w-4" />
               </button>
-            </div>
+            </form>
             <p className="mt-1.5 text-center text-[10px] text-[var(--color-workshop-muted)]">
-              Edukasi awal — diagnosa pasti tetap dikonfirmasi mekanik bengkel.
+              Pesan dapat diproses AI Nibie. Hindari data pribadi. Diagnosis perlu pemeriksaan mekanik.
             </p>
           </footer>
         </section>
@@ -134,6 +142,8 @@ export default function AssistantShell({
 
       <button
         type="button"
+        ref={launcher}
+        aria-expanded={open}
         onClick={() => setOpen((v) => !v)}
         className="inline-flex items-center gap-2 rounded-full bg-[var(--color-workshop-accent)] px-4 py-3 text-sm font-semibold text-white shadow-lg transition hover:bg-[var(--color-workshop-accent-hover)] active:scale-[0.98]"
       >

@@ -52,3 +52,8 @@ Tujuannya mencatat **bagaimana tim mengarahkan AI secara terstruktur untuk memec
 - **Hasil Teknis:** [File berubah & fungsi yang berjalan]
 - **Validasi & Koreksi Manusia:** [Apa yang dicek manual di HP/Desktop atau dikonfirmasi ke pemilik bengkel]
 ```
+
+### [2026-12-25] Tahap 3 — Tanya Motor
+- Mengaktifkan percakapan dan topik cepat dengan konteks motor, tautan ke fitur terkait, serta panduan lokal saat Nibie gagal.
+- Menambahkan Vercel Function api/chat.js untuk validasi pesan dan akses Nibie dengan rahasia sisi server.
+- Build berhasil. Uji Chrome 360×740, 390×844 dan 1440×900 tanpa luapan horizontal. Uji respons AI simulasi, fallback lokal dan navigasi oli berhasil. Uji langsung dengan kunci Vercel dan validasi mekanik masih diperlukan.
