@@ -64,6 +64,8 @@ export default function OilCalculatorSection({
 
   const currentSchedule = oilSchedules[vehicleType] || oilSchedules.matic
 
+  const selectedModel = currentSchedule.models.find(m => m.id === modelId) || currentSchedule.models[0]
+
   // Ensure selected model always belongs to current vehicleType
   useEffect(() => {
     const exists = currentSchedule.models.some((m) => m.id === modelId)
@@ -133,13 +135,13 @@ export default function OilCalculatorSection({
       <div className="mx-auto max-w-6xl px-4 sm:px-6 lg:px-8">
         <div className="max-w-2xl">
           <p className="text-xs font-bold tracking-[0.14em] text-[var(--color-workshop-accent)] uppercase">
-            Fitur Utama #2 · Kalkulator Jadwal Ganti Oli
+            02 / Perawatan
           </p>
           <h2 className="mt-2 font-display text-3xl font-bold tracking-tight text-[var(--color-workshop-ink)] sm:text-4xl">
-            Cek apakah motormu sudah saatnya ganti oli
+            Kapan harus ganti oli?
           </h2>
           <p className="mt-3 text-base text-[var(--color-workshop-muted)]">
-            Cukup isi tanggal ganti oli terakhir dan kira-kira pemakaiannya. Data tersimpan otomatis di browser HP kamu (tanpa login).
+            Masukkan tanggal ganti oli terakhir dan perkiraan pemakaian. Data tersimpan di perangkat ini.
           </p>
         </div>
 
@@ -188,10 +190,13 @@ export default function OilCalculatorSection({
               >
                 {currentSchedule.models.map((m) => (
                   <option key={m.id} value={m.id}>
-                    {m.name} (acuan ~{m.intervalKm.toLocaleString('id-ID')} km / {m.intervalDays} hari)
+                    {m.name}
                   </option>
                 ))}
               </select>
+              <p className="mt-2 text-sm text-[var(--color-workshop-muted)]">
+                Acuan ganti oli sekitar {selectedModel.intervalKm.toLocaleString('id-ID')} km atau {selectedModel.intervalDays} hari.
+              </p>
             </div>
 
             {/* Last change date */}

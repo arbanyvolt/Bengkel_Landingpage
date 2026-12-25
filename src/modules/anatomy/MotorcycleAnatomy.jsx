@@ -59,13 +59,13 @@ export default function MotorcycleAnatomy({
         <div className="flex flex-col justify-between gap-5 lg:flex-row lg:items-end">
           <div className="max-w-2xl">
             <p className="text-xs font-bold tracking-[0.14em] text-[var(--color-workshop-accent)] uppercase">
-              Fitur Utama #1 · Anatomi Motor 2D
+              01 / Anatomi motor
             </p>
             <h2 className="mt-2 font-display text-3xl font-bold tracking-tight text-[var(--color-workshop-ink)] sm:text-4xl">
-              Klik bagian motor untuk melihat penyebab & perawatannya
+              Bagian mana yang bermasalah?
             </h2>
             <p className="mt-3 text-base text-[var(--color-workshop-muted)]">
-              Tidak perlu bingung menjelaskan keluhan dengan istilah teknis. Pilih tipe motor, klik salah satu titik bernomor, dan gambar akan otomatis melakukan <em>zoom-in</em>.
+              Pilih jenis motor, lalu ketuk titik bernomor untuk melihat gejala dan cara merawatnya.
             </p>
           </div>
 
@@ -84,7 +84,7 @@ export default function MotorcycleAnatomy({
                   role="tab"
                   aria-selected={active}
                   onClick={() => onChangeVehicleType(t.id)}
-                  className={`rounded-xl px-3.5 py-2 text-xs font-semibold transition sm:text-sm ${
+                  className={`rounded-xl px-2.5 sm:px-3.5 py-2 text-xs font-semibold transition sm:text-sm ${
                     active
                       ? 'bg-[var(--color-workshop-steel)] text-white shadow-sm'
                       : 'text-[var(--color-workshop-muted)] hover:bg-[var(--color-workshop-bg)] hover:text-[var(--color-workshop-ink)]'

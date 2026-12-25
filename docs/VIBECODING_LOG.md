@@ -75,3 +75,13 @@ Tujuannya mencatat **bagaimana tim mengarahkan AI secara terstruktur untuk memec
 ### [2026-12-25] Tahap 8 — Percakapan konsultasi
 - Memilih materi anatomi dan interval oli sesuai topik percakapan, menambahkan penjelasan layanan, serta mengatur jawaban singkat tanpa emoji. Sumber edukasi tetap perlu ditinjau mekanik.
 - Menambah uji konteks lanjutan, respons lokal dan penyaringan emoji. Sepuluh pengujian serta build lulus.
+
+### Tur bengkel berbasis foto dan video
+
+- Menggunakan aset pengguna dari download.zip untuk area interaktif motor dan terminal servis. Video tanpa audio hanya diputar setelah klik komputer di desktop, dengan zoom CSS menuju menu CRT. HP memakai gambar ringan dan tautan langsung.
+- Pemeriksaan Chrome pada 360×740, 390×844, dan 1440×900. Data bengkel dan ilustrasi perlu ditinjau sebelum publikasi.
+
+### Adaptasi visual Forge Automotive
+
+- Tipografi serif, navigasi ringkas, pengaturan ulang formulir dan video desktop sesuai progres gulir. Foto dan video tetap dari pengguna. Mode pengurangan gerak dan HP tanpa unduhan video.
+- Chrome 360×740, 390×844, 1440×900. Cek lebar, navigasi antarmodul dan arah gulir. Belum diuji di HP fisik.

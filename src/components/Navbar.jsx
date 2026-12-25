@@ -1,116 +1,48 @@
-import { useState } from 'react'
-import { Menu, X, Wrench } from 'lucide-react'
+import { useEffect, useRef, useState } from 'react'
+import { ArrowUpRight, X } from 'lucide-react'
 
-const NAV_LINKS = [
-  { href: '#anatomi', label: 'Anatomi 2D' },
-  { href: '#cek-oli', label: 'Cek Oli' },
-  { href: '#estimasi', label: 'Estimasi' },
-  { href: '#info-bengkel', label: 'Info Bengkel' },
+const links = [
+  ['beranda','Beranda'], ['anatomi','Anatomi motor'], ['cek-oli','Jadwal ganti oli'],
+  ['estimasi','Estimasi servis'], ['info-bengkel','Info bengkel'],
 ]
 
 export default function Navbar({ workshop, liveStatus }) {
-  const [menuOpen, setMenuOpen] = useState(false)
-
+  const menu = useRef(null)
+  const [solid, setSolid] = useState(false)
+  useEffect(() => {
+    const update = () => setSolid(document.querySelector('#beranda').getBoundingClientRect().bottom < 78)
+    update()
+    window.addEventListener('scroll', update, {passive:true})
+    window.addEventListener('resize', update)
+    return () => {
+      window.removeEventListener('scroll', update)
+      window.removeEventListener('resize', update)
+    }
+  }, [])
   return (
-    <header className="sticky top-0 z-40 border-b border-[var(--color-workshop-line)] bg-[#f6f4ef]/95 backdrop-blur-md">
-      <div className="mx-auto flex h-16 max-w-6xl items-center justify-between gap-4 px-4 sm:px-6 lg:px-8">
-        {/* Brand */}
-        <a href="#beranda" className="flex items-center gap-2.5">
-          <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-[var(--color-workshop-steel)] text-white shadow-sm">
-            <Wrench className="h-4 w-4" />
-          </span>
-          <div className="leading-tight">
-            <span className="block text-sm font-bold tracking-tight text-[var(--color-workshop-ink)]">
-              {workshop.shortName || workshop.brandName}
-            </span>
-            <span className="block text-[11px] text-[var(--color-workshop-muted)]">
-              {workshop.area}
-            </span>
-          </div>
-        </a>
-
-        {/* Desktop Nav */}
-        <nav className="hidden items-center gap-7 md:flex" aria-label="Navigasi utama">
-          {NAV_LINKS.map((link) => (
-            <a
-              key={link.href}
-              href={link.href}
-              className="text-sm font-medium text-[var(--color-workshop-muted)] transition hover:text-[var(--color-workshop-ink)]"
-            >
-              {link.label}
-            </a>
-          ))}
+    <header className={'masthead' + (solid ? ' solid' : '')}>
+      <a className="shop-status" href="#info-bengkel">
+        <i className={liveStatus.isOpen ? 'open' : ''}/>{liveStatus.label}
+      </a>
+      <a href="#beranda" className="monogram" aria-label={workshop.brandName}>
+        <svg viewBox="0 0 76 32" width="56" aria-hidden="true" fill="currentColor">
+          <path d="M1 30 18 2h7l5 15L44 2h7L33 30h-8l3-5-6-15L10 30z"/>
+          <path d="M38 30 56 2h6l13 28h-9L57 11 46 30z"/>
+        </svg>
+        {workshop.shortName}
+      </a>
+      <button aria-haspopup="dialog" onClick={() => menu.current.showModal()}>Menu <i/></button>
+      <dialog ref={menu} aria-label="Navigasi bengkel" onClick={e => {
+        if(e.target === menu.current) menu.current.close()
+      }}>
+        <nav>
+          <button onClick={() => menu.current.close()}>Tutup <X size={18}/></button>
+          {links.map(([id,title],i) => <a href={'#'+id} key={id} onClick={()=>menu.current.close()}>
+            <small>0{i}</small>{title}<ArrowUpRight/>
+          </a>)}
+          <p>{workshop.area} · {liveStatus.label} · {liveStatus.detail}</p>
         </nav>
-
-        {/* Status + CTA */}
-        <div className="hidden items-center gap-3 md:flex">
-          <span
-            className={`inline-flex items-center gap-1.5 rounded-full border px-3 py-1 text-xs font-semibold ${
-              liveStatus.isOpen
-                ? 'border-emerald-200 bg-emerald-50 text-emerald-800'
-                : 'border-stone-300 bg-white text-stone-700'
-            }`}
-          >
-            <span
-              className={`h-2 w-2 rounded-full ${
-                liveStatus.isOpen ? 'bg-emerald-600' : 'bg-stone-400'
-              }`}
-            />
-            {liveStatus.label}
-          </span>
-          <a
-            href="#anatomi"
-            className="rounded-xl bg-[var(--color-workshop-accent)] px-4 py-2 text-sm font-semibold text-white transition hover:bg-[var(--color-workshop-accent-hover)] active:scale-[0.98]"
-          >
-            Cek Motor
-          </a>
-        </div>
-
-        {/* Mobile menu button */}
-        <button
-          type="button"
-          onClick={() => setMenuOpen((v) => !v)}
-          aria-label="Toggle menu navigasi"
-          className="inline-flex h-10 w-10 items-center justify-center rounded-xl border border-[var(--color-workshop-line)] bg-white text-[var(--color-workshop-ink)] md:hidden"
-        >
-          {menuOpen ? <X className="h-5 w-5" /> : <Menu className="h-5 w-5" />}
-        </button>
-      </div>
-
-      {/* Mobile Drawer */}
-      {menuOpen && (
-        <div className="border-t border-[var(--color-workshop-line)] bg-white px-4 py-4 md:hidden">
-          <div className="mb-3 inline-flex items-center gap-1.5 rounded-full border border-[var(--color-workshop-line)] bg-[var(--color-workshop-bg)] px-3 py-1 text-xs font-semibold">
-            <span
-              className={`h-2 w-2 rounded-full ${
-                liveStatus.isOpen ? 'bg-emerald-600' : 'bg-stone-400'
-              }`}
-            />
-            <span>
-              {liveStatus.label} · {liveStatus.detail}
-            </span>
-          </div>
-          <nav className="flex flex-col gap-1" aria-label="Navigasi seluler">
-            {NAV_LINKS.map((link) => (
-              <a
-                key={link.href}
-                href={link.href}
-                onClick={() => setMenuOpen(false)}
-                className="rounded-lg px-3 py-2.5 text-sm font-medium text-[var(--color-workshop-ink)] hover:bg-[var(--color-workshop-bg)]"
-              >
-                {link.label}
-              </a>
-            ))}
-            <a
-              href="#anatomi"
-              onClick={() => setMenuOpen(false)}
-              className="mt-2 rounded-xl bg-[var(--color-workshop-accent)] px-4 py-2.5 text-center text-sm font-semibold text-white"
-            >
-              Eksplorasi Anatomi Motor 2D
-            </a>
-          </nav>
-        </div>
-      )}
+      </dialog>
     </header>
   )
 }

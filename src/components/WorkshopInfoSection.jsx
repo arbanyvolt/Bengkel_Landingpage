@@ -27,13 +27,13 @@ export default function WorkshopInfoSection({ workshop, liveStatus }) {
         {/* Heading */}
         <div className="max-w-2xl">
           <p className="text-xs font-bold tracking-[0.14em] text-[var(--color-workshop-accent)] uppercase">
-            Profil, Transparansi & Kunjungan
+            04 / Info bengkel
           </p>
           <h2 className="mt-2 font-display text-3xl font-bold tracking-tight text-[var(--color-workshop-ink)] sm:text-4xl">
-            Standar kerja jujur & info kunjungan
+            Rencanakan kunjungan
           </h2>
           <p className="mt-3 text-base text-[var(--color-workshop-muted)]">
-            Dirancang agar pelanggan baru tahu persis cara kerja bengkel, jam operasional yang sedang aktif, serta waktu paling nyaman untuk datang.
+            Lihat jam buka, lokasi, dan cara kerja bengkel sebelum berangkat.
           </p>
         </div>
 

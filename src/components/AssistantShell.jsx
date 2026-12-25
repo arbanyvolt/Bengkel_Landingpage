@@ -145,10 +145,10 @@ export default function AssistantShell({
         ref={launcher}
         aria-expanded={open}
         onClick={() => setOpen((v) => !v)}
-        className="inline-flex items-center gap-2 rounded-full bg-[var(--color-workshop-accent)] px-4 py-3 text-sm font-semibold text-white shadow-lg transition hover:bg-[var(--color-workshop-accent-hover)] active:scale-[0.98]"
+        className="max-lg:fixed max-lg:left-4 max-lg:top-2 max-lg:size-12 max-lg:justify-center max-lg:p-0 max-lg:bg-transparent max-lg:border-transparent max-lg:shadow-none inline-flex items-center gap-2 rounded-full border border-white/30 bg-[#171715] px-4 py-3 text-sm font-semibold text-white shadow-lg transition hover:bg-[var(--color-workshop-accent-hover)] active:scale-[0.98]"
       >
         <MessageSquare className="h-4 w-4" />
-        <span>Tanya Motor</span>
+        <span className="max-lg:sr-only">Tanya Motor</span>
       </button>
     </div>
   )

@@ -45,13 +45,13 @@ export default function ServiceEstimator({
         <div className="flex flex-col justify-between gap-4 md:flex-row md:items-end">
           <div className="max-w-2xl">
             <p className="text-xs font-bold tracking-[0.14em] text-[var(--color-workshop-accent)] uppercase">
-              Fitur Utama #3 · Transparansi Biaya & Spare Part
+              03 / Biaya servis
             </p>
             <h2 className="mt-2 font-display text-3xl font-bold tracking-tight text-[var(--color-workshop-ink)] sm:text-4xl">
-              Estimasi servis sebelum datang ke bengkel
+              Pilih layanan servis
             </h2>
             <p className="mt-3 text-base text-[var(--color-workshop-muted)]">
-              Centang layanan yang ingin dicek atau dikerjakan untuk melihat perkiraan durasi dan rentang biaya (gambaran umum bengkel independen).
+              Pilih layanan untuk melihat perkiraan waktu pengerjaan dan biaya servis.
             </p>
           </div>
           <span className="inline-flex w-fit items-center gap-1.5 rounded-full border border-amber-200 bg-amber-50 px-3 py-1 text-xs font-semibold text-amber-800">

@@ -86,12 +86,7 @@ export default function App() {
       <Navbar workshop={workshop} liveStatus={liveStatus} />
 
       <main>
-        <Hero
-          workshop={workshop}
-          liveStatus={liveStatus}
-          vehicleType={vehicleType}
-          onChangeVehicleType={setVehicleType}
-        />
+        <Hero workshop={workshop} />
 
         <MotorcycleAnatomy
           vehicleType={vehicleType}

@@ -1,19 +1,22 @@
+@import "@fontsource-variable/eb-garamond";
+@import "@fontsource-variable/geist";
+@import "@fontsource-variable/sometype-mono";
 @import "tailwindcss";
 
 @theme {
-  --color-workshop-bg: #f6f4ef;
+  --color-workshop-bg: #f5f4f0;
   --color-workshop-surface: #ffffff;
-  --color-workshop-ink: #1b2220;
-  --color-workshop-muted: #56605c;
+  --color-workshop-ink: #191915;
+  --color-workshop-muted: #5e5c57;
   --color-workshop-line: #e2ddd3;
-  --color-workshop-accent: #c4512d;
+  --color-workshop-accent: #773f28;
   --color-workshop-accent-hover: #a64121;
-  --color-workshop-steel: #20373c;
+  --color-workshop-steel: #232422;
   --color-status-safe: #1f6f4a;
   --color-status-warn: #a66a0f;
   --color-status-danger: #b42318;
-  --font-display: "Fraunces", Georgia, "Times New Roman", serif;
-  --font-sans: "Plus Jakarta Sans", "Segoe UI", system-ui, -apple-system, sans-serif;
+  --font-display: "EB Garamond Variable", Georgia, serif;
+  --font-sans: "Geist Variable", "Segoe UI", system-ui, -apple-system, sans-serif;
 }
 
 :root {
@@ -22,6 +25,7 @@
 
 html {
   scroll-behavior: smooth;
+  scroll-padding-top: 76px;
   font-family: var(--font-sans);
 }
 
@@ -71,4 +75,25 @@ body {
     animation: none;
     opacity: 0;
   }
+}
+
+#beranda {scroll-margin:0}
+main > section:not(.tour) {padding-block:clamp(54px,7vw,112px)}
+main h2.font-display {font-size:clamp(40px,4.5vw,68px);font-weight:400;letter-spacing:-.05em;line-height:1.02;margin-top:18px}
+main h3.font-display {font-size:28px;font-weight:500;line-height:1.12;letter-spacing:-.035em}
+main p:has(+ h2.font-display) {font-size:11px;font-weight:550;letter-spacing:.18em;color:#665c52}
+main h2.font-display + p {max-width:54ch;line-height:1.55}
+main :is(.rounded-3xl,.rounded-2xl,.rounded-xl,.rounded-lg) {border-radius:5px}
+main .shadow-sm {box-shadow:none}
+main button.rounded-full {border-radius:4px}
+main [role=tablist] {flex-shrink:0;width:fit-content}
+main .rounded-3xl {padding:clamp(17px,2vw,30px)}
+main .rounded-3xl.overflow-hidden {padding:0}
+main input, main select {min-height:44px}
+main [role=tab],main button {min-height:40px}
+@media(max-width:1023px){
+  html {scroll-padding-top:64px}
+  main h2.font-display {margin-top:10px}
+  main h2.font-display + p {font-size:15px}
+  main input,main select {font-size:16px}
 }
