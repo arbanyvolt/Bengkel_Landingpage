@@ -20,7 +20,7 @@ export default async function handler(req, res) {
         !m.content.trim() || m.content.length > (i % 2 ? 2000 : 600))) {
     return res.status(400).end()
   }
-  const key = process.env.nibie_tes || process.env.NIBIE_API_KEY
+  const key = process.env.GEMINI_API_KEY
   if (!key) return res.status(503).end()
   const context = {
     vehicle: motorcycleTypes.find(t => t.id === vehicle)?.label,
@@ -28,12 +28,12 @@ export default async function handler(req, res) {
     oil: typeof oil === 'string' ? oil.slice(0, 60) : undefined,
   }
   try {
-    const response = await fetch('https://router.nibie.app/v1/chat/completions', {
+    const response = await fetch('https://generativelanguage.googleapis.com/v1beta/openai/chat/completions', {
       method: 'POST',
       signal: AbortSignal.timeout(12000),
       headers: { Authorization: 'Bearer ' + key, 'Content-Type': 'application/json' },
       body: JSON.stringify({
-        model: process.env.NIBIE_MODEL || 'qwen3.8-flash',
+        model: process.env.GEMINI_MODEL || 'gemini-3.1-flash-lite',
         max_tokens: 450,
         messages: [
           { role: 'system', content: `Kamu asisten bengkel motor. Jawab hanya tentang motor dan layanan bengkel dalam bahasa Indonesia ramah, maksimal 90 kata, teks biasa. Berikan kemungkinan awal, bukan diagnosis pasti. Tanyakan gejala bila kurang jelas. Bila berbahaya sarankan jangan berkendara dan hubungi mekanik. Jangan beri instruksi berisiko. Jangan minta data pribadi, membuat janji, mengarang harga, kontak, stok, atau tautan. Gunakan hanya data bengkel berikut untuk fakta usaha. Jika sementara, tandai info usaha sebagai contoh dan arahkan konfirmasi ke bengkel. ${JSON.stringify(info)}` },

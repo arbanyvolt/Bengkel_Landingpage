@@ -134,7 +134,7 @@ export default function AssistantShell({
               </button>
             </form>
             <p className="mt-1.5 text-center text-[10px] text-[var(--color-workshop-muted)]">
-              Pesan dapat diproses AI Nibie. Hindari data pribadi. Diagnosis perlu pemeriksaan mekanik.
+              Pesan dapat diproses Google Gemini. Hindari data pribadi. Diagnosis perlu pemeriksaan mekanik.
             </p>
           </footer>
         </section>
