@@ -30,6 +30,20 @@ Tujuannya mencatat **bagaimana tim mengarahkan AI secara terstruktur untuk memec
 
 ## Template Entri Berikutnya *(Salin & Isi Setiap Selesai Sprint)*
 
+### [2026-12-25] Tahap 2 — Implementasi Landing Page Penuh (Data Gambaran Umum)
+- **PIC:** Tim *Zhangg bebas katanya* (Arbany & tim, AI-assisted)
+- **Masalah / Target:** Mewujudkan seluruh fitur analisis P-01 s.d. P-05 menjadi landing page interaktif nyata yang siap didemokan dan diuji langsung di Chrome.
+- **Strategi AI / Prompt Utama:** Membangun UI *utilitarian workshop craft* (cream `#f6f4ef`, steel `#20373c`, terracotta `#c4512d`, font *Fraunces* + *Plus Jakarta Sans*) tanpa gradien AI generik, lengkap dengan:
+  - `src/utils/liveStatus.js`: status buka/tutup otomatis WIB (`Asia/Jakarta`).
+  - `src/modules/anatomy/MotorcycleSVG.jsx` & `MotorcycleAnatomy.jsx`: 3 ilustrasi SVG *side-view* (`matic`, `bebek`, `sport`), 6 titik interaktif, *zoom-in* presisi CSS transform (`translate(50 - x*s, 50 - y*s) scale(s)`) dengan *edge clamping*, garis penunjuk (*callout leader line*), dan panel edukasi di luar zoom agar teks tetap tajam.
+  - `src/modules/oil/OilCalculatorSection.jsx`: kalkulator status ganti oli Hijau/Kuning/Merah (mode harian/mingguan), `localStorage`, dan unduhan pengingat kalender `.ics`.
+  - `src/modules/estimator/ServiceEstimator.jsx`: filter layanan, pilihan opsi part, estimasi rentang rupiah & durasi *real-time*, serta katalog kategori spare part.
+  - `src/components/WorkshopInfoSection.jsx`, `Navbar.jsx`, `Hero.jsx`, `Footer.jsx`, dan `BriefBar.jsx` (ringkasan WA terstruktur yang diposisikan di kiri bawah agar tidak bertabrakan dengan tombol Chatbot `AssistantShell.jsx` di kanan bawah).
+- **Validasi & Koreksi Manusia:**
+  - Seluruh data identitas, nomor WA, alamat, dan tarif sementara diberi label jujur **`GAMBARAN_UMUM`** agar siap diganti satu pintu di `src/data/workshop.js` & `src/data/services.js` begitu konfirmasi pemilik bengkel turun.
+  - Kontrak `AssistantShell.jsx` untuk rekan tim tetap dipertahankan dan kini dapat melompat langsung ke tipe motor / bagian anatomi / seksi halaman.
+  - Diuji dengan `npm run build` dan verifikasi langsung di browser (`http://127.0.0.1:5173/`).
+
 ```markdown
 ### [YYYY-MM-DD] Tahap X — Nama Fitur / Perbaikan
 - **PIC:** [Nama anggota]

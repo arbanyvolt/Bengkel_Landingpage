@@ -9,7 +9,7 @@ import { MessageSquare, X, Wrench, Send } from 'lucide-react'
  * - Props yang disediakan oleh `App.jsx`:
  *   @param {object} workshop - Data tunggal dari `src/data/workshop.js`
  *   @param {{ vehicleType: string, selectedPart: object|null, oilStatus: object|null }} activeContext
- *   @param {(suggestion: { vehicleType?: string, partId?: string, serviceIds?: string[] }) => void} onApplySuggestion
+ *   @param {(suggestion: { vehicleType?: string, partId?: string, sectionId?: string }) => void} onApplySuggestion
  *
  * ATURAN KEAMANAN:
  * - JANGAN menaruh API key LLM di kode frontend atau repo GitHub publik!
@@ -23,19 +23,31 @@ export default function AssistantShell({
   const [open, setOpen] = useState(false)
 
   const quickPrompts = [
-    'Motor matic getar pas tarikan awal',
-    'Kapan harus ganti oli motor saya?',
-    'Tanda kampas rem sudah harus diganti',
-    'Cek jam buka & konsultasi WhatsApp',
+    {
+      label: 'Motor matic getar pas tarikan awal',
+      suggestion: { vehicleType: 'matic', partId: 'penggerak', sectionId: 'anatomi' },
+    },
+    {
+      label: 'Kapan harus ganti oli motor saya?',
+      suggestion: { sectionId: 'cek-oli' },
+    },
+    {
+      label: 'Tanda kampas rem sudah harus diganti',
+      suggestion: { partId: 'rem', sectionId: 'anatomi' },
+    },
+    {
+      label: 'Cek jam buka & konsultasi WhatsApp',
+      suggestion: { sectionId: 'info-bengkel' },
+    },
   ]
 
   return (
-    <div className="fixed right-4 bottom-4 z-50 flex flex-col items-end gap-3">
+    <div className="fixed right-4 bottom-4 z-40 flex flex-col items-end gap-3">
       {open && (
         <section
           role="dialog"
           aria-label="Asisten Konsultasi Motor"
-          className="flex h-[460px] w-[min(92vw,360px)] flex-col overflow-hidden rounded-2xl border border-[var(--color-workshop-line)] bg-[var(--color-workshop-surface)] shadow-xl"
+          className="flex h-[440px] w-[min(92vw,360px)] flex-col overflow-hidden rounded-2xl border border-[var(--color-workshop-line)] bg-[var(--color-workshop-surface)] shadow-2xl"
         >
           {/* Header */}
           <header className="flex items-center justify-between bg-[var(--color-workshop-steel)] px-4 py-3 text-white">
@@ -62,26 +74,33 @@ export default function AssistantShell({
           <div className="flex-1 space-y-3 overflow-y-auto p-4 text-sm">
             <div className="rounded-xl rounded-tl-sm bg-[var(--color-workshop-bg)] p-3 text-[var(--color-workshop-ink)]">
               <p className="font-medium">Halo! Ini kerangka Asisten Konsultasi Motor.</p>
-              <p className="mt-1 text-xs text-[var(--color-workshop-muted)]">
-                Logika percakapan &amp; rekomendasi otomatis akan diintegrasikan oleh tim di{' '}
-                <code>src/modules/assistant/</code>. Konteks aktif saat ini:{' '}
-                <strong>{activeContext?.vehicleType || 'matic'}</strong>.
+              <p className="mt-1 text-xs leading-relaxed text-[var(--color-workshop-muted)]">
+                Logika percakapan akan diintegrasikan rekan tim di{' '}
+                <code>src/modules/assistant/</code>. Sementara ini, klik topik cepat di bawah untuk langsung melompat ke fitur terkait.
+              </p>
+              <p className="mt-2 text-[11px] text-[var(--color-workshop-steel)]">
+                Konteks aktif: <strong>{activeContext?.vehicleType || 'matic'}</strong>
+                {activeContext?.selectedPart?.label ? ` · ${activeContext.selectedPart.label}` : ''}
+                {activeContext?.oilStatus?.valid ? ` · Oli: ${activeContext.oilStatus.statusLabel}` : ''}
               </p>
             </div>
 
             <div className="space-y-1.5">
               <p className="text-[11px] font-semibold tracking-wide text-[var(--color-workshop-muted)] uppercase">
-                Contoh Topik Cepat
+                Topik Cepat
               </p>
               <div className="flex flex-wrap gap-1.5">
-                {quickPrompts.map((prompt) => (
+                {quickPrompts.map((item) => (
                   <button
-                    key={prompt}
+                    key={item.label}
                     type="button"
-                    onClick={() => onApplySuggestion?.({ vehicleType: activeContext?.vehicleType })}
-                    className="rounded-full border border-[var(--color-workshop-line)] bg-white px-3 py-1 text-left text-xs text-[var(--color-workshop-ink)] transition hover:border-[var(--color-workshop-accent)] hover:text-[var(--color-workshop-accent)]"
+                    onClick={() => {
+                      onApplySuggestion?.(item.suggestion)
+                      setOpen(false)
+                    }}
+                    className="rounded-full border border-[var(--color-workshop-line)] bg-white px-3 py-1.5 text-left text-xs text-[var(--color-workshop-ink)] transition hover:border-[var(--color-workshop-accent)] hover:text-[var(--color-workshop-accent)]"
                   >
-                    {prompt}
+                    {item.label}
                   </button>
                 ))}
               </div>
@@ -116,7 +135,7 @@ export default function AssistantShell({
       <button
         type="button"
         onClick={() => setOpen((v) => !v)}
-        className="inline-flex items-center gap-2 rounded-full bg-[var(--color-workshop-accent)] px-4 py-3 text-sm font-semibold text-white shadow-lg transition hover:bg-[var(--color-workshop-accent-hover)]"
+        className="inline-flex items-center gap-2 rounded-full bg-[var(--color-workshop-accent)] px-4 py-3 text-sm font-semibold text-white shadow-lg transition hover:bg-[var(--color-workshop-accent-hover)] active:scale-[0.98]"
       >
         <MessageSquare className="h-4 w-4" />
         <span>Tanya Motor</span>

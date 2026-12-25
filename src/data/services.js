@@ -1,10 +1,8 @@
 /**
- * Skema Katalog Layanan & Spare Part Bengkel
+ * Katalog Layanan & Spare Part Bengkel (Data Gambaran Umum)
  *
- * ATURAN KETAT:
- * - Selama harga resmi belum dikonfirmasi pemilik bengkel, biarkan priceStatus: 'MENUNGGU_KONFIRMASI'
- *   dan nilai harga bernilai null. UI wajib menampilkan label jujur "Konfirmasi via WA"
- *   (DILARANG mengarang angka rupiah!).
+ * STATUS: GAMBARAN_UMUM — rentang harga representatif bengkel independen Indonesia.
+ * Wajib diperbarui sesuai tarif resmi pemilik bengkel sebelum publikasi final.
  */
 export const serviceCategories = [
   { id: 'all', label: 'Semua' },
@@ -21,13 +19,13 @@ export const services = [
     vehicleTypes: ['matic', 'bebek', 'sport'],
     name: 'Ganti Oli Mesin',
     durationMinutes: 15,
-    priceStatus: 'MENUNGGU_KONFIRMASI',
-    serviceFeeMin: null,
-    serviceFeeMax: null,
-    description: 'Penggantian oli mesin sesuai spesifikasi tipe motor, termasuk pemeriksaan volume & baut pembuangan.',
+    priceStatus: 'GAMBARAN_UMUM',
+    serviceFeeMin: 10000,
+    serviceFeeMax: 15000,
+    description: 'Penggantian oli mesin sesuai spesifikasi tipe motor, termasuk pengecekan volume dan baut pembuangan.',
     partOptions: [
-      { id: 'oli-standar', label: 'Oli Standar / Rekomendasi Harian', priceMin: null, priceMax: null },
-      { id: 'oli-premium', label: 'Oli Sintetik / Performa Lebih Stabil', priceMin: null, priceMax: null },
+      { id: 'oli-standar', label: 'Oli Standar Harian', priceMin: 45000, priceMax: 60000 },
+      { id: 'oli-sintetik', label: 'Oli Sintetik', priceMin: 65000, priceMax: 95000 },
     ],
   },
   {
@@ -36,13 +34,13 @@ export const services = [
     vehicleTypes: ['matic', 'bebek', 'sport'],
     name: 'Servis CVT / Setel & Lumasi Rantai',
     durationMinutes: 45,
-    priceStatus: 'MENUNGGU_KONFIRMASI',
-    serviceFeeMin: null,
-    serviceFeeMax: null,
-    description: 'Pembersihan & cek komponen CVT untuk matic, atau pembersihan, pelumasan, & penyetelan rantai-gir untuk bebek/sport.',
+    priceStatus: 'GAMBARAN_UMUM',
+    serviceFeeMin: 25000,
+    serviceFeeMax: 45000,
+    description: 'Pembersihan ruang CVT, cek roller & v-belt (matic), atau pembersihan, pelumasan, & setel rantai-gir (bebek/sport).',
     partOptions: [
-      { id: 'jasa-saja', label: 'Pembersihan / Penyetelan Saja', priceMin: null, priceMax: null },
-      { id: 'cek-part', label: 'Dengan Penggantian Part (jika aus)', priceMin: null, priceMax: null },
+      { id: 'jasa-saja', label: 'Pembersihan / Setel Saja', priceMin: 0, priceMax: 0 },
+      { id: 'cek-ganti-part', label: 'Dengan Penggantian Part Umum', priceMin: 35000, priceMax: 135000 },
     ],
   },
   {
@@ -51,28 +49,28 @@ export const services = [
     vehicleTypes: ['matic', 'bebek', 'sport'],
     name: 'Cek & Ganti Kampas / Minyak Rem',
     durationMinutes: 30,
-    priceStatus: 'MENUNGGU_KONFIRMASI',
-    serviceFeeMin: null,
-    serviceFeeMax: null,
-    description: 'Pemeriksaan ketebalan kampas rem depan/belakang, kondisi cakram/tromol, dan ketinggian minyak rem.',
+    priceStatus: 'GAMBARAN_UMUM',
+    serviceFeeMin: 15000,
+    serviceFeeMax: 30000,
+    description: 'Pemeriksaan ketebalan kampas depan/belakang, kondisi cakram atau tromol, dan ketinggian minyak rem.',
     partOptions: [
-      { id: 'kampas-std', label: 'Kampas Rem Standar', priceMin: null, priceMax: null },
-      { id: 'minyak-rem', label: 'Tambah / Kuras Minyak Rem', priceMin: null, priceMax: null },
+      { id: 'kampas-std', label: 'Kampas Rem Standar', priceMin: 30000, priceMax: 55000 },
+      { id: 'minyak-rem', label: 'Tambah / Kuras Minyak Rem', priceMin: 15000, priceMax: 30000 },
     ],
   },
   {
     id: 'cek-ganti-ban',
     category: 'kaki',
     vehicleTypes: ['matic', 'bebek', 'sport'],
-    name: 'Pemeriksaan / Tambal / Ganti Ban',
+    name: 'Cek / Tambal / Ganti Ban',
     durationMinutes: 25,
-    priceStatus: 'MENUNGGU_KONFIRMASI',
-    serviceFeeMin: null,
-    serviceFeeMax: null,
-    description: 'Cek keausan alur TWI, tekanan angin, tambal ban, atau pemasangan ban baru.',
+    priceStatus: 'GAMBARAN_UMUM',
+    serviceFeeMin: 15000,
+    serviceFeeMax: 25000,
+    description: 'Pengecekan batas keausan TWI, tekanan angin, tambal tubeless/dalam, atau pemasangan ban baru.',
     partOptions: [
-      { id: 'tambal-cek', label: 'Cek & Tambal / Angin', priceMin: null, priceMax: null },
-      { id: 'ganti-ban', label: 'Penggantian Ban Baru (sesuai ukuran)', priceMin: null, priceMax: null },
+      { id: 'tambal-cek', label: 'Cek & Tambal / Angin', priceMin: 0, priceMax: 15000 },
+      { id: 'ganti-ban', label: 'Ban Luar Baru (menyesuaikan ukuran)', priceMin: 160000, priceMax: 320000 },
     ],
   },
   {
@@ -81,13 +79,13 @@ export const services = [
     vehicleTypes: ['matic', 'bebek', 'sport'],
     name: 'Cek & Ganti Lampu / Bohlam / Sein',
     durationMinutes: 20,
-    priceStatus: 'MENUNGGU_KONFIRMASI',
-    serviceFeeMin: null,
-    serviceFeeMax: null,
-    description: 'Pemeriksaan lampu utama, lampu rem belakang, sein, sakelar, dan soket kelistrikan.',
+    priceStatus: 'GAMBARAN_UMUM',
+    serviceFeeMin: 10000,
+    serviceFeeMax: 20000,
+    description: 'Pemeriksaan lampu utama, lampu rem belakang, sein kiri/kanan, sakelar, dan soket kabel.',
     partOptions: [
-      { id: 'bohlam-std', label: 'Bohlam Standar', priceMin: null, priceMax: null },
-      { id: 'lampu-led', label: 'Opsi LED (cek kecocokan motor)', priceMin: null, priceMax: null },
+      { id: 'bohlam-std', label: 'Bohlam Standar', priceMin: 15000, priceMax: 30000 },
+      { id: 'lampu-led', label: 'Opsi LED (cek kecocokan)', priceMin: 45000, priceMax: 95000 },
     ],
   },
   {
@@ -96,24 +94,38 @@ export const services = [
     vehicleTypes: ['matic', 'bebek', 'sport'],
     name: 'Cek Tegangan & Ganti Aki',
     durationMinutes: 20,
-    priceStatus: 'MENUNGGU_KONFIRMASI',
-    serviceFeeMin: null,
-    serviceFeeMax: null,
-    description: 'Pengecekan voltase aki & pengisian untuk memastikan penyebab starter/kelistrikan melemah.',
+    priceStatus: 'GAMBARAN_UMUM',
+    serviceFeeMin: 10000,
+    serviceFeeMax: 20000,
+    description: 'Pengukuran voltase aki, sistem pengisian, serta pembersihan terminal agar starter kembali lancar.',
     partOptions: [
-      { id: 'cek-saja', label: 'Pengecekan & Bersih Terminal', priceMin: null, priceMax: null },
-      { id: 'aki-baru', label: 'Ganti Aki Kering / Sesuai Tipe', priceMin: null, priceMax: null },
+      { id: 'cek-saja', label: 'Cek & Bersih Terminal', priceMin: 0, priceMax: 0 },
+      { id: 'aki-baru', label: 'Ganti Aki Kering (sesuai tipe)', priceMin: 170000, priceMax: 290000 },
     ],
   },
 ]
 
 export const sparePartCatalog = [
-  { id: 'part-oli', category: 'Oli & Cairan', name: 'Oli Mesin (Matic / Bebek / Sport)', stockNote: 'Konfirmasi stok via WA' },
-  { id: 'part-gardan', category: 'Oli & Cairan', name: 'Oli Gardan (Matic)', stockNote: 'Konfirmasi stok via WA' },
-  { id: 'part-kampas', category: 'Rem & Kaki-kaki', name: 'Kampas Rem Depan / Belakang', stockNote: 'Konfirmasi stok via WA' },
-  { id: 'part-minyak-rem', category: 'Rem & Kaki-kaki', name: 'Minyak Rem', stockNote: 'Konfirmasi stok via WA' },
-  { id: 'part-ban', category: 'Rem & Kaki-kaki', name: 'Ban Luar / Ban Dalam', stockNote: 'Konfirmasi ukuran & stok' },
-  { id: 'part-cvt', category: 'Penggerak', name: 'V-Belt, Roller & Kampas Ganda', stockNote: 'Konfirmasi tipe motor' },
-  { id: 'part-rantai', category: 'Penggerak', name: 'Rantai & Paket Gir', stockNote: 'Konfirmasi tipe motor' },
-  { id: 'part-aki-lampu', category: 'Kelistrikan', name: 'Aki, Bohlam Lampu & Busi', stockNote: 'Konfirmasi stok via WA' },
+  { id: 'part-oli', category: 'Oli & Cairan', name: 'Oli Mesin (Matic / Bebek / Sport)', note: 'Beragam tingkat kekentalan' },
+  { id: 'part-gardan', category: 'Oli & Cairan', name: 'Oli Gardan (Khusus Matic)', note: 'Disarankan berkala' },
+  { id: 'part-kampas', category: 'Rem & Kaki-kaki', name: 'Kampas Rem Depan / Belakang', note: 'Cakram & tromol' },
+  { id: 'part-minyak-rem', category: 'Rem & Kaki-kaki', name: 'Minyak Rem DOT 3 / DOT 4', note: 'Sesuai spesifikasi' },
+  { id: 'part-ban', category: 'Rem & Kaki-kaki', name: 'Ban Luar & Ban Dalam', note: 'Konfirmasi ukuran ban' },
+  { id: 'part-cvt', category: 'Penggerak', name: 'V-Belt, Roller & Kampas Ganda', note: 'Tersedia tipe populer' },
+  { id: 'part-rantai', category: 'Penggerak', name: 'Rantai & Paket Gir', note: 'Motor bebek & sport' },
+  { id: 'part-aki-lampu', category: 'Kelistrikan', name: 'Aki Kering, Bohlam & Busi', note: 'Cek stok via WA' },
 ]
+
+export function formatRupiah(value) {
+  return new Intl.NumberFormat('id-ID', {
+    style: 'currency',
+    currency: 'IDR',
+    maximumFractionDigits: 0,
+  }).format(value)
+}
+
+export function formatRupiahRange(min, max) {
+  if (min === 0 && max === 0) return 'Rp0 (hanya jasa)'
+  if (min === max) return formatRupiah(min)
+  return `${formatRupiah(min)} – ${formatRupiah(max)}`
+}

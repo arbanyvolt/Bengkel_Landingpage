@@ -1,0 +1,38 @@
+import { Wrench } from 'lucide-react'
+
+export default function Footer({ workshop }) {
+  return (
+    <footer className="border-t border-[var(--color-workshop-line)] bg-[#ece7de] pb-24 pt-10 sm:pb-16">
+      <div className="mx-auto max-w-6xl px-4 sm:px-6 lg:px-8">
+        <div className="flex flex-col justify-between gap-6 sm:flex-row sm:items-start">
+          <div className="max-w-md">
+            <div className="flex items-center gap-2.5">
+              <span className="flex h-8 w-8 items-center justify-center rounded-lg bg-[var(--color-workshop-steel)] text-white">
+                <Wrench className="h-4 w-4" />
+              </span>
+              <span className="text-base font-bold text-[var(--color-workshop-ink)]">
+                {workshop.brandName}
+              </span>
+            </div>
+            <p className="mt-2.5 text-sm text-[var(--color-workshop-muted)]">{workshop.tagline}</p>
+            <p className="mt-3 text-xs leading-relaxed text-[var(--color-workshop-muted)]">
+              <strong>Disclaimer:</strong> Panduan anatomi motor 2D, indikator status ganti oli, dan estimasi biaya pada halaman ini bersifat edukasi serta perkiraan awal. Diagnosa pasti dan harga akhir selalu dikonfirmasi oleh mekanik di bengkel.
+            </p>
+          </div>
+
+          <div className="space-y-1.5 text-xs text-[var(--color-workshop-muted)] sm:text-right">
+            <p className="font-semibold text-[var(--color-workshop-ink)]">
+              Karya Lomba VIBEIT 2026 · Informatics Expo UII
+            </p>
+            <p>Tim Zhangg bebas katanya · SMK Telkom Purwokerto (XI PPLG 2)</p>
+            {workshop.isSampleData && (
+              <p className="inline-block rounded-md border border-amber-300 bg-amber-50 px-2 py-0.5 text-[11px] font-medium text-amber-900">
+                Data identitas, alamat, nomor WA, & tarif saat ini berupa gambaran umum.
+              </p>
+            )}
+          </div>
+        </div>
+      </div>
+    </footer>
+  )
+}

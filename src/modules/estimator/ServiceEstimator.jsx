@@ -1,0 +1,261 @@
+import { useState } from 'react'
+import { Clock, Check, Package, MessageCircle, Info } from 'lucide-react'
+import {
+  serviceCategories,
+  services,
+  sparePartCatalog,
+  formatRupiahRange,
+} from '../../data/services.js'
+
+export default function ServiceEstimator({
+  vehicleType,
+  selectedServices,
+  onToggleService,
+  onChangePartOption,
+  onOpenBrief,
+}) {
+  const [activeCategory, setActiveCategory] = useState('all')
+
+  const filteredServices = services.filter(
+    (svc) =>
+      svc.vehicleTypes.includes(vehicleType) &&
+      (activeCategory === 'all' || svc.category === activeCategory)
+  )
+
+  const selectedEntries = services
+    .filter((svc) => Boolean(selectedServices[svc.id]))
+    .map((svc) => {
+      const optId = selectedServices[svc.id]
+      const opt = svc.partOptions.find((o) => o.id === optId) || svc.partOptions[0]
+      return { svc, opt }
+    })
+
+  const totals = selectedEntries.reduce(
+    (acc, { svc, opt }) => ({
+      min: acc.min + (svc.serviceFeeMin || 0) + (opt?.priceMin || 0),
+      max: acc.max + (svc.serviceFeeMax || 0) + (opt?.priceMax || 0),
+      minutes: acc.minutes + (svc.durationMinutes || 0),
+    }),
+    { min: 0, max: 0, minutes: 0 }
+  )
+
+  return (
+    <section id="estimasi" className="py-14 sm:py-20">
+      <div className="mx-auto max-w-6xl px-4 sm:px-6 lg:px-8">
+        <div className="flex flex-col justify-between gap-4 md:flex-row md:items-end">
+          <div className="max-w-2xl">
+            <p className="text-xs font-bold tracking-[0.14em] text-[var(--color-workshop-accent)] uppercase">
+              Fitur Utama #3 · Transparansi Biaya & Spare Part
+            </p>
+            <h2 className="mt-2 font-display text-3xl font-bold tracking-tight text-[var(--color-workshop-ink)] sm:text-4xl">
+              Estimasi servis sebelum datang ke bengkel
+            </h2>
+            <p className="mt-3 text-base text-[var(--color-workshop-muted)]">
+              Centang layanan yang ingin dicek atau dikerjakan untuk melihat perkiraan durasi dan rentang biaya (gambaran umum bengkel independen).
+            </p>
+          </div>
+          <span className="inline-flex w-fit items-center gap-1.5 rounded-full border border-amber-200 bg-amber-50 px-3 py-1 text-xs font-semibold text-amber-800">
+            <Info className="h-3.5 w-3.5" />
+            Estimasi Gambaran Umum
+          </span>
+        </div>
+
+        {/* Category Filter */}
+        <div className="mt-7 flex flex-wrap gap-2">
+          {serviceCategories.map((cat) => {
+            const active = cat.id === activeCategory
+            return (
+              <button
+                key={cat.id}
+                type="button"
+                onClick={() => setActiveCategory(cat.id)}
+                className={`rounded-full border px-4 py-1.5 text-xs font-semibold transition sm:text-sm ${
+                  active
+                    ? 'border-[var(--color-workshop-steel)] bg-[var(--color-workshop-steel)] text-white'
+                    : 'border-[var(--color-workshop-line)] bg-white text-[var(--color-workshop-muted)] hover:border-[var(--color-workshop-steel)]/40 hover:text-[var(--color-workshop-ink)]'
+                }`}
+              >
+                {cat.label}
+              </button>
+            )
+          })}
+        </div>
+
+        <div className="mt-7 grid items-start gap-6 lg:grid-cols-12">
+          {/* Service List */}
+          <div className="grid gap-3 sm:grid-cols-2 lg:col-span-8">
+            {filteredServices.map((svc) => {
+              const selectedOptId = selectedServices[svc.id]
+              const isSelected = Boolean(selectedOptId)
+              const activeOpt = svc.partOptions.find((o) => o.id === selectedOptId) || svc.partOptions[0]
+              const combinedMin = (svc.serviceFeeMin || 0) + (activeOpt?.priceMin || 0)
+              const combinedMax = (svc.serviceFeeMax || 0) + (activeOpt?.priceMax || 0)
+
+              return (
+                <article
+                  key={svc.id}
+                  className={`flex flex-col rounded-2xl border p-5 transition ${
+                    isSelected
+                      ? 'border-[var(--color-workshop-accent)] bg-white shadow-sm ring-1 ring-[var(--color-workshop-accent)]/20'
+                      : 'border-[var(--color-workshop-line)] bg-white hover:border-[var(--color-workshop-steel)]/40'
+                  }`}
+                >
+                  <div className="flex items-start justify-between gap-3">
+                    <button
+                      type="button"
+                      onClick={() => onToggleService(svc.id, svc.partOptions[0]?.id)}
+                      className="flex flex-1 items-start gap-3 text-left"
+                    >
+                      <span
+                        className={`mt-0.5 flex h-5 w-5 shrink-0 items-center justify-center rounded-md border transition ${
+                          isSelected
+                            ? 'border-[var(--color-workshop-accent)] bg-[var(--color-workshop-accent)] text-white'
+                            : 'border-stone-400 bg-white'
+                        }`}
+                      >
+                        {isSelected && <Check className="h-3.5 w-3.5" />}
+                      </span>
+                      <div>
+                        <h3 className="text-sm font-bold text-[var(--color-workshop-ink)]">
+                          {svc.name}
+                        </h3>
+                        <p className="mt-1 text-xs leading-relaxed text-[var(--color-workshop-muted)]">
+                          {svc.description}
+                        </p>
+                      </div>
+                    </button>
+                  </div>
+
+                  {/* Part options */}
+                  <div className="mt-4 flex flex-wrap gap-1.5">
+                    {svc.partOptions.map((opt) => {
+                      const optActive = isSelected && activeOpt?.id === opt.id
+                      return (
+                        <button
+                          key={opt.id}
+                          type="button"
+                          onClick={() => onChangePartOption(svc.id, opt.id)}
+                          className={`rounded-lg border px-2.5 py-1 text-[11px] font-medium transition ${
+                            optActive
+                              ? 'border-[var(--color-workshop-steel)] bg-[var(--color-workshop-steel)] text-white'
+                              : 'border-[var(--color-workshop-line)] bg-[var(--color-workshop-bg)] text-[var(--color-workshop-ink)] hover:border-[var(--color-workshop-steel)]/40'
+                          }`}
+                        >
+                          {opt.label}
+                        </button>
+                      )
+                    })}
+                  </div>
+
+                  <div className="mt-auto flex items-center justify-between border-t border-[var(--color-workshop-line)] pt-3.5 text-xs mt-4">
+                    <span className="inline-flex items-center gap-1 text-[var(--color-workshop-muted)]">
+                      <Clock className="h-3.5 w-3.5" />~{svc.durationMinutes} mnt
+                    </span>
+                    <span className="font-bold text-[var(--color-workshop-steel)]">
+                      {formatRupiahRange(combinedMin, combinedMax)}
+                    </span>
+                  </div>
+                </article>
+              )
+            })}
+          </div>
+
+          {/* Summary Panel */}
+          <aside className="sticky top-20 rounded-3xl border border-[var(--color-workshop-line)] bg-white p-6 shadow-sm lg:col-span-4">
+            <h3 className="font-display text-xl font-bold text-[var(--color-workshop-ink)]">
+              Ringkasan Estimasi
+            </h3>
+            <p className="mt-1 text-xs text-[var(--color-workshop-muted)]">
+              Dipisah jelas agar tidak ada biaya tersembunyi sebelum motor dikerjakan.
+            </p>
+
+            {selectedEntries.length === 0 ? (
+              <div className="mt-5 rounded-2xl border border-dashed border-[var(--color-workshop-line)] bg-[var(--color-workshop-bg)]/60 p-5 text-center text-xs text-[var(--color-workshop-muted)]">
+                Belum ada layanan dipilih. Centang satu atau beberapa layanan di sebelah kiri untuk menghitung estimasi.
+              </div>
+            ) : (
+              <div className="mt-5 space-y-3">
+                <ul className="space-y-2 text-xs">
+                  {selectedEntries.map(({ svc, opt }) => (
+                    <li
+                      key={svc.id}
+                      className="flex items-start justify-between gap-2 rounded-xl bg-[var(--color-workshop-bg)] p-2.5"
+                    >
+                      <div>
+                        <p className="font-bold text-[var(--color-workshop-ink)]">{svc.name}</p>
+                        <p className="text-[11px] text-[var(--color-workshop-muted)]">{opt?.label}</p>
+                      </div>
+                      <span className="shrink-0 font-semibold text-[var(--color-workshop-steel)]">
+                        ~{svc.durationMinutes}m
+                      </span>
+                    </li>
+                  ))}
+                </ul>
+
+                <div className="border-t border-[var(--color-workshop-line)] pt-3">
+                  <div className="flex items-center justify-between text-xs text-[var(--color-workshop-muted)]">
+                    <span>Perkiraan Durasi</span>
+                    <span className="font-bold text-[var(--color-workshop-ink)]">~{totals.minutes} menit</span>
+                  </div>
+                  <div className="mt-2 flex items-baseline justify-between gap-2">
+                    <span className="text-xs font-medium text-[var(--color-workshop-muted)]">
+                      Estimasi Total
+                    </span>
+                    <span className="text-base font-bold text-[var(--color-workshop-accent)]">
+                      {formatRupiahRange(totals.min, totals.max)}
+                    </span>
+                  </div>
+                </div>
+
+                <button
+                  type="button"
+                  onClick={onOpenBrief}
+                  className="mt-2 inline-flex w-full items-center justify-center gap-2 rounded-xl bg-[var(--color-workshop-accent)] px-4 py-3 text-sm font-semibold text-white transition hover:bg-[var(--color-workshop-accent-hover)]"
+                >
+                  <MessageCircle className="h-4 w-4" />
+                  Tinjau & Kirim ke WhatsApp
+                </button>
+              </div>
+            )}
+
+            <p className="mt-4 text-[11px] leading-relaxed text-[var(--color-workshop-muted)]">
+              * Angka di atas adalah estimasi gambaran umum (jasa + opsi part). Harga pasti selalu dikonfirmasi mekanik setelah pemeriksaan fisik.
+            </p>
+          </aside>
+        </div>
+
+        {/* Spare Part Availability Catalog */}
+        <div className="mt-12 rounded-3xl border border-[var(--color-workshop-line)] bg-white p-6 sm:p-8">
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <div>
+              <h3 className="flex items-center gap-2 text-lg font-bold text-[var(--color-workshop-ink)]">
+                <Package className="h-5 w-5 text-[var(--color-workshop-steel)]" />
+                Katalog Kategori Spare Part Umum
+              </h3>
+              <p className="mt-1 text-xs text-[var(--color-workshop-muted)]">
+                Stok berubah mengikuti pemakaian harian. Konfirmasi tipe motor Anda lewat WhatsApp sebelum berkunjung.
+              </p>
+            </div>
+          </div>
+
+          <div className="mt-5 grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
+            {sparePartCatalog.map((part) => (
+              <div
+                key={part.id}
+                className="rounded-xl border border-[var(--color-workshop-line)] bg-[var(--color-workshop-bg)]/50 p-3.5"
+              >
+                <span className="text-[10px] font-bold tracking-wider text-[var(--color-workshop-accent)] uppercase">
+                  {part.category}
+                </span>
+                <p className="mt-0.5 text-sm font-semibold text-[var(--color-workshop-ink)]">
+                  {part.name}
+                </p>
+                <p className="mt-1 text-xs text-[var(--color-workshop-muted)]">{part.note}</p>
+              </div>
+            ))}
+          </div>
+        </div>
+      </div>
+    </section>
+  )
+}
