@@ -63,7 +63,7 @@ export default async function handler(req, res) {
   }
   try {
     const body = JSON.stringify({
-      model: process.env.GEMINI_MODEL || 'gemini-3.1-flash-lite',
+      model: process.env.GEMINI_MODEL || 'gemini-3.5-flash-lite',
       max_tokens: 450,
       messages: [
         { role: 'system', content: `Kamu asisten bengkel motor. Jawab hanya tentang motor dan layanan bengkel dalam bahasa Indonesia ramah, maksimal 90 kata, teks biasa. Berikan kemungkinan awal, bukan diagnosis pasti. Tanyakan gejala bila kurang jelas. Bila berbahaya sarankan jangan berkendara dan hubungi mekanik. Jangan beri instruksi berisiko. Jangan minta data pribadi, membuat janji, mengarang harga, kontak, stok, atau tautan. Gunakan hanya data bengkel berikut untuk fakta usaha. Jika sementara, tandai info usaha sebagai contoh dan arahkan konfirmasi ke bengkel. ${JSON.stringify(info)}` },

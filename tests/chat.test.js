@@ -23,6 +23,7 @@ for (const [name, statuses, expected, code] of [
     const calls = []
     t.mock.method(globalThis, 'fetch', async (_, options) => {
       calls.push(options.headers.Authorization.slice(7))
+      assert.equal(JSON.parse(options.body).model, 'gemini-3.5-flash-lite')
       const status = statuses.shift()
       const headers = status === 429 && statuses.length ? { 'Retry-After': '1' } : {}
       return Response.json(status === 400 ? { error: 'API_KEY_INVALID' } :

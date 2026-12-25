@@ -42,7 +42,7 @@ Seluruh panduan teknis, tanda kerusakan, dan interval ganti oli di website bersi
 
 ## Tanya Motor di Vercel
 
-Buat kunci di [Google AI Studio](https://aistudio.google.com/apikey) pada proyek Free Tier. Di Vercel → Settings → Environment Variables, simpan sebagai `GEMINI_API_KEY` untuk Production (dan Preview jika diperlukan), lalu deploy ulang. Jangan gunakan awalan VITE_. Model bawaan `gemini-3.1-flash-lite` bisa diganti melalui `GEMINI_MODEL`. Jika kuota habis, chatbot menggunakan panduan lokal.
+Buat kunci di [Google AI Studio](https://aistudio.google.com/apikey) pada proyek Free Tier. Di Vercel → Settings → Environment Variables, simpan sebagai `GEMINI_API_KEY` untuk Production (dan Preview jika diperlukan), lalu deploy ulang. Jangan gunakan awalan VITE_. Model bawaan `gemini-3.5-flash-lite` bisa diganti melalui `GEMINI_MODEL`. Jika kuota habis, chatbot menggunakan panduan lokal.
 
 `npm run dev` hanya menjalankan antarmuka dengan panduan lokal. Untuk menguji function gunakan Vercel Dev atau deployment Preview. Buka Tanya Motor, kirim pertanyaan dan cek label Asisten AI. Panduan lokal muncul jika kunci belum tersedia, permintaan gagal atau waktu tunggu habis.
 

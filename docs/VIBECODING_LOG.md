@@ -65,3 +65,6 @@ Tujuannya mencatat **bagaimana tim mengarahkan AI secara terstruktur untuk memec
 ### [2026-12-25] Tahap 5 — Kunci cadangan Gemini
 - Membaca kunci bernomor dari environment Vercel dan menangani penolakan akses serta limit sementara. Mempertahankan Flash-Lite 3.1 dengan opsi Free Tier.
 - Build berhasil dan tujuh uji simulasi lulus. Belum diuji dengan kredensial produksi.
+
+### [2026-12-25] Tahap 6 — Gemini 3.5 Flash-Lite
+- Mengubah model bawaan ke Gemini 3.5 Flash-Lite dan memeriksa ID model dalam simulasi permintaan. Build dan tujuh uji lulus. Kualitas respons langsung belum diuji.
