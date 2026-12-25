@@ -1,1 +1,41 @@
-# Bengkel_Landingpage
+# Landing Page Interaktif UMKM Bengkel Motor — VIBEIT 2026
+
+Proyek landing page interaktif berbasis **100% frontend** untuk membantu UMKM bengkel motor independen membangun identitas digital profesional sekaligus mengedukasi pelanggan awam sebelum datang ke bengkel.
+
+Dikembangkan oleh **Tim Zhangg bebas katanya** (SMK Telkom Purwokerto, XI PPLG 2) untuk kompetisi **VIBEIT 2026: Vibe Coding Landing Page UMKM — Informatics Expo Universitas Islam Indonesia (UII)**.
+
+> Panduan workflow AI & tim: baca [AGENTS.md](AGENTS.md), [docs/PRD.md](docs/PRD.md), [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md), dan [docs/VIBECODING_LOG.md](docs/VIBECODING_LOG.md).  
+> Ringkasan spesifikasi fitur (format PDF ramah HP): [docs/Spesifikasi-Fitur-Landing-Page-Bengkel.pdf](docs/Spesifikasi-Fitur-Landing-Page-Bengkel.pdf).
+
+## Status Saat Ini
+
+* **Tahap:** `Tahap 1 — Fondasi Repo, Workflow VibeCoding, & Skema Data` (sedang menunggu konfirmasi final identitas, tarif asli, & foto dari pemilik bengkel).
+* **Status Data Bengkel:** `MENUNGGU_KONFIRMASI` — seluruh informasi spesifik toko dipusatkan di `src/data/workshop.js` dan `src/data/services.js` tanpa data fiktif.
+
+## Rencana Fitur Utama
+
+1. **Anatomi Motor 2D Interaktif (*Side-View Zoom-In*):** Pilih tipe motor (*Matic, Bebek, Sport*), klik 6 komponen (*Rem, Ban, Lampu, Oli Mesin, Penggerak, Aki*), lihat *zoom-in* & garis penunjuk beserta kerusakan umum, tanda ganti, dan cara perawatan.
+2. **Kalkulator Cek Jadwal Ganti Oli (Hijau / Kuning / Merah):** Hitung perkiraan pemakaian dari model motor, tanggal ganti terakhir, dan intensitas pemakaian → lengkap dengan unduhan pengingat kalender `.ics`.
+3. **Estimasi Servis & Katalog Spare Part Transparan:** Rincian layanan, durasi, dan opsi komponen dengan konfirmasi harga akhir sebelum pengerjaan.
+4. **Asisten / Chatbot Konsultasi Motor:** Kerangka *plug-and-play* (`src/components/AssistantShell.jsx`) siap diintegrasikan rekan tim di `src/modules/assistant/`.
+5. **Branding Bengkel, Live Status WIB & Unified WhatsApp Brief:** Status buka/tutup otomatis, pola jam ramai/lengang, lokasi Google Maps, FAQ, dan generator pesan WhatsApp terstruktur.
+
+## Tech Stack
+
+* **React 19** + **Vite 6**
+* **Tailwind CSS v4** (`@tailwindcss/vite`)
+* **Lucide React** (ikon berlisensi ISC)
+* Target Deploy: **Vercel** (statis `dist/`)
+
+## Menjalankan Secara Lokal
+
+```bash
+npm install      # install dependency
+npm run dev      # jalankan server development
+npm run build    # build produksi ke folder dist/
+npm run preview  # pratinjau hasil build produksi
+```
+
+## Disclaimer Keselamatan & Data
+
+Seluruh panduan teknis, tanda kerusakan, dan interval ganti oli di website bersifat **edukasi & estimasi awal**, bukan pengganti diagnosa fisik oleh mekanik profesional.

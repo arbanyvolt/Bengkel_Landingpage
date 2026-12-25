@@ -1,0 +1,35 @@
+@import "tailwindcss";
+
+@theme {
+  --color-workshop-bg: #f6f4ef;
+  --color-workshop-surface: #ffffff;
+  --color-workshop-ink: #1b2220;
+  --color-workshop-muted: #56605c;
+  --color-workshop-line: #e2ddd3;
+  --color-workshop-accent: #c4512d;
+  --color-workshop-accent-hover: #a64121;
+  --color-workshop-steel: #20373c;
+  --color-status-safe: #1f6f4a;
+  --color-status-warn: #a66a0f;
+  --color-status-danger: #b42318;
+}
+
+:root {
+  color-scheme: light;
+}
+
+html {
+  scroll-behavior: smooth;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+}
+
+body {
+  background-color: var(--color-workshop-bg);
+  color: var(--color-workshop-ink);
+  font-family: "Inter", "Segoe UI", system-ui, -apple-system, sans-serif;
+}
