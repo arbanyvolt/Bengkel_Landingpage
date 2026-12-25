@@ -10,9 +10,10 @@ const info = {
 }
 
 function configuredKeys() {
+  const keyNumber = name => Number(name.match(/\d+$/)?.[0] || 0)
   const names = Object.keys(process.env)
-    .filter(name => /^GEMINI_API_KEY(?:_[1-9]\d*)?$/.test(name))
-    .sort((a, b) => a.localeCompare(b, 'en', { numeric: true }))
+    .filter(name => /^GEMINI_API_KEY(?:_?[1-9]\d*)?$/.test(name))
+    .sort((a, b) => keyNumber(a) - keyNumber(b))
   return [...new Set(names.map(name => process.env[name].trim()).filter(Boolean))]
 }
 

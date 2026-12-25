@@ -68,3 +68,6 @@ Tujuannya mencatat **bagaimana tim mengarahkan AI secara terstruktur untuk memec
 
 ### [2026-12-25] Tahap 6 — Gemini 3.5 Flash-Lite
 - Mengubah model bawaan ke Gemini 3.5 Flash-Lite dan memeriksa ID model dalam simulasi permintaan. Build dan tujuh uji lulus. Kualitas respons langsung belum diuji.
+
+### [2026-12-25] Tahap 7 — Kompatibilitas nama kunci
+- Mendukung nomor kunci dengan dan tanpa garis bawah agar sesuai konfigurasi produksi. Uji simulasi lulus.

@@ -3,7 +3,7 @@ import assert from 'node:assert/strict'
 import handler from '../api/chat.js'
 
 const keys = {
-  GEMINI_API_KEY_10: 'ten', GEMINI_API_KEY_2: 'two', GEMINI_API_KEY: 'one',
+  GEMINI_API_KEY_10: 'ten', GEMINI_API_KEY2: 'two', GEMINI_API_KEY: 'one',
   GEMINI_API_KEY_3: ' two ', GEMINI_API_KEY_4: ' ', GEMINI_API_KEY_OTHER: 'ignored',
 }
 
