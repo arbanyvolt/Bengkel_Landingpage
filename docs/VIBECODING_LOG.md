@@ -61,3 +61,7 @@ Tujuannya mencatat **bagaimana tim mengarahkan AI secara terstruktur untuk memec
 ### [2026-12-25] Tahap 4 — Google Gemini
 - Mengganti penyedia AI dengan Gemini 3.1 Flash-Lite via endpoint kompatibel OpenAI Google dan GEMINI_API_KEY di Vercel.
 - Build dan simulasi respons sukses, kuota habis serta kunci kosong lulus. Pengujian langsung menunggu kunci Google.
+
+### [2026-12-25] Tahap 5 — Kunci cadangan Gemini
+- Membaca kunci bernomor dari environment Vercel dan menangani penolakan akses serta limit sementara. Mempertahankan Flash-Lite 3.1 dengan opsi Free Tier.
+- Build berhasil dan tujuh uji simulasi lulus. Belum diuji dengan kredensial produksi.

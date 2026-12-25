@@ -47,3 +47,9 @@ Buat kunci di [Google AI Studio](https://aistudio.google.com/apikey) pada proyek
 `npm run dev` hanya menjalankan antarmuka dengan panduan lokal. Untuk menguji function gunakan Vercel Dev atau deployment Preview. Buka Tanya Motor, kirim pertanyaan dan cek label Asisten AI. Panduan lokal muncul jika kunci belum tersedia, permintaan gagal atau waktu tunggu habis.
 
 Hingga tujuh pesan terakhir dan pilihan motor, komponen serta status oli dikirim ke Google Gemini untuk menjawab pertanyaan. Hindari data pribadi. Sebelum publikasi, verifikasi data contoh di src/data/workshop.js dan atur pembatasan permintaan untuk /api/chat di Vercel agar pemakaian API terkendali.
+
+### Kunci cadangan
+
+Tambahkan `GEMINI_API_KEY_2`, `GEMINI_API_KEY_3` dan seterusnya di Vercel lalu deploy ulang. Server mencoba kunci utama dahulu, lalu nomor terkecil berikutnya jika kunci ditolak (401, 403 atau 400 karena kunci tidak valid). Nomor boleh terlewat. Nilai kosong dan duplikat diabaikan.
+
+Kuota Gemini berlaku per proyek. Saat menerima 429 dengan Retry-After dalam detik hingga dua detik, server mencoba sekali lagi dengan kunci yang sama. Jika tetap gagal atau waktu tunggu tidak tersedia atau terlalu lama, chatbot menggunakan panduan lokal. Semua percobaan berbagi batas 12 detik. Untuk biaya nol, gunakan hanya proyek Free Tier. Jalankan `node --test tests/chat.test.js` untuk menguji tanpa menghubungi Google.
