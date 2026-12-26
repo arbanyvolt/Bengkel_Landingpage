@@ -1,0 +1,707 @@
+/* ============================================================================
+   WORKSHOP INTRO STORY — Part A: Collage Slide-In & Zoom, Part B: X-Ray Scan Reveal
+   ============================================================================ */
+
+main > #tentang-bengkel {
+  padding-block: 0;
+  scroll-margin-top: 0;
+}
+
+.story-section {
+  position: relative;
+  z-index: 1;
+  background: #0c0c0c url('/carbon.svg');
+  color: #f2f1ed;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .story-section.story-animated {
+    margin-bottom: -100svh;
+  }
+}
+
+/* ---------- PART A: BENTO PHOTO COLLAGE SLIDE-IN & ZOOM ---------- */
+.story-collage-track {
+  position: relative;
+  height: 270svh;
+}
+
+.story-collage-stage {
+  position: sticky;
+  top: 0;
+  height: 100svh;
+  overflow: hidden;
+  display: grid;
+  place-items: center;
+  background:
+    radial-gradient(ellipse 80% 70% at 50% 50%, #1d151499 0%, #0c0c0ce8 74%),
+    #0c0c0c url('/carbon.svg');
+}
+
+.collage-canvas {
+  position: relative;
+  width: 100vw;
+  height: 100svh;
+  transform-origin: 50% 50%;
+  transform: scale(var(--collage-scale, 1));
+  will-change: transform;
+}
+
+.collage-tile {
+  position: absolute;
+  margin: 0;
+  overflow: hidden;
+  border-radius: 14px;
+  border: 1px solid #ffffff1c;
+  background: #171615;
+  box-shadow: 0 22px 54px #00000090, 0 2px 10px #00000066;
+  will-change: transform, opacity;
+  opacity: var(--tile-opacity, 1);
+}
+
+.collage-tile img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+/* Surrounding 8 tiles with directional slide-in from left/right/top/bottom + outward zoom drift */
+.collage-surround {
+  opacity: calc(var(--enter, 0) * (1 - max(0, (var(--zoom, 0) - 0.72) / 0.28)));
+  transform: translate3d(
+    calc(var(--from-x, 0vw) * (1 - var(--enter, 0)) + var(--push-x, 0vw) * var(--zoom, 0)),
+    calc(var(--from-y, 0vh) * (1 - var(--enter, 0)) + var(--push-y, 0vh) * var(--zoom, 0)),
+    0
+  ) scale(calc(0.92 + 0.08 * var(--enter, 0)));
+}
+
+/* Center hero card — starts as focal tile of the collage, zooms into full showcase card */
+.collage-center {
+  left: 50%;
+  top: 50%;
+  width: 30vw;
+  height: 31svh;
+  z-index: 4;
+  opacity: var(--enter, 0);
+  transform: translate3d(-50%, -50%, 0) scale(calc(0.88 + 0.12 * var(--enter, 0)));
+  border-color: #ffffff28;
+  box-shadow: 0 28px 80px #000000bb;
+}
+
+.collage-center::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background:
+    linear-gradient(180deg, #0c0c0c45 0%, #0c0c0c80 50%, #0c0c0cc2 100%),
+    radial-gradient(ellipse 85% 80% at 50% 50%, transparent 15%, #0c0c0c88 100%);
+  pointer-events: none;
+}
+
+.collage-center img {
+  transform: scale(calc(1.08 - 0.08 * var(--zoom, 0)));
+  will-change: transform;
+}
+
+/* Unscaled sharp typography overlay pinned centered over the zoomed center card */
+.collage-overlay {
+  position: absolute;
+  inset: 0;
+  z-index: 8;
+  display: grid;
+  place-items: center;
+  pointer-events: none;
+  padding-inline: clamp(20px, 6vw, 80px);
+}
+
+.collage-title-primary,
+.collage-title-secondary {
+  grid-area: 1 / 1;
+  text-align: center;
+  max-width: min(74vw, 760px);
+  will-change: transform, opacity;
+}
+
+.collage-title-primary {
+  opacity: calc(var(--enter, 0) * (1 - var(--title-out, 0)));
+  transform: translateY(calc(-20px * var(--title-out, 0))) scale(calc(0.92 + 0.08 * var(--enter, 0) + 0.18 * var(--zoom, 0)));
+}
+
+.collage-title-primary h2 {
+  margin: 0;
+  font: 400 clamp(26px, 4.1vw, 66px) / 0.98 var(--font-display);
+  letter-spacing: -0.045em;
+  color: #f7f5f0;
+  text-shadow: 0 6px 32px #000000cc;
+}
+
+.collage-title-secondary {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: clamp(12px, 1.8vh, 20px);
+  opacity: var(--subtitle-in, 0);
+  transform: translateY(calc(24px * (1 - var(--subtitle-in, 0))));
+}
+
+.collage-title-secondary h2 {
+  margin: 0;
+  font: 400 clamp(32px, 5.2vw, 76px) / 0.98 var(--font-display);
+  letter-spacing: -0.045em;
+  color: #f7f5f0;
+  text-shadow: 0 8px 36px #000000d8;
+  text-wrap: balance;
+}
+
+.collage-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 9px 18px;
+  border-radius: 999px;
+  border: 1px solid #ffffff30;
+  background: #141211b8;
+  backdrop-filter: blur(10px);
+  font: 550 clamp(10px, 0.9vw, 12px) / 1.3 var(--font-sans);
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: #f2f1ed;
+}
+
+.collage-pill-dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: #c5a064;
+  box-shadow: 0 0 10px #c5a064cc;
+}
+
+/* Mosaic tile placement (desktop editorial bento matching reference images 1–3) */
+.tile-top {
+  left: 34%;
+  top: 4%;
+  width: 34vw;
+  height: 28svh;
+  --from-x: 0vw;
+  --from-y: -14vh;
+  --push-x: 0vw;
+  --push-y: -14vh;
+}
+
+.tile-left-tall {
+  left: 12%;
+  top: 18%;
+  width: 20vw;
+  height: 48svh;
+  --from-x: -26vw;
+  --from-y: 0vh;
+  --push-x: -16vw;
+  --push-y: -2vh;
+}
+
+.tile-right-wide {
+  right: 9%;
+  top: 34%;
+  width: 24vw;
+  height: 30svh;
+  --from-x: 26vw;
+  --from-y: 0vh;
+  --push-x: 16vw;
+  --push-y: 0vh;
+}
+
+.tile-bottom-left {
+  left: 11%;
+  bottom: 5%;
+  width: 28vw;
+  height: 25svh;
+  --from-x: -22vw;
+  --from-y: 10vh;
+  --push-x: -14vw;
+  --push-y: 12vh;
+}
+
+.tile-bottom-mid {
+  left: 41%;
+  bottom: 5%;
+  width: 22vw;
+  height: 25svh;
+  --from-x: 0vw;
+  --from-y: 16vh;
+  --push-x: 2vw;
+  --push-y: 16vh;
+}
+
+.tile-bottom-right {
+  right: 17%;
+  bottom: 12%;
+  width: 17vw;
+  height: 18svh;
+  --from-x: 22vw;
+  --from-y: 10vh;
+  --push-x: 14vw;
+  --push-y: 12vh;
+}
+
+.tile-far-left {
+  left: -3%;
+  top: 6%;
+  width: 18vw;
+  height: 22svh;
+  --from-x: -24vw;
+  --from-y: -6vh;
+  --push-x: -18vw;
+  --push-y: -10vh;
+}
+
+.tile-far-right {
+  right: -2%;
+  top: 6%;
+  width: 18vw;
+  height: 23svh;
+  --from-x: 24vw;
+  --from-y: -6vh;
+  --push-x: 18vw;
+  --push-y: -10vh;
+}
+
+.collage-scroll-cue {
+  position: absolute;
+  bottom: clamp(16px, 3vh, 28px);
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 9;
+  padding: 6px 14px;
+  border-radius: 999px;
+  border: 1px solid #ffffff24;
+  background: #0c0c0cc8;
+  backdrop-filter: blur(8px);
+  white-space: nowrap;
+  font: 550 10px / 1.3 var(--font-sans);
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  color: #f2f1edcc;
+  opacity: calc(var(--enter, 0) * (1 - var(--zoom, 0)));
+  pointer-events: none;
+}
+
+/* ---------- PART B: X-RAY RISING SCAN-LINE PHOTO + STORY TEXT ---------- */
+.story-xray-track {
+  position: relative;
+  height: 360svh;
+}
+
+/* Reserve 150svh at bottom for scooter pulling Anatomy over Chapter 4 */
+@media (prefers-reduced-motion: no-preference) {
+  .story-animated .story-xray-track {
+    height: 510svh;
+  }
+}
+
+.story-xray-stage {
+  position: sticky;
+  top: 0;
+  height: 100svh;
+  overflow: hidden;
+  display: flex;
+  align-items: center;
+  background:
+    radial-gradient(ellipse 65% 55% at 24% 52%, #4103062e 0%, transparent 65%),
+    #0c0c0c url('/carbon.svg');
+  border-top: 1px solid #ffffff16;
+}
+
+.story-xray-inner {
+  width: min(1240px, 100%);
+  margin-inline: auto;
+  padding: clamp(78px, 9svh, 104px) clamp(20px, 4vw, 56px) clamp(28px, 5svh, 52px);
+  display: grid;
+  grid-template-columns: minmax(0, 0.92fr) minmax(0, 1.08fr);
+  gap: clamp(28px, 5vw, 76px);
+  align-items: center;
+}
+
+/* Left Column: X-Ray Photo Frame */
+.xray-frame-wrap {
+  position: relative;
+  width: 100%;
+  max-width: min(460px, 42vw);
+  justify-self: center;
+}
+
+.xray-frame {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 4 / 5;
+  max-height: 74svh;
+  border-radius: 10px;
+  overflow: hidden;
+  border: 1px solid #ffffff26;
+  background: #141413;
+  box-shadow:
+    0 28px 72px #000000aa,
+    inset 0 0 0 1px #ffffff0e;
+}
+
+.xray-layer {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  margin: 0;
+  will-change: clip-path;
+}
+
+.xray-layer img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.xray-layer::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(180deg, #0c0c0c38 0%, transparent 28%, transparent 72%, #0c0c0cb0 100%);
+  pointer-events: none;
+}
+
+/* Rising X-Ray Scan Frontier (moves bottom 100% -> top 0%) */
+.xray-scanner {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: var(--scan-top, 100%);
+  z-index: 10;
+  pointer-events: none;
+  opacity: var(--beam-alpha, 0);
+  will-change: top, opacity;
+}
+
+/* Radiographic scan aura right around the rising line */
+.xray-aura {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: -38px;
+  height: 76px;
+  background:
+    repeating-linear-gradient(
+      0deg,
+      rgba(220, 240, 255, 0.08) 0px,
+      rgba(220, 240, 255, 0.08) 1px,
+      transparent 1px,
+      transparent 4px
+    ),
+    linear-gradient(
+      180deg,
+      transparent 0%,
+      rgba(197, 160, 100, 0.14) 26%,
+      rgba(242, 248, 255, 0.34) 50%,
+      rgba(143, 213, 168, 0.14) 74%,
+      transparent 100%
+    );
+  backdrop-filter: contrast(1.45) brightness(1.18) saturate(0.2);
+  -webkit-backdrop-filter: contrast(1.45) brightness(1.18) saturate(0.2);
+}
+
+/* Crisp glowing scan beam line */
+.xray-beam {
+  position: relative;
+  height: 2px;
+  width: 100%;
+  background: linear-gradient(
+    90deg,
+    transparent 0%,
+    #c5a064 12%,
+    #ffffff 50%,
+    #c5a064 88%,
+    transparent 100%
+  );
+  box-shadow:
+    0 0 12px 2px rgba(255, 250, 238, 0.9),
+    0 0 28px 6px rgba(197, 160, 100, 0.55),
+    0 0 44px 10px rgba(143, 213, 168, 0.25);
+}
+
+/* Right Column: Narrative Chapters */
+.story-copy-col {
+  display: flex;
+  flex-direction: column;
+  gap: clamp(18px, 2.6svh, 28px);
+}
+
+.story-eyebrow {
+  margin: 0;
+  font: 600 11px / 1.3 var(--font-sans);
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  color: #d6b27b;
+}
+
+.story-chapters-stack {
+  display: grid;
+  min-height: clamp(240px, 34svh, 330px);
+}
+
+.story-chapter-card {
+  grid-area: 1 / 1;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: clamp(12px, 1.8svh, 18px);
+  opacity: 0;
+  transform: translateY(14px);
+  pointer-events: none;
+  transition: opacity 0.15s ease, transform 0.2s ease;
+}
+
+.story-chapter-card.is-active {
+  opacity: 1;
+  transform: none;
+  pointer-events: auto;
+  transition: opacity 0.34s ease 0.12s, transform 0.42s cubic-bezier(0.22, 1, 0.36, 1) 0.12s;
+}
+
+.story-chapter-index {
+  font: 500 11px / 1.2 "Sometype Mono Variable", monospace;
+  letter-spacing: 0.16em;
+  color: #c5a064;
+  text-transform: uppercase;
+}
+
+.story-chapter-card h2 {
+  margin: 0;
+  font: 400 clamp(32px, 4.1vw, 60px) / 1.01 var(--font-display);
+  letter-spacing: -0.04em;
+  color: #f7f5f0;
+  text-wrap: balance;
+}
+
+.story-chapter-card p {
+  margin: 0;
+  max-width: 48ch;
+  font-size: clamp(14px, 1.15vw, 17px);
+  line-height: 1.62;
+  color: #c8c5be;
+}
+
+.story-points {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 4px;
+  padding: 0;
+  list-style: none;
+}
+
+.story-points li {
+  padding: 6px 12px;
+  border-radius: 3px;
+  border: 1px solid #ffffff22;
+  background: #ffffff0a;
+  font: 500 12px / 1.3 var(--font-sans);
+  color: #eceae4;
+}
+
+/* Interactive 4-chapter selector rail */
+.story-rail {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 8px;
+  padding-top: 12px;
+  border-top: 1px solid #ffffff1c;
+}
+
+.story-rail-btn {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 4px;
+  padding: 10px 8px 8px;
+  border: 0;
+  border-top: 2px solid #ffffff22;
+  background: transparent;
+  text-align: left;
+  cursor: pointer;
+  color: #a8a59e;
+  transition: color 0.25s ease, border-color 0.25s ease;
+}
+
+.story-rail-btn:hover {
+  color: #f2f1ed;
+}
+
+.story-rail-btn[aria-current='step'] {
+  color: #f2f1ed;
+  border-top-color: #c5a064;
+}
+
+.story-rail-num {
+  font: 500 10px / 1 "Sometype Mono Variable", monospace;
+  letter-spacing: 0.12em;
+  color: #c5a064;
+}
+
+.story-rail-label {
+  font: 550 12px / 1.25 var(--font-sans);
+}
+
+/* ---------- RESPONSIVE MOBILE & TABLET ---------- */
+@media (max-width: 900px) {
+  .story-collage-track {
+    height: 220svh;
+  }
+
+  .collage-center {
+    width: 62vw;
+    height: 27svh;
+  }
+
+  .tile-top {
+    left: 20%;
+    top: 7%;
+    width: 60vw;
+    height: 20svh;
+  }
+
+  .tile-left-tall {
+    left: -8%;
+    top: 24%;
+    width: 28vw;
+    height: 36svh;
+  }
+
+  .tile-right-wide {
+    right: -8%;
+    top: 28%;
+    width: 28vw;
+    height: 34svh;
+  }
+
+  .tile-bottom-left {
+    left: 4%;
+    bottom: 8%;
+    width: 44vw;
+    height: 20svh;
+  }
+
+  .tile-bottom-mid {
+    left: 52%;
+    bottom: 8%;
+    width: 44vw;
+    height: 20svh;
+  }
+
+  .tile-bottom-right,
+  .tile-far-left,
+  .tile-far-right {
+    display: none;
+  }
+
+  .story-xray-inner {
+    grid-template-columns: 1fr;
+    gap: 18px;
+    padding: 72px 18px 22px;
+    align-content: center;
+  }
+
+  .xray-frame-wrap {
+    max-width: min(380px, 92vw);
+  }
+
+  .xray-frame {
+    aspect-ratio: 16 / 10;
+    max-height: 34svh;
+  }
+
+  .story-chapters-stack {
+    min-height: 215px;
+  }
+
+  .story-chapter-card h2 {
+    font-size: clamp(26px, 7.2vw, 38px);
+  }
+
+  .story-chapter-card p {
+    font-size: 13.5px;
+    line-height: 1.5;
+  }
+
+  .story-points li {
+    font-size: 11px;
+    padding: 5px 9px;
+  }
+
+  .story-rail {
+    gap: 6px;
+    padding-top: 8px;
+  }
+
+  .story-rail-btn {
+    padding: 7px 4px 4px;
+  }
+
+  .story-rail-label {
+    font-size: 10.5px;
+  }
+}
+
+/* ---------- REDUCED MOTION FALLBACK ---------- */
+@media (prefers-reduced-motion: reduce) {
+  .story-collage-track,
+  .story-xray-track {
+    height: auto;
+  }
+
+  .story-collage-stage,
+  .story-xray-stage {
+    position: relative;
+    height: auto;
+    padding-block: 64px;
+  }
+
+  .collage-canvas {
+    display: none;
+  }
+
+  .collage-overlay {
+    position: relative;
+    inset: auto;
+  }
+
+  .collage-title-primary {
+    display: none;
+  }
+
+  .collage-title-secondary {
+    opacity: 1;
+    transform: none;
+  }
+
+  .story-xray-inner {
+    grid-template-columns: 1fr;
+    padding-block: 24px;
+  }
+
+  .story-chapters-stack {
+    display: grid;
+    gap: 24px;
+    min-height: 0;
+  }
+
+  .story-chapter-card {
+    grid-area: auto;
+    opacity: 1;
+    transform: none;
+    pointer-events: auto;
+  }
+
+  .xray-scanner,
+  .story-rail,
+  .collage-scroll-cue {
+    display: none;
+  }
+}

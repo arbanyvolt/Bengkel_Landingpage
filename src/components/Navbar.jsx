@@ -5,6 +5,7 @@ import './navbar.css'
 
 const links = [
   ['beranda', 'Beranda'],
+  ['tentang-bengkel', 'Tentang bengkel'],
   ['anatomi', 'Anatomi motor'],
   ['cek-oli', 'Perawatan berkala'],
   ['estimasi', 'Estimasi servis'],

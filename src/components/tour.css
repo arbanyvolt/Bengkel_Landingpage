@@ -6,8 +6,8 @@
 .tour a:hover,.tour button:hover {color:var(--color-workshop-gold)}
 
 .tour {background:var(--color-workshop-ink)}
-.tour-animated {height:530svh;margin-bottom:-100svh}
-.tour-zoom {height:690svh}
+.tour-animated {height:580svh}
+.tour-zoom {height:780svh}
 .tour-stage {height:100svh;position:sticky;top:0;isolation:isolate;overflow:hidden}
 .tour-film,.tour-film::after {position:absolute;inset:0;width:100%;height:100%}
 .tour-film {z-index:1;overflow:hidden}
@@ -218,10 +218,25 @@
   padding-inline:clamp(16px, 4cqw, 48px);
   font:400 clamp(34px, min(10.8cqw, 18cqh), 160px)/.98 var(--font-display);letter-spacing:-.055em;
   text-shadow:0 4px 32px #000000b8, 0 1px 6px #00000080;
+  opacity:calc(1 - var(--slogan-out, 0));
+  transform:scaleX(.92) scale(calc(1 - .08 * var(--slogan-out, 0)));
+  filter:blur(calc(8px * var(--slogan-out, 0)));
+  will-change:opacity,transform,filter;
 }
 .monitor-slogan > span {display:contents}
 .slogan-word {display:inline-block;opacity:0}
-.monitor-slogan { transform: scaleX(.92) }
+
+/* In-place photo collage layer over the pinned slogan stage */
+.hero-collage {
+  position:absolute;inset:0;z-index:5;
+  overflow:hidden;
+  display:grid;place-items:center;
+  pointer-events:none;
+  visibility:hidden;
+}
+.tour[data-collage="on"] .hero-collage {
+  visibility:visible;
+}
 /* ---------- HERO HEAD, FOOT, SKIP, TRACK ---------- */
 .tour-head,.tour-foot {
   position:absolute;z-index:4;
@@ -297,10 +312,11 @@
   .tour-head.is-hidden .garage-word:nth-child(3) {transition-delay:0s}
 }
 
-/* Slide the live anatomy content over the stationary slogan. */
+/* Slide the live anatomy content over the end of the workshop intro story. */
 main > #anatomi {
   display: flow-root;
   position: relative;
+  z-index: 2;
   overflow-x: clip;
   padding-block: 0;
   scroll-margin-top: -76px;

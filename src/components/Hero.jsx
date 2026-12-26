@@ -1,4 +1,3 @@
-import { scooterPose, TIRE_RADIUS } from '../utils/scooterPose'
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { ArrowDown, ArrowUpRight } from 'lucide-react'
 import filmUrl from '../assets/tur/masuk.mp4'
@@ -6,9 +5,22 @@ import monitorUrl from '../assets/tur/monitor.webp'
 import mobileUrl from '../assets/tur/motor.webp'
 import shutterUrl from '../assets/tur/pintu.webp'
 import roomUrl from '../assets/tur/ruang.webp'
+import { computeCollageFrame } from '../utils/storyTimeline'
 import './tour.css'
+import './workshop-story.css'
 import HangingSign from './HangingSign'
 import BrandMark from './BrandMark'
+
+const COLLAGE_TILES = [
+  { id: 'top', cls: 'tile-top', src: '/tur/story/collage-top.webp', alt: 'Suasana garasi bengkel motor' },
+  { id: 'left-tall', cls: 'tile-left-tall', src: '/tur/story/collage-left-tall.webp', alt: 'Mekanik menyetel komponen mesin' },
+  { id: 'right-wide', cls: 'tile-right-wide', src: '/tur/story/collage-right-wide.webp', alt: 'Motor terawat di ruang kerja bengkel' },
+  { id: 'bottom-left', cls: 'tile-bottom-left', src: '/tur/story/collage-bottom-left.webp', alt: 'Detail rangka dan mesin motor' },
+  { id: 'bottom-mid', cls: 'tile-bottom-mid', src: '/tur/story/collage-bottom-mid.webp', alt: 'Pemeriksaan rem cakram dan suspensi depan' },
+  { id: 'bottom-right', cls: 'tile-bottom-right', src: '/tur/story/collage-bottom-right.webp', alt: 'Detail blok mesin dan transmisi' },
+  { id: 'far-left', cls: 'tile-far-left', src: '/tur/story/collage-far-left.webp', alt: 'Antrean motor di area servis' },
+  { id: 'far-right', cls: 'tile-far-right', src: '/tur/story/collage-far-right.webp', alt: 'Peralatan kunci dan perkakas bengkel' },
+]
 
 const motionQuery = '(prefers-reduced-motion: no-preference)'
 const desktopQuery =
@@ -133,13 +145,15 @@ export default function Hero({ workshop, liveStatus }) {
   const scrollToProgress = useCallback((targetP) => {
     const section = rootRef.current
     if (!section || !section.firstElementChild) return
+    const h = section.firstElementChild.clientHeight
+    const collageDist = desktopZoom ? h * 2.4 : h * 2.0
     const sectionTop = section.getBoundingClientRect().top + window.scrollY
-    const maxScroll = Math.max(1, section.offsetHeight - 2.5 * section.firstElementChild.clientHeight)
+    const maxScroll = Math.max(1, section.offsetHeight - h - collageDist)
     window.scrollTo({
       top: Math.round(sectionTop + clamp(targetP) * maxScroll),
       behavior: 'smooth',
     })
-  }, [])
+  }, [desktopZoom])
 
   useEffect(() => {
     const mMotion = matchMedia(motionQuery)
@@ -228,11 +242,7 @@ export default function Hero({ workshop, liveStatus }) {
     let lastFrame
     let useFilm = false
     const stage = section.firstElementChild
-    const anatomy = document.getElementById('anatomi')
-    const sheet = anatomy.querySelector('.anatomy-sheet')
-    const scooter = sheet.querySelector('.ride-scooter')
-    const exhaust = scooter.querySelectorAll('.exhaust-cloud')
-    let width, height, sceneWidth, sceneHeight, bikeWidth, tourDistance, rideDistance, lastRide
+    let width, height, sceneWidth, sceneHeight, tourDistance, collageDistance
     let prevScrollY = window.scrollY
     let scrollingDown = false
     let snapTimer = 0
@@ -257,10 +267,8 @@ export default function Hero({ workshop, liveStatus }) {
     const measure = () => {
       width = stage.clientWidth
       height = stage.clientHeight
-      bikeWidth = scooter.getBoundingClientRect().width
-      lastRide = undefined
-      rideDistance = height * 1.5
-      tourDistance = section.offsetHeight - height - rideDistance
+      collageDistance = desktopZoom ? height * 2.4 : height * 2.0
+      tourDistance = Math.max(1, section.offsetHeight - height - collageDistance)
       sceneWidth = sceneEl?.clientWidth || Math.max(width, (height * 16) / 9)
       sceneHeight = sceneEl?.clientHeight || Math.max(height, (width * 9) / 16)
       section.style.setProperty('--stage-w', width + 'px')
@@ -282,34 +290,14 @@ export default function Hero({ workshop, liveStatus }) {
 
     const readProgress = () => {
       const rect = section.getBoundingClientRect()
-      const remaining = rect.bottom - height
-      if (remaining < 1) return 2
-      return clamp(-rect.top / tourDistance) + clamp(1 - remaining / rideDistance)
-    }
-
-    const ride = (t) => {
-      if (lastRide === t) return
-      lastRide = t
-      const { x, radians } = scooterPose(t, width, bikeWidth)
-      sheet.style.setProperty('--pull', (x - width) + 'px')
-      scooter.style.setProperty('--spin', radians + 'rad')
-      // Small suspension travel in SVG units. The axles stay on the road.
-      const bounce = 1.6 * Math.sin(radians * 6) + 0.8 * Math.sin(radians * 13)
-      scooter.style.setProperty('--bounce', bounce + 'px')
-      scooter.style.setProperty('--pitch', 0.32 * Math.sin(radians * 4) + 'deg')
-      scooter.style.setProperty('--tread', (-radians * TIRE_RADIUS) % 32 + 'px')
-      exhaust.forEach((cloud, index) => {
-        const age = (radians * 0.48 + index / exhaust.length) % 1
-        cloud.setAttribute('transform', `translate(${68 - age * 205} ${323 - age * age * 66 + bounce}) scale(${0.2 + age})`)
-        cloud.style.opacity = 0.38 * (1 - age)
-      })
-      sheet.inert = t < 1
-      sheet.dataset.riding = t > 0 && t < 1 ? 'yes' : 'no'
+      const scrolled = -rect.top
+      if (scrolled <= tourDistance) return clamp(scrolled / tourDistance)
+      return 1 + clamp((scrolled - tourDistance) / collageDistance)
     }
 
     const applyVisuals = (progress) => {
       const p = clamp(progress)
-      ride(clamp(progress - 1))
+      const collageP = clamp(progress - 1)
       section.style.setProperty('--progress', p.toFixed(4))
 
       const dolly = smoothstep((p - DOLLY_START) / (DOLLY_END - DOLLY_START))
@@ -371,7 +359,20 @@ export default function Hero({ workshop, liveStatus }) {
       const screen = power > 0 ? 'on' : 'off'
       if (section.dataset.screen !== screen) section.dataset.screen = screen
 
-      const trailOn = dive >= 0.92 && progress < 1.06
+      const sloganOut = smoothstep(collageP / 0.16)
+      const cf = computeCollageFrame(collageP)
+      const isCompact = width <= 900
+      const collageScale = 1 + ((isCompact ? 1.48 : 2.32) - 1) * cf.zoom
+
+      section.style.setProperty('--slogan-out', sloganOut.toFixed(4))
+      section.style.setProperty('--enter', cf.enter.toFixed(4))
+      section.style.setProperty('--zoom', cf.zoom.toFixed(4))
+      section.style.setProperty('--collage-scale', collageScale.toFixed(4))
+      section.style.setProperty('--title-out', cf.titleOut.toFixed(4))
+      section.style.setProperty('--subtitle-in', cf.subtitleIn.toFixed(4))
+      section.dataset.collage = collageP > 0.002 ? 'on' : 'off'
+
+      const trailOn = dive >= 0.92 && collageP < 0.035
       if (trailActiveRef.current !== trailOn) {
         trailActiveRef.current = trailOn
         section.dataset.trail = trailOn ? 'on' : 'off'
@@ -382,7 +383,11 @@ export default function Hero({ workshop, liveStatus }) {
 
       if (power > 0 && !trailPreloadedRef.current) {
         trailPreloadedRef.current = true
-        for (const src of TRAIL_PHOTOS) {
+        for (const src of [
+          ...TRAIL_PHOTOS,
+          '/tur/story/collage-center.webp',
+          ...COLLAGE_TILES.map((t) => t.src),
+        ]) {
           const img = new Image()
           img.decoding = 'async'
           img.src = src
@@ -397,7 +402,7 @@ export default function Hero({ workshop, liveStatus }) {
         setTypedChars(nextChars)
       }
 
-      const nextSlide = power < 0.3 || progress >= 2 ? 0 : bootExit < 0.9 ? 1 : 2
+      const nextSlide = power < 0.3 || collageP > 0.15 ? 0 : bootExit < 0.9 ? 1 : 2
       if (nextSlide !== activeSlideRef.current) {
         activeSlideRef.current = nextSlide
         setActiveSlide(nextSlide)
@@ -493,7 +498,7 @@ export default function Hero({ workshop, liveStatus }) {
       if (initialized && progress === targetP) return
       targetP = progress
 
-      if (!initialized || progress === 2) {
+      if (!initialized) {
         initialized = true
         smoothP = targetP
       }
@@ -532,13 +537,11 @@ export default function Hero({ workshop, liveStatus }) {
       window.removeEventListener('wheel', cancelAutoDive)
       window.removeEventListener('touchstart', cancelAutoDive)
       window.removeEventListener('keydown', cancelAutoDive)
-      sheet.inert = false
-      delete sheet.dataset.riding
-      sheet.style.removeProperty('--pull')
       section.removeAttribute('style')
       delete section.dataset.screen
       delete section.dataset.parked
       delete section.dataset.trail
+      delete section.dataset.collage
       trailActiveRef.current = false
     }
   }, [motion, desktopZoom, scrollToProgress])
@@ -683,6 +686,7 @@ export default function Hero({ workshop, liveStatus }) {
       data-screen="off"
       data-parked="no"
       data-trail="off"
+      data-collage="off"
       data-slide={activeSlide}
       ref={rootRef}
     >
@@ -775,6 +779,39 @@ export default function Hero({ workshop, liveStatus }) {
                       <span className="trail-hint-touch">Sentuh layar untuk melihat galeri bengkel</span>
                     </p>
                   )}
+                </div>
+              </div>
+
+              {/* In-place collage mosaic emerging from left & right right over the fading slogan */}
+              <div className="hero-collage" aria-hidden={activeSlide !== 0}>
+                <div className="collage-canvas" aria-hidden="true">
+                  {COLLAGE_TILES.map((tile) => (
+                    <figure className={`collage-tile collage-surround ${tile.cls}`} key={tile.id}>
+                      <img src={tile.src} alt={tile.alt} loading="lazy" decoding="async" />
+                    </figure>
+                  ))}
+
+                  <figure className="collage-tile collage-center">
+                    <img
+                      src="/tur/story/collage-center.webp"
+                      alt={`Ruang kerja ${workshop.brandName}`}
+                      loading="lazy"
+                      decoding="async"
+                    />
+                  </figure>
+                </div>
+
+                <div className="collage-overlay">
+                  <div className="collage-title-primary">
+                    <h2>{workshop.shortName}.</h2>
+                  </div>
+                  <div className="collage-title-secondary">
+                    <h2>Servis jujur, motor prima.</h2>
+                    <span className="collage-pill">
+                      <span className="collage-pill-dot" aria-hidden="true" />
+                      {workshop.area} · {liveStatus.label}
+                    </span>
+                  </div>
                 </div>
               </div>
             </>

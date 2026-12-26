@@ -7,6 +7,7 @@ import { services, isServiceAvailableForVehicle } from './data/services.js'
 import { getLiveWorkshopStatus } from './utils/liveStatus.js'
 import Navbar from './components/Navbar.jsx'
 import Hero from './components/Hero.jsx'
+import WorkshopStory from './components/WorkshopStory.jsx'
 import MotorcycleAnatomy from './modules/anatomy/MotorcycleAnatomy.jsx'
 import OilCalculatorSection from './modules/oil/OilCalculatorSection.jsx'
 import ServiceEstimator from './modules/estimator/ServiceEstimator.jsx'
@@ -140,6 +141,8 @@ export default function App() {
 
       <main>
         <Hero workshop={workshop} liveStatus={liveStatus} />
+
+        <WorkshopStory workshop={workshop} liveStatus={liveStatus} />
 
         <MotorcycleAnatomy
           ref={inspection}
