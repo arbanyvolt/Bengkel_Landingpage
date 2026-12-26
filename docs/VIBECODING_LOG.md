@@ -161,3 +161,7 @@ Tujuannya mencatat **bagaimana tim mengarahkan AI secara terstruktur untuk memec
 - **Masalah** — Konten dan interaksi menu menghilang saat kamera mendekati layar. HP sebelumnya melewati seluruh urutan monitor.
 - **Perubahan** — Pintu, kamera, Boot, Sistem, dan Menu mengikuti progres gulir dua arah dengan peredaman berbasis waktu. Panel HTML tumbuh terpisah dari gambar monitor sehingga empat tautan layanan tetap terlihat dan aktif. HP dan jalur cadangan video memakai gambar WebP.
 - **Validasi otomatis** — Build Vite dan 22 tes Node lulus. Chrome lokal diuji pada 1440×900, 1366×768, 768×1024, 390×844, 360×740, dan 844×390. Pemeriksaan mencakup gulir maju/mundur, batas panel, tautan layanan, keyboard, lewati intro, video gagal dimuat, serta mode minim gerakan. Ukuran HP disimulasikan di browser, belum diuji di perangkat fisik.
+
+### [2026-12-26] Referensi ensiklopedia untuk chatbot dan panduan lokal
+- Chatbot menerima konteks model motor. Panduan lokal menggunakan data profil motor, kode diagnostik, dan daftar perawatan berkala dari ringkasan ensiklopedia.
+- Validasi otomatis sebelum push ke main mencakup 23 tes Node yang lulus dan build produksi Vite yang berhasil. Tes baru memeriksa respons lokal untuk kode 12 NMAX, perubahan warna oli, dan bunyi mesin CB150R.

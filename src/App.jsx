@@ -151,6 +151,7 @@ export default function App() {
         workshop={workshop}
         activeContext={{
           vehicleType,
+          modelId,
           selectedPart: selectedPartObj,
           oilStatus: oilResult,
         }}
