@@ -4,10 +4,20 @@ import {
   Clock,
   CreditCard,
   ShieldCheck,
+  ReceiptText,
+  PackageCheck,
+  MessagesSquare,
   ChevronDown,
   ExternalLink,
   Users,
 } from 'lucide-react'
+
+const COMMITMENT_ICONS = {
+  'shield-check': ShieldCheck,
+  'receipt-text': ReceiptText,
+  'package-check': PackageCheck,
+  'messages-square': MessagesSquare,
+}
 
 const LEVEL_STYLES = {
   lengang: { badge: 'bg-emerald-50 text-emerald-800 border-emerald-200', bar: 'bg-emerald-600' },
@@ -39,25 +49,28 @@ export default function WorkshopInfoSection({ workshop, liveStatus }) {
 
         {/* 4 Commitments */}
         <div className="mt-10 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-          {workshop.commitments.map((item, idx) => (
-            <article
-              key={item.title}
-              className="rounded-2xl border border-[var(--color-workshop-line)] bg-[var(--color-workshop-bg)]/60 p-5 transition hover:-translate-y-0.5 hover:bg-[var(--color-workshop-surface)] hover:shadow-sm"
-            >
-              <div className="mb-3 flex h-9 w-9 items-center justify-center rounded-xl chapter-selected">
-                <ShieldCheck className="h-4 w-4" />
-              </div>
-              <p className="text-[11px] font-bold tracking-wider text-[var(--color-workshop-accent)] uppercase">
-                Komitmen 0{idx + 1}
-              </p>
-              <h3 className="mt-1 text-base font-bold text-[var(--color-workshop-ink)]">
-                {item.title}
-              </h3>
-              <p className="mt-1.5 text-sm leading-relaxed text-[var(--color-workshop-muted)]">
-                {item.description}
-              </p>
-            </article>
-          ))}
+          {workshop.commitments.map((item, idx) => {
+            const Icon = COMMITMENT_ICONS[item.icon] || ShieldCheck
+            return (
+              <article
+                key={item.title}
+                className="rounded-2xl border border-[var(--color-workshop-line)] bg-[var(--color-workshop-bg)]/60 p-5 transition hover:-translate-y-0.5 hover:bg-[var(--color-workshop-surface)] hover:shadow-sm"
+              >
+                <div className="mb-3 flex h-9 w-9 items-center justify-center rounded-xl chapter-selected">
+                  <Icon className="h-4 w-4" aria-hidden="true" />
+                </div>
+                <p className="text-[11px] font-bold tracking-wider text-[var(--color-workshop-accent)] uppercase">
+                  Komitmen 0{idx + 1}
+                </p>
+                <h3 className="mt-1 text-base font-bold text-[var(--color-workshop-ink)]">
+                  {item.title}
+                </h3>
+                <p className="mt-1.5 text-sm leading-relaxed text-[var(--color-workshop-muted)]">
+                  {item.description}
+                </p>
+              </article>
+            )
+          })}
         </div>
 
         {/* Hours, Crowd Pattern & Location */}
@@ -66,14 +79,16 @@ export default function WorkshopInfoSection({ workshop, liveStatus }) {
           <div className="rounded-3xl border border-[var(--color-workshop-line)] bg-[var(--color-workshop-bg)] p-6 lg:col-span-6">
             <div className="flex flex-wrap items-center justify-between gap-2">
               <h3 className="flex items-center gap-2 text-lg font-bold text-[var(--color-workshop-ink)]">
-                <Clock className="h-5 w-5 text-[var(--color-workshop-steel)]" />
+                <Clock className="h-5 w-5 text-[var(--color-workshop-steel)]" aria-hidden="true" />
                 Jam Buka & Pola Keramaian
               </h3>
               <span
                 className={`rounded-full border px-3 py-0.5 text-xs font-semibold ${
                   liveStatus.isOpen
                     ? 'border-emerald-200 bg-emerald-50 text-emerald-800'
-                    : 'border-stone-300 bg-[var(--color-workshop-surface)] text-[var(--color-workshop-muted)]'
+                    : liveStatus.label === 'Sedang Istirahat'
+                      ? 'border-amber-200 bg-amber-50 text-amber-800'
+                      : 'border-stone-300 bg-[var(--color-workshop-surface)] text-[var(--color-workshop-muted)]'
                 }`}
               >
                 {liveStatus.label} · {liveStatus.dayName}
@@ -91,7 +106,7 @@ export default function WorkshopInfoSection({ workshop, liveStatus }) {
 
             <div className="mt-5">
               <p className="mb-3 flex items-center gap-1.5 text-xs font-bold tracking-wider text-[var(--color-workshop-muted)] uppercase">
-                <Users className="h-3.5 w-3.5" />
+                <Users className="h-3.5 w-3.5" aria-hidden="true" />
                 Pola Umum Antrean (Gambaran Pemilik)
               </p>
               <div className="space-y-3">
@@ -126,7 +141,7 @@ export default function WorkshopInfoSection({ workshop, liveStatus }) {
                 Lokasi & Pembayaran
               </p>
               <h3 className="mt-2 flex items-start gap-2.5 font-display text-2xl font-semibold">
-                <MapPin className="mt-1 h-6 w-6 shrink-0 text-[var(--color-workshop-gold)]" />
+                <MapPin className="mt-1 h-6 w-6 shrink-0 text-[var(--color-workshop-gold)]" aria-hidden="true" />
                 {workshop.brandName}
               </h3>
               <p className="mt-3 text-sm leading-relaxed text-white/85">{workshop.address}</p>
@@ -137,14 +152,14 @@ export default function WorkshopInfoSection({ workshop, liveStatus }) {
                   href={workshop.mapsUrl}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="inline-flex items-center gap-2 rounded-xl bg-[var(--color-workshop-surface)] px-4 py-2.5 text-sm font-semibold text-[var(--color-workshop-steel)] transition hover:bg-[var(--color-workshop-tint)]"
+                  className="inline-flex min-h-[44px] items-center gap-2 rounded-xl bg-[var(--color-workshop-surface)] px-4 py-2.5 text-sm font-semibold text-[var(--color-workshop-steel)] transition hover:bg-[var(--color-workshop-tint)]"
                 >
                   Buka Google Maps
-                  <ExternalLink className="h-4 w-4" />
+                  <ExternalLink className="h-4 w-4" aria-hidden="true" />
                 </a>
                 <a
                   href="#estimasi"
-                  className="inline-flex items-center gap-2 rounded-xl border border-white/25 bg-[var(--color-workshop-surface)]/10 px-4 py-2.5 text-sm font-semibold text-white transition hover:bg-[var(--color-workshop-surface)]/20"
+                  className="inline-flex min-h-[44px] items-center gap-2 rounded-xl border border-white/25 bg-[var(--color-workshop-surface)]/10 px-4 py-2.5 text-sm font-semibold text-white transition hover:bg-[var(--color-workshop-surface)]/20"
                 >
                   Lihat Estimasi Servis
                 </a>
@@ -153,7 +168,7 @@ export default function WorkshopInfoSection({ workshop, liveStatus }) {
 
             <div className="rounded-2xl border border-white/15 bg-[var(--color-workshop-surface)]/10 p-4">
               <p className="flex items-center gap-2 text-xs font-bold tracking-wider text-white/80 uppercase">
-                <CreditCard className="h-4 w-4 text-[var(--color-workshop-gold)]" />
+                <CreditCard className="h-4 w-4 text-[var(--color-workshop-gold)]" aria-hidden="true" />
                 Metode Pembayaran di Tempat
               </p>
               <div className="mt-2.5 flex flex-wrap gap-2">
@@ -210,6 +225,7 @@ export default function WorkshopInfoSection({ workshop, liveStatus }) {
                       </span>
                     </div>
                     <ChevronDown
+                      aria-hidden="true"
                       className={`h-5 w-5 shrink-0 text-[var(--color-workshop-muted)] transition-transform duration-200 ${
                         isOpen ? 'rotate-180' : ''
                       }`}

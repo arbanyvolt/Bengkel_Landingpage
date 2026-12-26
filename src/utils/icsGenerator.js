@@ -19,7 +19,14 @@ function escapeICS(text = '') {
  * Menghasilkan file .ics pengingat ganti oli untuk diimpor ke Google/Apple Calendar
  * 100% client-side tanpa server atau akun.
  */
-export function buildOilReminderICS({ brandName, modelName, recommendedDate, estimatedKm, intervalKm }) {
+export function buildOilReminderICS({
+  brandName,
+  modelName,
+  componentName = 'Ganti Oli',
+  recommendedDate,
+  estimatedKm,
+  intervalKm,
+}) {
   const safeDate =
     recommendedDate instanceof Date && !Number.isNaN(recommendedDate.getTime())
       ? recommendedDate
@@ -28,11 +35,16 @@ export function buildOilReminderICS({ brandName, modelName, recommendedDate, est
   const nextDay = new Date(safeDate.getTime() + 24 * 60 * 60 * 1000)
   const endStr = formatDateICS(nextDay)
   const stamp = new Date().toISOString().replace(/[-:]/g, '').split('.')[0] + 'Z'
-  const uid = `oli-${startStr}-${Math.random().toString(36).slice(2, 9)}@bengkel-landingpage`
+  const uid = `rawat-${startStr}-${Math.random().toString(36).slice(2, 9)}@bengkel-landingpage`
 
-  const summary = `Pengingat Ganti Oli — ${modelName}`
+  const isOil = componentName === 'Ganti Oli' || componentName === 'Oli Mesin'
+  const summary = isOil
+    ? `Pengingat Ganti Oli - ${modelName}`
+    : `Pengingat Perawatan ${componentName} - ${modelName}`
   const description = [
-    `Perkiraan jadwal ganti oli berikutnya untuk ${modelName}.`,
+    isOil
+      ? `Perkiraan jadwal ganti oli berikutnya untuk ${modelName}.`
+      : `Perkiraan jadwal cek/perawatan ${componentName} berikutnya untuk ${modelName}.`,
     `Estimasi pemakaian saat dicek: ~${estimatedKm} km dari acuan ${intervalKm} km.`,
     `Bengkel rujukan: ${brandName}.`,
     'Catatan: ini pengingat perkiraan, tetap sesuaikan dengan kondisi nyata motor.',
@@ -62,12 +74,20 @@ export function downloadOilReminderICS(params) {
   const url = URL.createObjectURL(blob)
   const a = document.createElement('a')
   a.href = url
-  const slug =
+  const modelSlug =
     String(params.modelName || 'motor')
       .toLowerCase()
       .replace(/[^a-z0-9]+/g, '-')
       .replace(/^-+|-+$/g, '') || 'motor'
-  a.download = `pengingat-ganti-oli-${slug}.ics`
+  const compName = params.componentName || 'Ganti Oli'
+  const isOil = compName === 'Ganti Oli' || compName === 'Oli Mesin'
+  const compSlug = isOil
+    ? 'ganti-oli'
+    : String(compName)
+        .toLowerCase()
+        .replace(/[^a-z0-9]+/g, '-')
+        .replace(/^-+|-+$/g, '') || 'perawatan'
+  a.download = `pengingat-${compSlug}-${modelSlug}.ics`
   a.click()
   setTimeout(() => URL.revokeObjectURL(url), 1000)
 }

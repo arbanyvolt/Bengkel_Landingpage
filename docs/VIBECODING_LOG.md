@@ -197,3 +197,51 @@ Tujuannya mencatat **bagaimana tim mengarahkan AI secara terstruktur untuk memec
 ### [2026-12-26] Navbar transparan
 - Menghapus pergantian latar dan penyembunyian logo serta kontak saat menggulir. WhatsApp dan Maps selalu di kiri, logo BJM di tengah dan tombol menu di kanan. Tombol chat HP pindah ke sebelah tombol menu.
 - Chrome pada lebar 320, 360, 390 dan 1440 px menunjukkan latar transparan, logo terpusat dan tombol dapat diakses di semua bagian serta menu. Build produksi dan 27 tes Node lulus.
+
+### [2026-12-26] Perawatan Berkala Lengkap per Tipe Motor & Sistem Pendingin
+- **PIC:** Tim *Zhangg bebas katanya* (AI-assisted, `antislop` during)
+- **Masalah / Target:** Seksi `02 / Perawatan` sebelumnya hanya menghitung ganti oli mesin, padahal kebutuhan perawatan berkala berbeda antara matic, bebek, dan sport (serta model berpendingin cairan vs udara).
+- **Hasil Teknis:**
+  - `src/data/oilSchedule.js`: menambah flag `liquidCooled` (`true` / `false` / `null`) pada setiap model motor.
+  - `src/data/maintenanceSchedule.js`: sumber data tunggal jadwal perawatan berkala berdasarkan acuan pabrikan Indonesia (oli gardan, CVT/V-belt/roller, busi, filter udara, rem, coolant radiator kondisional, rantai & gir, filter oli, kopling, celah klep, ban & aki), fungsi `getMaintenanceItems()` dan `evaluateMaintenanceByOdometer()`.
+  - `src/modules/oil/OilCalculatorSection.jsx`, `src/App.jsx`, `src/components/BriefBar.jsx`, `src/utils/waBrief.js`, & `src/components/Navbar.jsx`: menampilkan daftar perawatan berkala di bawah kalkulator oli dengan cek odometer opsional, tombol `Tambahkan ke Brief WA` (`>=44px`), dan penyelarasan label navigasi.
+- **Validasi & Koreksi Manusia:**
+  - Menambah unit test filter tipe motor/radiator, clamping odometer, dan sanitasi Brief WA di `tests/security.test.js`.
+  - Berdasarkan review pengguna, daftar panjang di bawah kartu diubah menjadi **slider komponen interaktif langsung di dalam kartu 2 kolom** dengan navigasi pill + tombol `< / >` di bawah kartu, sehingga tiap komponen (oli mesin, oli gardan, CVT, rantai & gir, filter oli, kopling, busi, filter udara, rem, air radiator, ban & aki) memiliki input tanggal, status warna, file `.ics`, dan tombol Brief WA sendiri di tempat yang ringkas.
+
+### [2026-12-26] Polish Detail UI/UX, Ikon Komitmen, & Picker Tanggal/Jam Brief WA
+- **PIC:** Tim *Zhangg bebas katanya* (AI-assisted, 3 subagent paralel + verifikasi browser lokal)
+- **Masalah / Target:** Memperbaiki detail yang terlihat saat review: keempat kartu komitmen pada seksi `04 / Info bengkel` memakai ikon kembar (`ShieldCheck`), kolom `Rencana jam datang` pada modal Brief WA masih berupa teks biasa, alignment footer kartu `ServiceEstimator` terganggu oleh class `mt-4` ganda, format durasi panjang hanya menampilkan menit, konversi tanggal default kalkulator oli masih memakai UTC, dan copy disclaimer footer belum menyebut perawatan berkala.
+- **Hasil Teknis:**
+  - `src/data/workshop.js` & `src/components/WorkshopInfoSection.jsx`: memberi ikon unik pada tiap kartu komitmen (`ShieldCheck`, `ReceiptText`, `PackageCheck`, `MessagesSquare`), menambah warna badge amber untuk status `Sedang Istirahat`, `min-h-[44px]` pada tombol aksi lokasi/estimasi, serta `aria-hidden="true"` pada ikon dekoratif.
+  - `src/utils/waBrief.js`, `src/components/BriefBar.jsx`, & `tests/waBrief.test.js`: mengganti input teks jam datang dengan picker `Tanggal` (`date`, min hari ini WIB) dan `Jam (WIB)` (`time`), tombol `Reset`, catatan jadwal non-blocking otomatis berbasis `workshop.hours` (termasuk jeda istirahat Jumat), backdrop modal yang bisa diklik, penutupan dengan tombol `Escape`, `max-h-[90dvh]` dengan scroll internal, dan 4 unit test baru.
+  - `src/modules/estimator/ServiceEstimator.jsx`, `src/modules/oil/OilCalculatorSection.jsx`, & `src/components/Footer.jsx`: menghapus `mt-4` ganda pada footer kartu layanan agar sejajar rata bawah, memformat durasi `>= 60` menit menjadi `~X jam Y menit`, menambah `aria-pressed` dan empty-state filter, memperbaiki tanggal default/maksimum WIB pada `#oil-date`, mengganti clamping paksa di `#daily-km`, `#weekly-trips`, dan `#km-per-trip` dengan state string + validasi inline (`role="alert"`) agar pengguna bebas menghapus/mengetik ulang angka tanpa loncat ke `1`, dan memperbarui disclaimer footer menjadi `panduan perawatan berkala`.
+- **Validasi & Koreksi Manusia:**
+  - Menjalankan seluruh suite unit test Node (`chat`, `liveStatus`, `scooterPose`, `security`, `waBrief`), build produksi Vite, dan verifikasi langsung di browser lokal pada desktop (`1440×900`) dan mobile (`390×844`).
+
+### [2026-12-26] Pembaruan Jadwal Perawatan Berkala Berdasarkan Riset Resmi Indonesia
+- **PIC:** Tim *Zhangg bebas katanya* (AI-assisted, riset web AHM Honda / Yamaha / Kawasaki / Wahana Honda / Daya Auto / GridOto + `motorcycleEncyclopedia.js`)
+- **Masalah / Target:** Daftar komponen di slider `02 / Perawatan` sebelumnya menggabungkan komponen yang beda subsistem (misalnya `Ban & Aki`, `Kampas & Minyak Rem`, `Busi & Filter Udara`, serta `Klep & Kopling`) dan belum mencakup komponen penting motor harian di Indonesia (`Throttle Body/Injektor`, `Filter Bensin`, `Celah Klep`, `Komstir`, `Oli Shock Depan`).
+- **Hasil Teknis:**
+  - `src/data/maintenanceSchedule.js`: memisahkan semua komponen yang beda subsistem, menambah `Throttle Body/Injektor`, `Filter Bensin (Fuel Pump)`, `Celah Klep`, `Komstir`, `Oli Shock Depan`, dan `Air Radiator` kondisional untuk bebek `Lainnya`, serta mengelompokkan setiap item dengan label `system` konsisten (`Mesin & Pelumas`, `Transmisi`, `Pengapian & Bahan Bakar`, `Pendinginan`, `Rem`, `Kelistrikan`, `Kaki-Kaki & Kemudi`). Total slide kini: Matic **13** (pendingin udara) / **14** (radiator), Bebek **14** / **15** (`Lainnya`), Sport **15** (pendingin udara) / **16** (radiator).
+  - `src/modules/oil/OilCalculatorSection.jsx`: menampilkan label subsistem (`activeSlide.system`) tepat di samping nomor urut komponen di header kartu.
+  - `tests/security.test.js`: memperbarui asersi untuk memverifikasi tidak ada lagi ID gabungan lama (`ban-aki-*`, `rem-*`, `busi-filter-sport`, `klep-kopling-bebek`), seluruh item memiliki `system`, dan jumlah slide mengikuti jenis motor serta pendinginan.
+- **Validasi & Koreksi Manusia:**
+  - Menjalankan seluruh 5 suite unit test Node, build produksi Vite, dan uji visual/interaktif di browser lokal pada desktop (`1440×900`) dan mobile (`390×844`).
+
+### [2026-12-26] Pemisahan Peran Seksi 03 (Opsi A): Paket Servis, Spesialis Injeksi & Perbaikan
+- **PIC:** Tim *Zhangg bebas katanya* (AI-assisted, riset web bengkel motor Indonesia)
+- **Masalah / Target:** Setelah Seksi `02 / Perawatan` mencakup seluruh jadwal perawatan berkala rutin, Seksi `03 / Biaya servis` lama masih berisi 6 layanan ganti part rutin yang tumpang tindih dan belum menampilkan keunggulan asli Berkah Jaya Motor (spesialis injeksi & matic hingga turun mesin).
+- **Hasil Teknis:**
+  - `src/data/services.js`: mengganti katalog lama dengan **16 layanan bernilai tambah** dalam 5 kategori (`Paket Servis`, `Injeksi & ECU`, `Mesin & Pendingin`, `Kaki-Kaki & Kelistrikan`, `Inspeksi & Khusus`), menambah `symptomHint`, dukungan `durationLabel`/`isMultiDay`, flag `requiresLiquidCooling`, dan helper `isServiceAvailableForVehicle()`. Seluruh harga berlabel `GAMBARAN_UMUM` dan kontrak `{ name, description, durationMinutes }` untuk `api/chat.js` tetap dipertahankan.
+  - `src/modules/estimator/ServiceEstimator.jsx` & `src/App.jsx`: memperbarui heading menjadi `03 / Paket & perbaikan` (`Pilih paket servis & perbaikan`), memfilter kartu & `briefServices` berdasarkan tipe motor serta sistem pendingin, menampilkan baris `Cocok untuk:`, dan memformat gabungan durasi harian + pengerjaan inap (`2-4 hari kerja`).
+  - `tests/security.test.js`: menambah unit test katalog layanan, filter motor/radiator, kelengkapan `symptomHint`, status `GAMBARAN_UMUM`, dan larangan em dash.
+- **Validasi & Koreksi Manusia:**
+  - Menjalankan seluruh 5 suite unit test Node, build produksi Vite, dan verifikasi langsung di browser lokal pada desktop (`1440×900`) dan mobile (`390×844`).
+
+### [2026-12-26] Penyederhanaan Input Angka Pemakaian Motor (Tanpa Warning Merah)
+- **PIC:** Tim *Zhangg bebas katanya* (AI-assisted, koreksi UX pengguna)
+- **Masalah / Target:** Banner warning merah `role="alert"` pada input `Harian`/`Mingguan` (`#daily-km`, `#weekly-trips`, `#km-per-trip`) membuat tampilan & pengalaman mengetik terasa kaku.
+- **Hasil Teknis:** Mengembalikan ketiga input di `src/modules/oil/OilCalculatorSection.jsx` ke native `type="number"` (`min=1`, `step=1`, `inputMode="numeric"`) dengan `updateBoundedInput`, `commitBoundedInput`, dan `handleNumericKeyDown`: bebas dikosongkan saat mengedit, batas atas langsung dibatasi (`300`/`30`/`200`), otomatis rapi ke `>= 1` saat `blur`/`Enter`, dan kartu hasil menampilkan pesan netral selama nilai sementara kosong/`0`.
+- **Validasi & Koreksi Manusia:**
+  - Menguji ulang 5 suite unit test Node, build produksi Vite, dan interaksi langsung di browser lokal (`http://localhost:5173/#cek-oli`).

@@ -2,7 +2,8 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { workshop } from './data/workshop.js'
 import { anatomyHotspots, catalogFor } from './data/anatomy.js'
 import { oilSchedules, resolveVehicleModelLabel } from './data/oilSchedule.js'
-import { services } from './data/services.js'
+import { getMaintenanceItems } from './data/maintenanceSchedule.js'
+import { services, isServiceAvailableForVehicle } from './data/services.js'
 import { getLiveWorkshopStatus } from './utils/liveStatus.js'
 import Navbar from './components/Navbar.jsx'
 import Hero from './components/Hero.jsx'
@@ -25,6 +26,7 @@ export default function App() {
   const [includePartInBrief, setIncludePartInBrief] = useState(false)
   const [oilResult, setOilResult] = useState(null)
   const [includeOilInBrief, setIncludeOilInBrief] = useState(false)
+  const [selectedMaintenanceIds, setSelectedMaintenanceIds] = useState([])
   const [selectedServices, setSelectedServices] = useState({})
   const [briefOpen, setBriefOpen] = useState(false)
 
@@ -68,15 +70,20 @@ export default function App() {
     [vehicleType, modelId, customModelName]
   )
 
+  const briefMaintenance = useMemo(() => {
+    const { items } = getMaintenanceItems(vehicleType, modelId)
+    return items.filter((item) => selectedMaintenanceIds.includes(item.id)).map((item) => item.name)
+  }, [vehicleType, modelId, selectedMaintenanceIds])
+
   const briefServices = useMemo(
     () =>
       services
-        .filter((svc) => svc.vehicleTypes.includes(vehicleType) && Boolean(selectedServices[svc.id]))
+        .filter((svc) => isServiceAvailableForVehicle(svc, vehicleType, modelId) && Boolean(selectedServices[svc.id]))
         .map((svc) => {
           const opt = svc.partOptions.find((o) => o.id === selectedServices[svc.id])
           return { name: svc.name, optionLabel: opt?.label || '' }
         }),
-    [selectedServices, vehicleType]
+    [selectedServices, vehicleType, modelId]
   )
 
   const handleSelectPart = (partId) => {
@@ -101,6 +108,12 @@ export default function App() {
 
   const handleOilResultChange = useCallback((res) => {
     setOilResult(res)
+  }, [])
+
+  const handleToggleMaintenance = useCallback((itemId) => {
+    setSelectedMaintenanceIds((prev) =>
+      prev.includes(itemId) ? prev.filter((id) => id !== itemId) : [...prev, itemId]
+    )
   }, [])
 
   const handleChangeVehicleType = useCallback((nextType) => {
@@ -148,6 +161,8 @@ export default function App() {
           includeOilInBrief={includeOilInBrief}
           onToggleOilInBrief={() => setIncludeOilInBrief((v) => !v)}
           onResultChange={handleOilResultChange}
+          selectedMaintenanceIds={selectedMaintenanceIds}
+          onToggleMaintenance={handleToggleMaintenance}
         />
 
         <ServiceEstimator
@@ -173,6 +188,7 @@ export default function App() {
         vehicleLabel={vehicleLabel}
         selectedPart={includePartInBrief ? selectedPartObj : null}
         oilResult={includeOilInBrief ? oilResult : null}
+        selectedMaintenance={briefMaintenance}
         selectedServices={briefServices}
         isOpen={briefOpen}
         onSetOpen={setBriefOpen}

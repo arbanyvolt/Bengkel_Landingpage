@@ -105,7 +105,7 @@ main [role=tablist] {flex-shrink:0;width:fit-content}
 main .rounded-3xl {padding:clamp(17px,2vw,30px)}
 main .rounded-3xl.overflow-hidden {padding:0}
 main input, main select {min-height:44px}
-main [role=tab],main button {min-height:40px}
+main [role=tab],main button {min-height:44px;cursor:pointer}
 @media(max-width:1023px){
   html {scroll-padding-top:64px}
   main > section:not(.tour) {scroll-margin-top: calc(20px - var(--section-pad-y))}
