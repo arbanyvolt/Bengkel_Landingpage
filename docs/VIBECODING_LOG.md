@@ -165,3 +165,8 @@ Tujuannya mencatat **bagaimana tim mengarahkan AI secara terstruktur untuk memec
 ### [2026-12-26] Referensi ensiklopedia untuk chatbot dan panduan lokal
 - Chatbot menerima konteks model motor. Panduan lokal menggunakan data profil motor, kode diagnostik, dan daftar perawatan berkala dari ringkasan ensiklopedia.
 - Validasi otomatis sebelum push ke main mencakup 23 tes Node yang lulus dan build produksi Vite yang berhasil. Tes baru memeriksa respons lokal untuk kode 12 NMAX, perubahan warna oli, dan bunyi mesin CB150R.
+
+### [2026-12-26] Pemulihan gerbang otomatis dan versi aset intro
+- Gerbang kembali terbuka penuh setelah scroll melewati 16 px dan menutup ketika kembali ke 8 px atau kurang. Gerakan kamera dan panel monitor tetap mengikuti progres gulir.
+- Foto dan video intro diimpor dari src/assets/tur agar Vite memberi nama berdasarkan isi file. Browser tidak lagi meminta foto lama dari URL tetap /tur/ yang disimpan selama satu tahun.
+- Chrome 360×720 dan 1280×720 berhasil membuka penuh setelah satu guliran 22 px, menutup di posisi awal, dan membuka lewat tombol. Build produksi menghasilkan URL baru untuk kelima aset dan 23 tes Node lulus.

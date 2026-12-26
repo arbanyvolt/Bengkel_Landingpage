@@ -1,5 +1,10 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { ArrowDown, ArrowUp, ArrowUpRight } from 'lucide-react'
+import filmUrl from '../assets/tur/masuk.mp4'
+import monitorUrl from '../assets/tur/monitor.webp'
+import mobileUrl from '../assets/tur/motor.webp'
+import shutterUrl from '../assets/tur/pintu.webp'
+import roomUrl from '../assets/tur/ruang.webp'
 import './tour.css'
 
 const motionQuery = '(prefers-reduced-motion: no-preference)'
@@ -31,6 +36,8 @@ const TOTAL_BOOT_CHARS = BOOT_LINES.reduce(
   0
 )
 
+const OPEN_SCROLL_Y = 16
+const CLOSE_SCROLL_Y = 8
 const DOLLY_START = 0.12
 const DOLLY_END = 0.42
 const POWER_START = 0.405
@@ -156,7 +163,7 @@ export default function Hero({ workshop, liveStatus }) {
     video.addEventListener('loadeddata', markReady)
     video.addEventListener('canplay', markReady)
 
-    fetch('/tur/masuk.mp4', { signal: controller.signal })
+    fetch(filmUrl, { signal: controller.signal })
       .then((res) => (res.ok ? res.blob() : Promise.reject(new Error(String(res.status)))))
       .then((blob) => {
         if (cancelled) return
@@ -166,7 +173,7 @@ export default function Hero({ workshop, liveStatus }) {
       })
       .catch(() => {
         if (cancelled) return
-        video.src = '/tur/masuk.mp4'
+        video.src = filmUrl
         video.load()
       })
 
@@ -191,7 +198,8 @@ export default function Hero({ workshop, liveStatus }) {
     let targetP = 0
     let smoothP = 0
     let initialized = false
-    let closed
+    let closed = window.scrollY <= OPEN_SCROLL_Y
+    setClosed(closed)
     let lastFrame
     let useFilm = false
     const stage = section.firstElementChild
@@ -212,14 +220,7 @@ export default function Hero({ workshop, liveStatus }) {
     const applyVisuals = (p) => {
       section.style.setProperty('--progress', p.toFixed(4))
 
-      const door = smoothstep(p / DOLLY_START)
       const dolly = smoothstep((p - DOLLY_START) / (DOLLY_END - DOLLY_START))
-      section.style.setProperty('--door', door)
-      const atEntrance = p < 0.025
-      if (closed !== atEntrance) {
-        closed = atEntrance
-        setClosed(closed)
-      }
       const power = smoothstep((p - POWER_START) / (POWER_END - POWER_START))
       // Keep the still-image path for this pass if loading finishes mid-approach.
       if (dolly < 0.055 || dolly === 1 || !videoReadyRef.current) useFilm = videoReadyRef.current
@@ -294,7 +295,7 @@ export default function Hero({ workshop, liveStatus }) {
         setActiveSlide(nextSlide)
       }
 
-      const nextSkip = !atEntrance && dive < 0.1 && (height >= 560 || power < 0.1)
+      const nextSkip = !closed && dive < 0.1 && (height >= 560 || power < 0.1)
       if (nextSkip !== showSkipRef.current) {
         showSkipRef.current = nextSkip
         setShowSkip(nextSkip)
@@ -348,6 +349,13 @@ export default function Hero({ workshop, liveStatus }) {
     }
 
     const syncScroll = () => {
+      // A small nudge starts the entire shutter travel, even after scrolling stops.
+      // Separate thresholds prevent flicker when reversing near the top.
+      const y = window.scrollY
+      if ((closed && y > OPEN_SCROLL_Y) || (!closed && y <= CLOSE_SCROLL_Y)) {
+        closed = y <= CLOSE_SCROLL_Y
+        setClosed(closed)
+      }
       const progress = readProgress()
       if (initialized && progress === targetP) return
       targetP = progress
@@ -417,7 +425,7 @@ export default function Hero({ workshop, liveStatus }) {
                   {/* Base open workshop still */}
                   <img
                     className="scene-bg"
-                    src="/tur/ruang.webp"
+                    src={roomUrl}
                     alt=""
                     aria-hidden="true"
                     fetchPriority="high"
@@ -437,7 +445,7 @@ export default function Hero({ workshop, liveStatus }) {
                   )}
                   <img
                     className="scene-monitor-still"
-                    src="/tur/monitor.webp"
+                    src={monitorUrl}
                     alt=""
                     aria-hidden="true"
                     decoding="async"
@@ -454,7 +462,7 @@ export default function Hero({ workshop, liveStatus }) {
                     <div className="shutter-moving">
                       <img
                         className="shutter-panel"
-                        src="/tur/pintu.webp"
+                        src={shutterUrl}
                         alt=""
                         fetchPriority="high"
                         decoding="async"
@@ -626,10 +634,10 @@ export default function Hero({ workshop, liveStatus }) {
             </>
           ) : (
             <picture>
-              <source media="(max-width: 1023px)" srcSet="/tur/motor.webp" />
+              <source media="(max-width: 1023px)" srcSet={mobileUrl} />
               <img
                 className="scene-static"
-                src="/tur/ruang.webp"
+                src={roomUrl}
                 alt=""
                 aria-hidden="true"
                 fetchPriority="high"
