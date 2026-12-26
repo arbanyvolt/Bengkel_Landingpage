@@ -63,3 +63,19 @@ test('local follow-up adds signs instead of repeating the first response', () =>
   assert.notEqual(next.content, first.content)
   assert.equal(localAnswer('makasih', {}, {}).content, 'Sama-sama.')
 })
+
+test('encyclopedia material and localAnswer handle diagnostic codes and model-specific issues', () => {
+  const nmaxMat = material([{ role: 'user', content: 'NMAX muncul kode 12' }])
+  assert.equal(nmaxMat.motor.name, 'Yamaha NMAX 155 & Aerox 155 VVA')
+  assert.equal(nmaxMat.code.label, 'Yamaha Kode 12')
+
+  const codeReply = localAnswer('NMAX muncul kode 12', {}, {})
+  assert.ok(codeReply.content.includes('soket 3-fase spul SMG'))
+
+  const oilMilk = localAnswer('oli mesin jadi kopi susu', {}, {})
+  assert.ok(oilMilk.content.includes('water pump'))
+
+  const cbReply = localAnswer('CB150R bunyi klotok di mesin', {}, {})
+  assert.ok(cbReply.content.includes('CB150R'))
+  assert.ok(cbReply.content.includes('tensioner'))
+})

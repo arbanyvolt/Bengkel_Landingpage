@@ -1,4 +1,4 @@
-import { useCallback, useMemo, useState } from 'react'
+import { useCallback, useEffect, useMemo, useState } from 'react'
 import { workshop } from './data/workshop.js'
 import { anatomyHotspots } from './data/anatomy.js'
 import { oilSchedules, resolveVehicleModelLabel } from './data/oilSchedule.js'
@@ -27,7 +27,32 @@ export default function App() {
   const [selectedServices, setSelectedServices] = useState({})
   const [briefOpen, setBriefOpen] = useState(false)
 
-  const liveStatus = useMemo(() => getLiveWorkshopStatus(workshop), [])
+  const [liveStatus, setLiveStatus] = useState(() => getLiveWorkshopStatus(workshop))
+
+  useEffect(() => {
+    let timer
+    function syncStatus() {
+      clearTimeout(timer)
+      if (document.hidden) return
+
+      const now = new Date()
+      const status = getLiveWorkshopStatus(workshop, now)
+      setLiveStatus((prev) =>
+        prev.dayName === status.dayName && prev.label === status.label && prev.detail === status.detail
+          ? prev
+          : status
+      )
+      // Ikuti pergantian menit meski tab baru saja aktif kembali.
+      timer = setTimeout(syncStatus, 60_000 - (now.getTime() % 60_000))
+    }
+
+    syncStatus()
+    document.addEventListener('visibilitychange', syncStatus)
+    return () => {
+      clearTimeout(timer)
+      document.removeEventListener('visibilitychange', syncStatus)
+    }
+  }, [])
 
   const selectedPartObj = useMemo(() => {
     if (!selectedPartId) return null
@@ -108,7 +133,7 @@ export default function App() {
       <Navbar workshop={workshop} liveStatus={liveStatus} />
 
       <main>
-        <Hero workshop={workshop} />
+        <Hero workshop={workshop} liveStatus={liveStatus} />
 
         <MotorcycleAnatomy
           vehicleType={vehicleType}
@@ -167,6 +192,7 @@ export default function App() {
         workshop={workshop}
         activeContext={{
           vehicleType,
+          modelId,
           selectedPart: selectedPartObj,
           oilStatus: oilResult,
         }}

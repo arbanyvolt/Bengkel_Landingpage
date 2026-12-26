@@ -1,5 +1,10 @@
 import { topic } from './knowledge.js'
 import { anatomyHotspots } from '../../data/anatomy.js'
+import {
+  findDiagnosticCode,
+  findMotorcycleProfile,
+  maintenanceChecklist,
+} from '../../data/motorcycleEncyclopedia.js'
 
 export function localAnswer(text, workshop, context, history = []) {
   const previous = history.at(-1)
@@ -15,6 +20,24 @@ export function localAnswer(text, workshop, context, history = []) {
   const info = answer => link((sample ? 'Data contoh, perlu konfirmasi bengkel. ' : '') + answer,
     'Info bengkel & WhatsApp', 'info-bengkel')
 
+  const diag = findDiagnosticCode(text)
+  if (diag) {
+    return link(
+      `${diag.label}: ${diag.meaning} ${diag.action}`,
+      'Info bengkel & WhatsApp',
+      'info-bengkel'
+    )
+  }
+
+  if (/jadwal servis|servis berkala|perawatan berkala/i.test(text)) {
+    const isManual = /bebek|sport|manual|kopling/i.test(text) || (context.vehicleType && context.vehicleType !== 'matic')
+    return link(
+      (isManual ? 'Panduan servis berkala motor manual: ' + maintenanceChecklist.manual : 'Panduan servis berkala motor matic: ' + maintenanceChecklist.matic),
+      'Cek estimasi',
+      'estimasi'
+    )
+  }
+
   if (/jam|buka|tutup|jadwal bengkel/i.test(text))
     return info(workshop.hoursSummary.map(h => h.days + ' ' + h.time).join('\n'))
   if (/alamat|lokasi|kontak|whatsapp|\bwa\b/i.test(text))
@@ -26,6 +49,19 @@ export function localAnswer(text, workshop, context, history = []) {
   if (/\boli\b/i.test(text))
     return link((context.oilStatus?.valid ? 'Hasil kalkulator: ' + context.oilStatus.statusLabel + '. ' : '') +
       'Cek jadwal berdasarkan model, kilometer dan waktu sejak ganti oli terakhir. Ikuti buku manual motor untuk interval resminya.', 'Cek jadwal oli', 'cek-oli')
+
+  const profile = findMotorcycleProfile(text)
+  if (profile) {
+    const words = text.toLowerCase().split(/\W+/).filter(w => w.length >= 3)
+    const matchedIssue = profile.issues.find(issue => words.some(w => issue.toLowerCase().includes(w)))
+    const summary = matchedIssue || profile.issues[0]
+    return link(
+      `Pada ${profile.name}: ${summary} Jika motor terasa tidak aman, jangan dikendarai dan minta mekanik memeriksanya.`,
+      'Cek estimasi',
+      'estimasi',
+      { vehicleType: profile.category }
+    )
+  }
 
   const id = topic(text) || (/ini|tadi|cuma|pas |waktu|kadang|kalau/i.test(text) &&
     (previous?.suggestion?.partId || context.selectedPart?.id))
@@ -42,7 +78,7 @@ export function localAnswer(text, workshop, context, history = []) {
       'Lihat ' + part.label, 'anatomi', { partId: id, vehicleType })
   }
   if (previous) return plain('Aku belum bisa memastikan dari panduan lokal. Coba sebut bagian yang bermasalah, misalnya rem, aki, atau tarikan motor.')
-  return plain('Aku bisa bantu soal rem, ban, aki, lampu, tarikan, oli, biaya atau jam buka. Untuk keluhan lain, konsultasikan langsung dengan mekanik.')
+  return plain('Aku bisa bantu soal rem, ban, aki, lampu, tarikan, oli, kode error, biaya atau jam buka. Untuk keluhan lain, konsultasikan langsung dengan mekanik.')
 }
 
 export async function ask(messages, context) {
@@ -52,7 +88,9 @@ export async function ask(messages, context) {
     signal: AbortSignal.timeout(15000),
     body: JSON.stringify({
       messages: messages.slice(-7).map(({ role, content }) => ({ role, content })),
-      vehicle: context.vehicleType, part: context.selectedPart?.id,
+      vehicle: context.vehicleType,
+      model: context.modelId,
+      part: context.selectedPart?.id,
       oil: context.oilStatus?.valid ? context.oilStatus.statusLabel : undefined,
     }),
   })

@@ -1,3 +1,4 @@
+import Scooter from '../../components/Scooter'
 import {
   RotateCcw,
   AlertTriangle,
@@ -53,7 +54,10 @@ export default function MotorcycleAnatomy({
   }
 
   return (
-    <section id="anatomi" className="py-14 sm:py-20">
+    <section id="anatomi">
+      <div className="ride-track">
+        <div className="anatomy-sheet">
+        <Scooter />
       <div className="mx-auto max-w-6xl px-4 sm:px-6 lg:px-8">
         {/* Heading */}
         <div className="flex flex-col justify-between gap-5 lg:flex-row lg:items-end">
@@ -304,6 +308,8 @@ export default function MotorcycleAnatomy({
               <span>{ANATOMY_SAFETY_DISCLAIMER}</span>
             </div>
           </div>
+        </div>
+      </div>
         </div>
       </div>
     </section>

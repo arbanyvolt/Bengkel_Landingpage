@@ -1,44 +1,46 @@
 /**
  * SINGLE SOURCE OF TRUTH — Identitas & Data Operasional Bengkel
  *
- * STATUS SAAT INI: GAMBARAN_UMUM (data sementara untuk prototipe/demo fungsional).
- * Sebelum pengumpulan final VIBEIT 2026, ganti seluruh field bertanda gambaran umum
- * dengan data resmi hasil konfirmasi langsung pemilik bengkel, lalu ubah:
- *   isSampleData: false
- *   verificationStatus: 'TERVERIFIKASI'
+ * Identitas, alamat, jam buka, kontak, & tautan lokasi mengikuti listing Google Maps resmi:
+ * Berkah Jaya Motor Purwokerto (https://maps.app.goo.gl/wQEaHJAi3Vb8DFCb6).
+ * Catatan: kisaran tarif pada src/data/services.js tetap diberi label Estimasi Gambaran Umum
+ * sampai dikonfirmasi langsung oleh mekanik/pemilik.
  */
 export const workshop = {
-  isSampleData: true,
-  verificationStatus: 'GAMBARAN_UMUM', // 'GAMBARAN_UMUM' | 'TERVERIFIKASI'
-  brandName: 'Bengkel Motor Mandiri',
-  shortName: 'Motor Mandiri',
-  tagline: 'Perawatan motor harian yang jujur, transparan, dan mudah dipahami sejak dari rumah.',
-  area: 'Purwokerto, Banyumas',
-  whatsappNumber: '6281200000000', // Nomor placeholder — ganti ke WA resmi bengkel
-  phoneDisplay: '0812-0000-0000 (contoh)',
-  address: 'Jl. Utama Purwokerto (alamat resmi menyusul konfirmasi pemilik)',
-  landmark: 'Patokan lokasi & titik koordinat akan diperbarui sesuai alamat resmi',
-  mapsUrl: 'https://www.google.com/maps/search/bengkel+motor+purwokerto',
+  isSampleData: false,
+  verificationStatus: 'TERVERIFIKASI', // 'GAMBARAN_UMUM' | 'TERVERIFIKASI'
+  brandName: 'Berkah Jaya Motor Purwokerto',
+  shortName: 'Berkah Jaya Motor',
+  tagline: 'Spesialis injeksi & matic — servis cepat, jujur, transparan, dan mudah dipahami sejak dari rumah.',
+  area: 'Bancarkembar, Purwokerto Utara',
+  whatsappNumber: '62812959777',
+  phoneDisplay: '0812-959-777',
+  address: 'Jl. Prof. Dr. HR Boenyamin No. 117, Pakembaran, Bancarkembar, Kec. Purwokerto Utara, Kab. Banyumas, Jawa Tengah 53125',
+  landmark: 'Sebelah selatan Honda Surya Agung Motor, seberang Jl. Gunung Muria (Grendeng), dekat Stadion Unsoed & Taman Mas Kemambang',
+  mapsUrl: 'https://maps.app.goo.gl/wQEaHJAi3Vb8DFCb6',
   instagramUrl: '',
   timezone: 'Asia/Jakarta',
-  // Jadwal 0 = Minggu ... 6 = Sabtu (null berarti libur)
+  // Jadwal 0 = Minggu ... 6 = Sabtu (mendukung sesi tunggal atau array sesi seperti istirahat Jumat)
   hours: {
-    0: { open: '09:00', close: '15:00' },
-    1: { open: '08:00', close: '17:00' },
-    2: { open: '08:00', close: '17:00' },
-    3: { open: '08:00', close: '17:00' },
-    4: { open: '08:00', close: '17:00' },
-    5: { open: '08:00', close: '17:00' },
-    6: { open: '08:00', close: '17:00' },
+    0: { open: '08:00', close: '20:00' },
+    1: { open: '08:00', close: '20:00' },
+    2: { open: '08:00', close: '20:00' },
+    3: { open: '08:00', close: '20:00' },
+    4: { open: '08:00', close: '20:00' },
+    5: [
+      { open: '08:00', close: '11:30' },
+      { open: '12:30', close: '20:00' },
+    ],
+    6: { open: '08:00', close: '20:00' },
   },
   hoursSummary: [
-    { days: 'Senin – Sabtu', time: '08.00 – 17.00 WIB' },
-    { days: 'Minggu', time: '09.00 – 15.00 WIB' },
+    { days: 'Senin – Kamis, Sabtu – Minggu', time: '08.00 – 20.00 WIB' },
+    { days: 'Jumat', time: '08.00 – 11.30 & 12.30 – 20.00 WIB' },
   ],
   crowdPattern: [
-    { window: '08.00 – 10.30', level: 'lengang', percent: 32, note: 'Waktu nyaman untuk servis rutin tanpa antre panjang.' },
-    { window: '10.30 – 14.00', level: 'sedang', percent: 60, note: 'Arus kedatangan stabil, estimasi tunggu sedang.' },
-    { window: '14.00 – 17.00', level: 'ramai', percent: 88, note: 'Biasanya padat sepulang kerja/kuliah, disarankan chat dulu.' },
+    { window: '08.00 – 11.00', level: 'lengang', percent: 32, note: 'Waktu nyaman untuk servis rutin, cek injeksi, atau ganti oli tanpa antre panjang.' },
+    { window: '11.00 – 15.00', level: 'sedang', percent: 60, note: 'Arus kedatangan stabil; khusus Jumat ada jeda istirahat 11.30 – 12.30 WIB.' },
+    { window: '15.00 – 20.00', level: 'ramai', percent: 85, note: 'Cukup padat sepulang kuliah/kerja hingga malam, disarankan kirim brief WA dulu.' },
   ],
   commitments: [
     {
@@ -63,7 +65,7 @@ export const workshop = {
     {
       category: 'Pengerjaan',
       question: 'Apakah harus booking dulu atau bisa langsung datang?',
-      answer: 'Anda bisa langsung datang (walk-in). Untuk menghemat waktu saat jam ramai sore hari atau cek ketersediaan spare part tertentu, disarankan kirim ringkasan dari halaman ini ke WhatsApp terlebih dahulu.',
+      answer: 'Anda bisa langsung datang (walk-in) pukul 08.00 – 20.00 WIB. Untuk menghemat waktu saat jam ramai sore/malam atau cek ketersediaan spare part tertentu, disarankan kirim ringkasan dari halaman ini ke WhatsApp terlebih dahulu.',
     },
     {
       category: 'Biaya & Bayar',
@@ -73,12 +75,12 @@ export const workshop = {
     {
       category: 'Pengerjaan',
       question: 'Motor jenis apa saja yang bisa diservis?',
-      answer: 'Melayani motor harian jenis matic, gigi tanpa kopling (bebek), dan gigi dengan kopling (sport) untuk perawatan rutin, rem, ban, kelistrikan dasar, serta servis CVT/rantai.',
+      answer: 'Melayani motor harian jenis matic, bebek, maupun sport — mulai dari ganti oli, tune up, diagnosa & infus injeksi, remap/reset ECU, servis CVT/rantai, rem, ban, kelistrikan dasar, hingga turun mesin.',
     },
     {
       category: 'Biaya & Bayar',
       question: 'Kenapa tidak ada pembayaran QRIS langsung di website?',
-      answer: 'Pada servis kendaraan, kondisi tambahan sering baru terlihat setelah komponen dibongkar. Pembayaran dilakukan setelah servis selesai dan disetujui agar terhindar dari salah transfer atau refund.',
+      answer: 'Pada servis kendaraan, kondisi tambahan sering baru terlihat setelah komponen dibongkar. Pembayaran dilakukan di bengkel setelah servis selesai dan disetujui agar terhindar dari salah transfer atau refund.',
     },
     {
       category: 'Pengerjaan',
