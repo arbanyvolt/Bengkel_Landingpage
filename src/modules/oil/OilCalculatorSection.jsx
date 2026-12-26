@@ -31,12 +31,43 @@ function defaultDateAgo(daysAgo = 45) {
   }
 }
 
-function parseBoundedInt(raw, min, max) {
-  if (raw === '') return { valid: false, value: null, error: 'Wajib diisi' }
-  const n = Number(raw)
-  if (!Number.isFinite(n) || n < min) return { valid: false, value: null, error: `Minimal ${min}` }
-  if (n > max) return { valid: false, value: null, error: `Maksimal ${max}` }
-  return { valid: true, value: n, error: null }
+function updateBoundedInput(raw, max, setRaw, setVal) {
+  if (raw === '') {
+    setRaw('')
+    return
+  }
+  const digits = raw.replace(/\D/g, '')
+  if (digits === '') {
+    setRaw('')
+    return
+  }
+  const n = Number(digits)
+  if (n > max) {
+    setRaw(String(max))
+    setVal(max)
+  } else if (n >= 1) {
+    setRaw(digits)
+    setVal(n)
+  } else {
+    setRaw(digits)
+  }
+}
+
+function commitBoundedInput(raw, min, max, setRaw, setVal) {
+  const clamped = Math.min(max, Math.max(min, Number(raw) || min))
+  setVal(clamped)
+  setRaw(String(clamped))
+}
+
+function handleNumericKeyDown(e, commitFn) {
+  if (['e', 'E', '+', '-', '.'].includes(e.key)) {
+    e.preventDefault()
+    return
+  }
+  if (e.key === 'Enter') {
+    commitFn()
+    e.currentTarget.blur()
+  }
 }
 
 function loadDraft() {
@@ -136,9 +167,10 @@ export default function OilCalculatorSection({
   const [weeklyTripsInput, setWeeklyTripsInput] = useState(() => String(saved?.weeklyTrips ?? 6))
   const [kmPerTrip, setKmPerTrip] = useState(saved?.kmPerTrip ?? 12)
   const [kmPerTripInput, setKmPerTripInput] = useState(() => String(saved?.kmPerTrip ?? 12))
-  const dailyValidation = parseBoundedInt(dailyKmInput, 1, 300)
-  const weeklyTripsValidation = parseBoundedInt(weeklyTripsInput, 1, 30)
-  const kmPerTripValidation = parseBoundedInt(kmPerTripInput, 1, 200)
+  const isUsageReady =
+    usageMode === 'daily'
+      ? Number(dailyKmInput) >= 1
+      : Number(weeklyTripsInput) >= 1 && Number(kmPerTripInput) >= 1
   const [icsSaved, setIcsSaved] = useState(false)
   const activeTabRef = useRef(null)
 
@@ -470,7 +502,7 @@ export default function OilCalculatorSection({
                           setDailyKmInput(String(preset.kmPerDay))
                         }}
                         className={`cursor-pointer rounded-xl border px-3 py-2 text-left text-xs font-medium transition ${
-                          dailyValidation.valid && dailyValidation.value === preset.kmPerDay
+                          Number(dailyKmInput) === preset.kmPerDay
                             ? 'border-[var(--color-workshop-accent)] bg-[#faeae4] text-[#7a2c14]'
                             : 'border-[var(--color-workshop-line)] bg-white text-[var(--color-workshop-muted)] hover:border-stone-400'
                         }`}
@@ -479,42 +511,28 @@ export default function OilCalculatorSection({
                       </button>
                     ))}
                   </div>
-                  <div>
-                    <div className="flex items-center gap-3 rounded-xl border border-[var(--color-workshop-line)] bg-white px-3.5 py-2">
-                      <label htmlFor="daily-km" className="text-xs font-medium text-[var(--color-workshop-muted)]">
-                        Atau isi manual:
-                      </label>
-                      <input
-                        id="daily-km"
-                        type="text"
-                        inputMode="numeric"
-                        autoComplete="off"
-                        value={dailyKmInput}
-                        aria-invalid={dailyValidation.valid ? undefined : 'true'}
-                        aria-describedby={dailyValidation.valid ? undefined : 'daily-km-error'}
-                        onChange={(e) => {
-                          const digits = e.target.value.replace(/\D/g, '').slice(0, 3)
-                          setDailyKmInput(digits)
-                          const parsed = parseBoundedInt(digits, 1, 300)
-                          if (parsed.valid) setDailyKm(parsed.value)
-                        }}
-                        onBlur={() => {
-                          const parsed = parseBoundedInt(dailyKmInput, 1, 300)
-                          if (parsed.valid) setDailyKmInput(String(parsed.value))
-                        }}
-                        className={`w-20 rounded-lg border px-2 py-1 text-center text-sm font-bold text-[var(--color-workshop-ink)] outline-none ${
-                          dailyValidation.valid
-                            ? 'border-[var(--color-workshop-line)] focus:border-[var(--color-workshop-steel)]'
-                            : 'border-red-400 bg-red-50/40 focus:border-red-500'
-                        }`}
-                      />
-                      <span className="text-xs font-semibold text-[var(--color-workshop-muted)]">km / hari</span>
-                    </div>
-                    {!dailyValidation.valid && (
-                      <p id="daily-km-error" role="alert" className="mt-1.5 text-xs font-medium text-red-700">
-                        {dailyValidation.error}. Isi antara 1 - 300 km/hari.
-                      </p>
-                    )}
+                  <div className="flex items-center gap-3 rounded-xl border border-[var(--color-workshop-line)] bg-white px-3.5 py-2">
+                    <label htmlFor="daily-km" className="text-xs font-medium text-[var(--color-workshop-muted)]">
+                      Atau isi manual:
+                    </label>
+                    <input
+                      id="daily-km"
+                      type="number"
+                      min={1}
+                      max={300}
+                      step={1}
+                      inputMode="numeric"
+                      value={dailyKmInput}
+                      onChange={(e) => updateBoundedInput(e.target.value, 300, setDailyKmInput, setDailyKm)}
+                      onBlur={() => commitBoundedInput(dailyKmInput, 1, 300, setDailyKmInput, setDailyKm)}
+                      onKeyDown={(e) =>
+                        handleNumericKeyDown(e, () =>
+                          commitBoundedInput(dailyKmInput, 1, 300, setDailyKmInput, setDailyKm)
+                        )
+                      }
+                      className="w-20 rounded-lg border border-[var(--color-workshop-line)] px-2 py-1 text-center text-sm font-bold text-[var(--color-workshop-ink)] outline-none focus:border-[var(--color-workshop-steel)]"
+                    />
+                    <span className="text-xs font-semibold text-[var(--color-workshop-muted)]">km / hari</span>
                   </div>
                 </div>
               ) : (
@@ -526,35 +544,23 @@ export default function OilCalculatorSection({
                     <div className="mt-1.5 flex items-center gap-2">
                       <input
                         id="weekly-trips"
-                        type="text"
+                        type="number"
+                        min={1}
+                        max={30}
+                        step={1}
                         inputMode="numeric"
-                        autoComplete="off"
                         value={weeklyTripsInput}
-                        aria-invalid={weeklyTripsValidation.valid ? undefined : 'true'}
-                        aria-describedby={weeklyTripsValidation.valid ? undefined : 'weekly-trips-error'}
-                        onChange={(e) => {
-                          const digits = e.target.value.replace(/\D/g, '').slice(0, 3)
-                          setWeeklyTripsInput(digits)
-                          const parsed = parseBoundedInt(digits, 1, 30)
-                          if (parsed.valid) setWeeklyTrips(parsed.value)
-                        }}
-                        onBlur={() => {
-                          const parsed = parseBoundedInt(weeklyTripsInput, 1, 30)
-                          if (parsed.valid) setWeeklyTripsInput(String(parsed.value))
-                        }}
-                        className={`w-16 rounded-lg border px-2 py-1 text-center text-sm font-bold text-[var(--color-workshop-ink)] outline-none ${
-                          weeklyTripsValidation.valid
-                            ? 'border-[var(--color-workshop-line)] focus:border-[var(--color-workshop-steel)]'
-                            : 'border-red-400 bg-red-50/40 focus:border-red-500'
-                        }`}
+                        onChange={(e) => updateBoundedInput(e.target.value, 30, setWeeklyTripsInput, setWeeklyTrips)}
+                        onBlur={() => commitBoundedInput(weeklyTripsInput, 1, 30, setWeeklyTripsInput, setWeeklyTrips)}
+                        onKeyDown={(e) =>
+                          handleNumericKeyDown(e, () =>
+                            commitBoundedInput(weeklyTripsInput, 1, 30, setWeeklyTripsInput, setWeeklyTrips)
+                          )
+                        }
+                        className="w-16 rounded-lg border border-[var(--color-workshop-line)] px-2 py-1 text-center text-sm font-bold text-[var(--color-workshop-ink)] outline-none focus:border-[var(--color-workshop-steel)]"
                       />
                       <span className="text-xs font-medium text-[var(--color-workshop-muted)]">kali</span>
                     </div>
-                    {!weeklyTripsValidation.valid && (
-                      <p id="weekly-trips-error" role="alert" className="mt-1.5 text-xs font-medium text-red-700">
-                        {weeklyTripsValidation.error}. Isi antara 1 - 30 kali.
-                      </p>
-                    )}
                   </div>
                   <div className="rounded-xl border border-[var(--color-workshop-line)] bg-white p-3">
                     <label htmlFor="km-per-trip" className="block text-xs text-[var(--color-workshop-muted)]">
@@ -563,35 +569,23 @@ export default function OilCalculatorSection({
                     <div className="mt-1.5 flex items-center gap-2">
                       <input
                         id="km-per-trip"
-                        type="text"
+                        type="number"
+                        min={1}
+                        max={200}
+                        step={1}
                         inputMode="numeric"
-                        autoComplete="off"
                         value={kmPerTripInput}
-                        aria-invalid={kmPerTripValidation.valid ? undefined : 'true'}
-                        aria-describedby={kmPerTripValidation.valid ? undefined : 'km-per-trip-error'}
-                        onChange={(e) => {
-                          const digits = e.target.value.replace(/\D/g, '').slice(0, 3)
-                          setKmPerTripInput(digits)
-                          const parsed = parseBoundedInt(digits, 1, 200)
-                          if (parsed.valid) setKmPerTrip(parsed.value)
-                        }}
-                        onBlur={() => {
-                          const parsed = parseBoundedInt(kmPerTripInput, 1, 200)
-                          if (parsed.valid) setKmPerTripInput(String(parsed.value))
-                        }}
-                        className={`w-16 rounded-lg border px-2 py-1 text-center text-sm font-bold text-[var(--color-workshop-ink)] outline-none ${
-                          kmPerTripValidation.valid
-                            ? 'border-[var(--color-workshop-line)] focus:border-[var(--color-workshop-steel)]'
-                            : 'border-red-400 bg-red-50/40 focus:border-red-500'
-                        }`}
+                        onChange={(e) => updateBoundedInput(e.target.value, 200, setKmPerTripInput, setKmPerTrip)}
+                        onBlur={() => commitBoundedInput(kmPerTripInput, 1, 200, setKmPerTripInput, setKmPerTrip)}
+                        onKeyDown={(e) =>
+                          handleNumericKeyDown(e, () =>
+                            commitBoundedInput(kmPerTripInput, 1, 200, setKmPerTripInput, setKmPerTrip)
+                          )
+                        }
+                        className="w-16 rounded-lg border border-[var(--color-workshop-line)] px-2 py-1 text-center text-sm font-bold text-[var(--color-workshop-ink)] outline-none focus:border-[var(--color-workshop-steel)]"
                       />
                       <span className="text-xs font-medium text-[var(--color-workshop-muted)]">km / pergi</span>
                     </div>
-                    {!kmPerTripValidation.valid && (
-                      <p id="km-per-trip-error" role="alert" className="mt-1.5 text-xs font-medium text-red-700">
-                        {kmPerTripValidation.error}. Isi antara 1 - 200 km.
-                      </p>
-                    )}
                   </div>
                 </div>
               )}
@@ -600,7 +594,7 @@ export default function OilCalculatorSection({
 
           {/* Result Card */}
           <div className="lg:col-span-6">
-            {activeResult.valid ? (
+            {activeResult.valid && isUsageReady ? (
               <div className={`rounded-3xl border p-6 transition-colors ${ui.box}`}>
                 <div className="flex flex-wrap items-center justify-between gap-2">
                   <span className={`inline-flex items-center gap-1.5 rounded-full px-3.5 py-1.5 text-xs font-bold tracking-wide uppercase ${ui.pill}`}>
@@ -695,7 +689,9 @@ export default function OilCalculatorSection({
               </div>
             ) : (
               <div className="rounded-3xl border border-[var(--color-workshop-line)] bg-[var(--color-workshop-bg)] p-6 text-sm text-[var(--color-workshop-muted)]">
-                Pilih tanggal terakhir yang valid untuk melihat estimasi perawatan {activeSlide.shortLabel}.
+                {!activeResult.valid
+                  ? `Pilih tanggal terakhir yang valid untuk melihat estimasi perawatan ${activeSlide.shortLabel}.`
+                  : `Masukkan perkiraan pemakaian (minimal 1) untuk melihat estimasi perawatan ${activeSlide.shortLabel}.`}
               </div>
             )}
           </div>

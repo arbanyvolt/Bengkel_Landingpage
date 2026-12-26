@@ -225,3 +225,10 @@ Tujuannya mencatat **bagaimana tim mengarahkan AI secara terstruktur untuk memec
   - `tests/security.test.js`: menambah unit test katalog layanan, filter motor/radiator, kelengkapan `symptomHint`, status `GAMBARAN_UMUM`, dan larangan em dash.
 - **Validasi & Koreksi Manusia:**
   - Menjalankan seluruh 5 suite unit test Node, build produksi Vite, dan verifikasi langsung di browser lokal pada desktop (`1440×900`) dan mobile (`390×844`).
+
+### [2026-12-26] Penyederhanaan Input Angka Pemakaian Motor (Tanpa Warning Merah)
+- **PIC:** Tim *Zhangg bebas katanya* (AI-assisted, koreksi UX pengguna)
+- **Masalah / Target:** Banner warning merah `role="alert"` pada input `Harian`/`Mingguan` (`#daily-km`, `#weekly-trips`, `#km-per-trip`) membuat tampilan & pengalaman mengetik terasa kaku.
+- **Hasil Teknis:** Mengembalikan ketiga input di `src/modules/oil/OilCalculatorSection.jsx` ke native `type="number"` (`min=1`, `step=1`, `inputMode="numeric"`) dengan `updateBoundedInput`, `commitBoundedInput`, dan `handleNumericKeyDown`: bebas dikosongkan saat mengedit, batas atas langsung dibatasi (`300`/`30`/`200`), otomatis rapi ke `>= 1` saat `blur`/`Enter`, dan kartu hasil menampilkan pesan netral selama nilai sementara kosong/`0`.
+- **Validasi & Koreksi Manusia:**
+  - Menguji ulang 5 suite unit test Node, build produksi Vite, dan interaksi langsung di browser lokal (`http://localhost:5173/#cek-oli`).
