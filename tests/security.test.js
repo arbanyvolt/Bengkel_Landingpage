@@ -2,11 +2,11 @@ import test from 'node:test'
 import assert from 'node:assert/strict'
 import handler from '../api/chat.js'
 import { buildOilReminderICS } from '../src/utils/icsGenerator.js'
-import { calculateOilStatus } from '../src/utils/oilCalculator.js'
+import { calculateOilStatus, calculateComponentStatus } from '../src/utils/oilCalculator.js'
 import { buildWhatsAppMessage } from '../src/utils/waBrief.js'
 import { getLiveWorkshopStatus } from '../src/utils/liveStatus.js'
 import { oilSchedules, resolveVehicleModelLabel } from '../src/data/oilSchedule.js'
-import { getMaintenanceItems, evaluateMaintenanceByOdometer } from '../src/data/maintenanceSchedule.js'
+import { getMaintenanceItems, getMaintenanceSlides, evaluateMaintenanceByOdometer } from '../src/data/maintenanceSchedule.js'
 
 function createMockRes() {
   return {
@@ -322,4 +322,59 @@ test('buildWhatsAppMessage includes sanitized selectedMaintenance items', () => 
   assert.ok(msg.includes('  - Oli Gardan / Transmisi'))
   assert.ok(msg.includes('  - Air Radiator (Coolant)'))
   assert.ok(!msg.includes('\u202E'))
+})
+
+test('getMaintenanceSlides starts with oli-mesin and adjusts count by cooling system', () => {
+  const beat = getMaintenanceSlides('matic', 'beat').slides
+  assert.equal(beat[0].id, 'oli-mesin')
+  assert.equal(beat.length, 7)
+  assert.ok(!beat.some((s) => s.id === 'coolant-matic'))
+
+  const nmax = getMaintenanceSlides('matic', 'nmax').slides
+  assert.equal(nmax[0].id, 'oli-mesin')
+  assert.equal(nmax.length, 8)
+  assert.ok(nmax.some((s) => s.id === 'coolant-matic'))
+})
+
+test('calculateComponentStatus computes status safely for non-oil components', () => {
+  const now = new Date('2026-12-26T00:00:00Z')
+  const due = calculateComponentStatus({
+    vehicleType: 'bebek',
+    modelId: 'supra-x',
+    componentName: 'Rantai & Gir',
+    intervalKm: 1000,
+    intervalDays: 30,
+    lastChangeDate: '2026-11-01',
+    dailyKm: 20,
+    now,
+  })
+  assert.equal(due.valid, true)
+  assert.equal(due.status, 'merah')
+  assert.ok(due.headline.includes('Rantai & Gir'))
+
+  const badDate = calculateComponentStatus({
+    vehicleType: 'bebek',
+    modelId: 'supra-x',
+    componentName: 'Rantai & Gir',
+    intervalKm: 1000,
+    intervalDays: 30,
+    lastChangeDate: 'invalid',
+    dailyKm: 20,
+    now,
+  })
+  assert.equal(badDate.valid, false)
+})
+
+test('buildOilReminderICS supports custom componentName with CRLF sanitization', () => {
+  const ics = buildOilReminderICS({
+    brandName: 'Bengkel Motor Mandiri',
+    modelName: 'Honda Supra X 125',
+    componentName: 'Rantai & Gir\r\nATTENDEE:evil',
+    recommendedDate: new Date('2027-01-10T00:00:00Z'),
+    estimatedKm: 600,
+    intervalKm: 1000,
+  })
+  const lines = ics.split('\r\n')
+  assert.ok(!lines.some((line) => line.startsWith('ATTENDEE:')))
+  assert.ok(lines.some((line) => line.startsWith('SUMMARY:Pengingat Perawatan Rantai & Gir')))
 })

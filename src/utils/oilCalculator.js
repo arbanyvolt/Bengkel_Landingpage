@@ -22,10 +22,14 @@ function clampFinite(value, min, max, fallback) {
  * @param {number} [params.kmPerTrip=10]
  * @param {Date} [params.now=new Date()]
  */
-export function calculateOilStatus({
+export function calculateComponentStatus({
   vehicleType = 'matic',
   modelId = '',
   customModelName = '',
+  componentName = 'Oli Mesin',
+  intervalKm,
+  intervalDays,
+  note = '',
   lastChangeDate,
   usageMode = 'daily',
   dailyKm = 15,
@@ -35,8 +39,19 @@ export function calculateOilStatus({
 }) {
   const schedule = oilSchedules[vehicleType] || oilSchedules.matic
   const model = schedule.models.find((m) => m.id === modelId)
-  const intervalKm = model?.intervalKm ?? schedule.defaultIntervalKm
-  const intervalDays = model?.intervalDays ?? schedule.defaultIntervalDays
+  const resolvedKm = clampFinite(
+    intervalKm ?? model?.intervalKm ?? schedule.defaultIntervalKm,
+    250,
+    100000,
+    schedule.defaultIntervalKm
+  )
+  const resolvedDays = clampFinite(
+    intervalDays ?? model?.intervalDays ?? schedule.defaultIntervalDays,
+    7,
+    1095,
+    schedule.defaultIntervalDays
+  )
+  const isOil = componentName === 'Oli Mesin'
 
   const lastDate = new Date(lastChangeDate)
   if (
@@ -44,7 +59,7 @@ export function calculateOilStatus({
     lastDate.getFullYear() < 2000 ||
     lastDate.getFullYear() > now.getFullYear() + 1
   ) {
-    return { valid: false, error: 'Tanggal terakhir ganti oli belum valid.' }
+    return { valid: false, error: `Tanggal terakhir ${isOil ? 'ganti oli' : 'cek ' + componentName} belum valid.` }
   }
 
   const today = new Date(now.getFullYear(), now.getMonth(), now.getDate())
@@ -60,13 +75,13 @@ export function calculateOilStatus({
       : safeDailyInput
 
   const estimatedKm = Math.round(daysElapsed * safeDailyKm)
-  const kmRatio = estimatedKm / intervalKm
-  const timeRatio = daysElapsed / intervalDays
+  const kmRatio = estimatedKm / resolvedKm
+  const timeRatio = daysElapsed / resolvedDays
   const wearRatio = Math.max(kmRatio, timeRatio)
 
-  const remainingKm = Math.max(0, intervalKm - estimatedKm)
+  const remainingKm = Math.max(0, resolvedKm - estimatedKm)
   const remainingDaysByKm = Math.ceil(remainingKm / safeDailyKm)
-  const remainingDaysByTime = Math.max(0, intervalDays - daysElapsed)
+  const remainingDaysByTime = Math.max(0, resolvedDays - daysElapsed)
   const remainingDays = Math.min(remainingDaysByKm, remainingDaysByTime)
 
   const rawRecommendedDate = new Date(today.getTime() + remainingDays * MS_PER_DAY)
@@ -74,30 +89,42 @@ export function calculateOilStatus({
 
   let status = 'hijau'
   let statusLabel = 'Aman'
-  let headline = 'Kondisi oli diperkirakan masih aman untuk pemakaian harian.'
-  let advice = 'Tetap pantau suara mesin dan cek ulang secara berkala.'
+  let headline = isOil
+    ? 'Kondisi oli diperkirakan masih aman untuk pemakaian harian.'
+    : `Kondisi ${componentName} diperkirakan masih aman untuk pemakaian harian.`
+  let advice = isOil
+    ? 'Tetap pantau suara mesin dan cek ulang secara berkala.'
+    : 'Tetap pantau tanda gejala dan cek ulang secara berkala.'
 
   if (wearRatio >= 1) {
     status = 'merah'
-    statusLabel = 'Sudah Saatnya Ganti'
-    headline = 'Perkiraan pemakaian oli sudah mencapai atau melewati batas aman.'
-    advice = 'Disarankan segera ganti oli agar pelumasan mesin tetap optimal dan tidak merembet ke komponen lain.'
+    statusLabel = isOil ? 'Sudah Saatnya Ganti' : 'Sudah Saatnya Cek / Ganti'
+    headline = isOil
+      ? 'Perkiraan pemakaian oli sudah mencapai atau melewati batas aman.'
+      : `Perkiraan pemakaian ${componentName} sudah mencapai atau melewati batas acuan.`
+    advice = isOil
+      ? 'Disarankan segera ganti oli agar pelumasan mesin tetap optimal dan tidak merembet ke komponen lain.'
+      : `Disarankan menjadwalkan pemeriksaan ${componentName} agar performa motor tetap aman dan nyaman.`
   } else if (wearRatio >= 0.8 || remainingDays <= 14) {
     status = 'kuning'
-    statusLabel = 'Persiapan Ganti'
-    headline = `Disarankan menjadwalkan ganti oli sekitar ${
-      remainingDays <= 7 ? 'minggu ini' : '1–2 minggu lagi'
-    }.`
-    advice = 'Oli mulai mendekati batas pakai. Siapkan waktu mampir bengkel atau konfirmasi stok oli via WhatsApp.'
+    statusLabel = isOil ? 'Persiapan Ganti' : 'Persiapan Cek'
+    const windowText = remainingDays <= 7 ? 'minggu ini' : '1-2 minggu lagi'
+    headline = isOil
+      ? `Disarankan menjadwalkan ganti oli sekitar ${windowText}.`
+      : `Disarankan menjadwalkan cek/perawatan ${componentName} sekitar ${windowText}.`
+    advice = isOil
+      ? 'Oli mulai mendekati batas pakai. Siapkan waktu mampir bengkel atau konfirmasi stok oli via WhatsApp.'
+      : `${componentName} mulai mendekati jadwal perawatan. Anda bisa memasukkannya ke Brief WA agar sekalian dicek.`
   }
 
   return {
     valid: true,
+    componentName,
     vehicleType,
     vehicleTypeLabel: schedule.typeLabel,
     modelName: resolveVehicleModelLabel(vehicleType, modelId, customModelName),
-    intervalKm,
-    intervalDays,
+    intervalKm: resolvedKm,
+    intervalDays: resolvedDays,
     daysElapsed,
     dailyKmEstimate: Number(safeDailyKm.toFixed(1)),
     estimatedKm,
@@ -105,10 +132,35 @@ export function calculateOilStatus({
     remainingDays,
     wearPercent: Math.min(100, Math.round(wearRatio * 100)),
     recommendedDate,
-    status, // 'hijau' | 'kuning' | 'merah'
+    status,
     statusLabel,
     headline,
     advice,
-    note: schedule.note,
+    note: note || schedule.note,
   }
+}
+
+export function calculateOilStatus({
+  vehicleType = 'matic',
+  modelId = '',
+  customModelName = '',
+  lastChangeDate,
+  usageMode = 'daily',
+  dailyKm = 15,
+  weeklyTrips = 5,
+  kmPerTrip = 10,
+  now = new Date(),
+}) {
+  return calculateComponentStatus({
+    vehicleType,
+    modelId,
+    customModelName,
+    componentName: 'Oli Mesin',
+    lastChangeDate,
+    usageMode,
+    dailyKm,
+    weeklyTrips,
+    kmPerTrip,
+    now,
+  })
 }

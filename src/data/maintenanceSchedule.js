@@ -8,8 +8,11 @@ export const maintenanceByVehicleType = {
     {
       id: 'oli-gardan',
       name: 'Oli Gardan / Transmisi',
+      shortLabel: 'Oli Gardan',
       action: 'Ganti berkala',
       intervalKm: 8000,
+      intervalDays: 240,
+      defaultDaysAgo: 120,
       intervalLabel: 'Tiap 8.000 km atau 8 bulan (tiap 2-3x ganti oli mesin)',
       whyItMatters: 'Melumasi gir rasio di roda belakang matic agar tidak dengung atau aus.',
       warningSign: 'Muncul suara dengung halus dari area roda belakang saat melaju.',
@@ -17,8 +20,11 @@ export const maintenanceByVehicleType = {
     {
       id: 'cvt-vbelt',
       name: 'Servis CVT, V-Belt & Roller',
+      shortLabel: 'CVT & V-Belt',
       action: 'Cek & bersihkan',
       intervalKm: 8000,
+      intervalDays: 240,
+      defaultDaysAgo: 150,
       replaceKm: 24000,
       intervalLabel: 'Bersihkan tiap 8.000 km, ganti V-belt & roller tiap 20.000-24.000 km',
       whyItMatters: 'Debu CVT memicu getaran tarikan awal dan V-belt aus berisiko putus di jalan.',
@@ -27,8 +33,11 @@ export const maintenanceByVehicleType = {
     {
       id: 'busi-matic',
       name: 'Busi',
+      shortLabel: 'Busi',
       action: 'Cek / ganti',
       intervalKm: 8000,
+      intervalDays: 365,
+      defaultDaysAgo: 180,
       intervalLabel: 'Cek tiap 4.000-6.000 km, ganti tiap 8.000-12.000 km (1 tahun)',
       whyItMatters: 'Menjaga pengapian stabil agar starter lancar dan konsumsi bahan bakar efisien.',
       warningSign: 'Starter panjang di pagi hari, mesin brebet, atau BBM terasa lebih boros.',
@@ -36,8 +45,11 @@ export const maintenanceByVehicleType = {
     {
       id: 'filter-udara-matic',
       name: 'Filter Udara',
+      shortLabel: 'Filter Udara',
       action: 'Cek / ganti',
       intervalKm: 12000,
+      intervalDays: 365,
+      defaultDaysAgo: 200,
       intervalLabel: 'Cek tiap 4.000-8.000 km, ganti tiap 12.000-16.000 km',
       whyItMatters: 'Menyaring debu sebelum masuk ke ruang bakar (tipe kertas modern langsung ganti bila hitam pekat).',
       warningSign: 'Tarikan terasa berat (ngempos) terutama di jalan berdebu.',
@@ -45,8 +57,11 @@ export const maintenanceByVehicleType = {
     {
       id: 'rem-matic',
       name: 'Kampas & Minyak Rem',
+      shortLabel: 'Rem',
       action: 'Cek rutin',
       intervalKm: 4000,
+      intervalDays: 120,
+      defaultDaysAgo: 75,
       intervalLabel: 'Cek tiap 2.000-4.000 km, ganti kampas saat tipis (~15.000-25.000 km), kuras minyak rem tiap 2 tahun',
       whyItMatters: 'Motor matic minim engine brake sehingga kerja rem depan dan belakang lebih berat.',
       warningSign: 'Tuas rem terasa makin dalam, muncul bunyi decit, atau jarak berhenti memanjang.',
@@ -54,8 +69,11 @@ export const maintenanceByVehicleType = {
     {
       id: 'coolant-matic',
       name: 'Air Radiator (Coolant)',
+      shortLabel: 'Air Radiator',
       action: 'Cek level / kuras',
       intervalKm: 12000,
+      intervalDays: 365,
+      defaultDaysAgo: 180,
       requiresLiquidCooling: true,
       intervalLabel: 'Cek tabung reservoir tiap 4.000 km, kuras & ganti tiap 12.000-24.000 km (1-2 tahun)',
       whyItMatters: 'Menjaga suhu mesin matic berpendingin cairan tetap stabil agar tidak overheat di kemacetan.',
@@ -64,8 +82,11 @@ export const maintenanceByVehicleType = {
     {
       id: 'ban-aki-matic',
       name: 'Tekanan Ban & Tegangan Aki',
+      shortLabel: 'Ban & Aki',
       action: 'Cek rutin',
       intervalKm: 4000,
+      intervalDays: 90,
+      defaultDaysAgo: 45,
       intervalLabel: 'Cek angin ban tiap 1-2 minggu, cek aki tiap 4.000 km',
       whyItMatters: 'Sebagian matic baru tidak memiliki kick starter sehingga kesehatan aki dan alur ban sangat penting.',
       warningSign: 'Starter elektrik lemah, klakson mengecil, atau alur ban rata menyentuh batas TWI.',
@@ -75,8 +96,11 @@ export const maintenanceByVehicleType = {
     {
       id: 'rantai-gir-bebek',
       name: 'Rantai & Gir (Setel & Lumasi)',
+      shortLabel: 'Rantai & Gir',
       action: 'Setel & lumasi',
       intervalKm: 1000,
+      intervalDays: 30,
+      defaultDaysAgo: 21,
       replaceKm: 20000,
       intervalLabel: 'Setel & lumasi tiap 1.000 km (1 bulan), ganti 1 set tiap 15.000-25.000 km',
       whyItMatters: 'Rantai terbuka cepat kering dan kendur karena debu serta hujan; rawan lepas jika dibiarkan.',
@@ -85,8 +109,11 @@ export const maintenanceByVehicleType = {
     {
       id: 'busi-bebek',
       name: 'Busi',
+      shortLabel: 'Busi',
       action: 'Cek / ganti',
       intervalKm: 8000,
+      intervalDays: 365,
+      defaultDaysAgo: 180,
       intervalLabel: 'Cek & bersihkan tiap 4.000 km, ganti tiap 8.000-10.000 km (1 tahun)',
       whyItMatters: 'Menjaga pengapian bersih agar mesin bebek tetap irit dan responsif.',
       warningSign: 'Mesin susah hidup saat dingin atau tarikan terasa tersendat.',
@@ -94,8 +121,11 @@ export const maintenanceByVehicleType = {
     {
       id: 'filter-udara-bebek',
       name: 'Filter Udara',
+      shortLabel: 'Filter Udara',
       action: 'Cek / ganti',
       intervalKm: 12000,
+      intervalDays: 365,
+      defaultDaysAgo: 200,
       intervalLabel: 'Cek tiap 4.000 km, ganti tiap 12.000-16.000 km',
       whyItMatters: 'Melindungi ruang bakar dari debu agar tarikan tetap ringan.',
       warningSign: 'Tarikan melemah di tanjakan dan bensin lebih cepat habis.',
@@ -103,8 +133,11 @@ export const maintenanceByVehicleType = {
     {
       id: 'rem-bebek',
       name: 'Kampas Rem (Cakram & Tromol)',
+      shortLabel: 'Rem',
       action: 'Cek & setel',
       intervalKm: 4000,
+      intervalDays: 120,
+      defaultDaysAgo: 75,
       intervalLabel: 'Cek tiap 2.000-4.000 km, ganti saat tipis (~15.000-25.000 km)',
       whyItMatters: 'Rem tromol belakang perlu penyetelan jarak main secara berkala agar pengereman tetap pakem.',
       warningSign: 'Pedal rem belakang terlalu dalam atau rem depan berbunyi gesekan saat ditekan.',
@@ -112,8 +145,11 @@ export const maintenanceByVehicleType = {
     {
       id: 'klep-kopling-bebek',
       name: 'Cek Celah Klep & Kopling Ganda',
+      shortLabel: 'Klep & Kopling',
       action: 'Cek mekanik',
       intervalKm: 8000,
+      intervalDays: 240,
+      defaultDaysAgo: 140,
       intervalLabel: 'Cek tiap 8.000-12.000 km (6-12 bulan)',
       whyItMatters: 'Motor bebek memakai kopling sentrifugal tanpa tuas tangan dan celah klep dapat berubah seiring pemakaian.',
       warningSign: 'Suara kepala mesin menggelitik kasar atau perpindahan gigi terasa menyentak.',
@@ -121,8 +157,11 @@ export const maintenanceByVehicleType = {
     {
       id: 'ban-aki-bebek',
       name: 'Tekanan Ban & Tegangan Aki',
+      shortLabel: 'Ban & Aki',
       action: 'Cek rutin',
       intervalKm: 4000,
+      intervalDays: 90,
+      defaultDaysAgo: 45,
       intervalLabel: 'Cek angin ban tiap 1-2 minggu, cek aki tiap 4.000 km',
       whyItMatters: 'Tekanan angin yang tepat menjaga kestabilan saat membawa beban harian dan mencegah ban aus sebelah.',
       warningSign: 'Alur ban menyentuh batas TWI, karet retak halus, atau lampu/klakson redup.',
@@ -132,8 +171,11 @@ export const maintenanceByVehicleType = {
     {
       id: 'rantai-gir-sport',
       name: 'Rantai & Gir (Torsi Besar)',
+      shortLabel: 'Rantai & Gir',
       action: 'Lumasi & setel',
       intervalKm: 1000,
+      intervalDays: 30,
+      defaultDaysAgo: 21,
       replaceKm: 20000,
       intervalLabel: 'Bersihkan & lumasi tiap 500-1.000 km, setel tiap 2.000-4.000 km, ganti 1 set tiap 20.000-25.000 km',
       whyItMatters: 'Torsi motor sport lebih tinggi sehingga rantai lebih cepat kering dan melar, terutama setelah hujan.',
@@ -142,8 +184,11 @@ export const maintenanceByVehicleType = {
     {
       id: 'filter-oli-sport',
       name: 'Filter Oli Mesin',
+      shortLabel: 'Filter Oli',
       action: 'Ganti / bersihkan',
       intervalKm: 12000,
+      intervalDays: 240,
+      defaultDaysAgo: 150,
       intervalLabel: 'Ganti tiap 12.000-16.000 km atau tiap 3x ganti oli (tipe kasa dibersihkan)',
       whyItMatters: 'Menyaring gram logam halus agar sirkulasi oli mesin putaran tinggi tetap bersih.',
       warningSign: 'Belum pernah dicek/diganti setelah 3x ganti oli mesin.',
@@ -151,8 +196,11 @@ export const maintenanceByVehicleType = {
     {
       id: 'kopling-sport',
       name: 'Kabel & Kampas Kopling Manual',
+      shortLabel: 'Kopling',
       action: 'Cek & setel',
       intervalKm: 4000,
+      intervalDays: 120,
+      defaultDaysAgo: 75,
       replaceKm: 30000,
       intervalLabel: 'Cek jarak main tuas tiap 4.000 km, kampas rata-rata 20.000-40.000 km sesuai pemakaian',
       whyItMatters: 'Menjaga oper gigi tetap halus dan penyaluran tenaga ke roda belakang tidak selip.',
@@ -161,8 +209,11 @@ export const maintenanceByVehicleType = {
     {
       id: 'coolant-sport',
       name: 'Air Radiator (Coolant)',
+      shortLabel: 'Air Radiator',
       action: 'Cek level / kuras',
       intervalKm: 12000,
+      intervalDays: 365,
+      defaultDaysAgo: 180,
       requiresLiquidCooling: true,
       intervalLabel: 'Cek level tiap 4.000 km, kuras & ganti tiap 12.000-24.000 km (1-2 tahun)',
       whyItMatters: 'Menjaga pendinginan mesin 150cc tetap optimal saat macet atau perjalanan jauh.',
@@ -171,8 +222,11 @@ export const maintenanceByVehicleType = {
     {
       id: 'busi-filter-sport',
       name: 'Busi & Filter Udara',
+      shortLabel: 'Busi & Filter',
       action: 'Cek / ganti',
       intervalKm: 8000,
+      intervalDays: 365,
+      defaultDaysAgo: 180,
       intervalLabel: 'Busi: ganti tiap 8.000-12.000 km. Filter udara: ganti tiap 16.000-24.000 km',
       whyItMatters: 'Pembakaran presisi menjaga akselerasi stabil pada putaran mesin menengah hingga tinggi.',
       warningSign: 'Tarikan tersendat di RPM atas atau mesin sulit dinyalakan di pagi hari.',
@@ -180,8 +234,11 @@ export const maintenanceByVehicleType = {
     {
       id: 'rem-sport',
       name: 'Kampas & Minyak Rem (Depan/Belakang)',
+      shortLabel: 'Rem',
       action: 'Cek rutin',
       intervalKm: 4000,
+      intervalDays: 120,
+      defaultDaysAgo: 75,
       intervalLabel: 'Cek tiap 2.000-4.000 km, kuras minyak rem tiap 2 tahun',
       whyItMatters: 'Kecepatan jelajah lebih tinggi membutuhkan daya cengkeram rem dan minyak rem yang prima.',
       warningSign: 'Tuas/pedal terasa empuk (ngempos), rem berdecit, atau piringan cakram tergores.',
@@ -189,8 +246,11 @@ export const maintenanceByVehicleType = {
     {
       id: 'ban-aki-sport',
       name: 'Tekanan Ban & Tegangan Aki',
+      shortLabel: 'Ban & Aki',
       action: 'Cek rutin',
       intervalKm: 4000,
+      intervalDays: 90,
+      defaultDaysAgo: 45,
       intervalLabel: 'Cek angin ban tiap 1-2 minggu, cek aki tiap 4.000 km',
       whyItMatters: 'Tekanan ban tepat menjaga traksi saat bermanuver dan aki stabil menjaga sistem injeksi.',
       warningSign: 'Ban terasa licin di tikungan, alur rata batas TWI, atau starter melemah.',
@@ -223,6 +283,33 @@ export function getMaintenanceItems(vehicleType, modelId) {
   else if (model?.liquidCooled === false) coolingSummary = 'Pendingin udara (tanpa radiator)'
 
   return { items, coolingSummary }
+}
+
+export function getMaintenanceSlides(vehicleType, modelId) {
+  const schedule = oilSchedules[vehicleType] || oilSchedules.matic
+  const model = schedule.models.find((m) => m.id === modelId) || schedule.models[0]
+  const oilKm = model?.intervalKm ?? schedule.defaultIntervalKm
+  const oilDays = model?.intervalDays ?? schedule.defaultIntervalDays
+  const { items, coolingSummary } = getMaintenanceItems(vehicleType, modelId)
+
+  const oilSlide = {
+    id: 'oli-mesin',
+    isOil: true,
+    name: 'Oli Mesin',
+    shortLabel: 'Oli Mesin',
+    action: 'Ganti rutin',
+    intervalKm: oilKm,
+    intervalDays: oilDays,
+    defaultDaysAgo: 45,
+    intervalLabel: `Sekitar ${oilKm.toLocaleString('id-ID')} km atau ${oilDays} hari`,
+    whyItMatters: schedule.note,
+    warningSign: 'Suara mesin lebih kasar, cepat panas, atau tarikan terasa berat.',
+  }
+
+  return {
+    slides: [oilSlide, ...items],
+    coolingSummary,
+  }
 }
 
 export function evaluateMaintenanceByOdometer(item, odometerKm) {

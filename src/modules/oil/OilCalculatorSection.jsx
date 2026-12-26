@@ -1,15 +1,22 @@
-import { useEffect, useMemo, useState } from 'react'
-import { CalendarPlus, Check, Plus, CheckCircle2, AlertTriangle, AlertOctagon, Info } from 'lucide-react'
-import { oilSchedules, usagePresetOptions, resolveVehicleModelLabel } from '../../data/oilSchedule.js'
+import { useEffect, useMemo, useRef, useState } from 'react'
 import {
-  getMaintenanceItems,
-  evaluateMaintenanceByOdometer,
-  MAINTENANCE_DISCLAIMER,
-} from '../../data/maintenanceSchedule.js'
-import { calculateOilStatus } from '../../utils/oilCalculator.js'
+  CalendarPlus,
+  Check,
+  Plus,
+  CheckCircle2,
+  AlertTriangle,
+  AlertOctagon,
+  Info,
+  ChevronLeft,
+  ChevronRight,
+} from 'lucide-react'
+import { oilSchedules, usagePresetOptions } from '../../data/oilSchedule.js'
+import { getMaintenanceSlides, MAINTENANCE_DISCLAIMER } from '../../data/maintenanceSchedule.js'
+import { calculateOilStatus, calculateComponentStatus } from '../../utils/oilCalculator.js'
 import { downloadOilReminderICS } from '../../utils/icsGenerator.js'
 
 const STORAGE_KEY = 'bengkel_oil_draft_v1'
+const DATE_RE = /^\d{4}-\d{2}-\d{2}$/
 
 function defaultDateAgo(daysAgo = 45) {
   const d = new Date()
@@ -33,8 +40,17 @@ function loadDraft() {
     if (typeof parsed.customModelName === 'string') {
       draft.customModelName = parsed.customModelName.trim().slice(0, 60)
     }
-    if (typeof parsed.lastChangeDate === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(parsed.lastChangeDate)) {
+    if (typeof parsed.lastChangeDate === 'string' && DATE_RE.test(parsed.lastChangeDate)) {
       draft.lastChangeDate = parsed.lastChangeDate
+    }
+    if (parsed.datesByComponent && typeof parsed.datesByComponent === 'object' && !Array.isArray(parsed.datesByComponent)) {
+      const cleanMap = {}
+      for (const [key, val] of Object.entries(parsed.datesByComponent)) {
+        if (typeof val === 'string' && DATE_RE.test(val) && key !== '__proto__' && key !== 'constructor') {
+          cleanMap[key] = val
+        }
+      }
+      draft.datesByComponent = cleanMap
     }
     if (parsed.usageMode === 'daily' || parsed.usageMode === 'weekly') {
       draft.usageMode = parsed.usageMode
@@ -47,12 +63,6 @@ function loadDraft() {
     }
     if (Number.isFinite(Number(parsed.kmPerTrip))) {
       draft.kmPerTrip = Math.min(200, Math.max(1, Number(parsed.kmPerTrip)))
-    }
-    if (typeof parsed.odometerKm === 'string' && /^\d{1,6}$/.test(parsed.odometerKm.trim())) {
-      const odo = Number(parsed.odometerKm.trim())
-      if (Number.isFinite(odo) && odo >= 1 && odo <= 500000) {
-        draft.odometerKm = String(Math.round(odo))
-      }
     }
     return draft
   } catch {
@@ -99,23 +109,36 @@ export default function OilCalculatorSection({
   onToggleMaintenance,
 }) {
   const saved = useMemo(() => loadDraft(), [])
-  const [lastChangeDate, setLastChangeDate] = useState(saved?.lastChangeDate || defaultDateAgo(45))
+  const [activeSlideId, setActiveSlideId] = useState('oli-mesin')
+  const [datesByComponent, setDatesByComponent] = useState(() => ({
+    ...(saved?.datesByComponent || {}),
+    'oli-mesin': saved?.datesByComponent?.['oli-mesin'] || saved?.lastChangeDate || defaultDateAgo(45),
+  }))
   const [usageMode, setUsageMode] = useState(saved?.usageMode || 'daily')
   const [dailyKm, setDailyKm] = useState(saved?.dailyKm ?? 15)
   const [weeklyTrips, setWeeklyTrips] = useState(saved?.weeklyTrips ?? 6)
   const [kmPerTrip, setKmPerTrip] = useState(saved?.kmPerTrip ?? 12)
-  const [odometerKm, setOdometerKm] = useState(saved?.odometerKm || '')
   const [icsSaved, setIcsSaved] = useState(false)
+  const activeTabRef = useRef(null)
 
   const currentSchedule = oilSchedules[vehicleType] || oilSchedules.matic
+  const selectedModel = currentSchedule.models.find((m) => m.id === modelId) || currentSchedule.models[0]
 
-  const selectedModel = currentSchedule.models.find(m => m.id === modelId) || currentSchedule.models[0]
-
-  const { items: maintenanceItems, coolingSummary } = useMemo(
-    () => getMaintenanceItems(vehicleType, modelId),
+  const { slides, coolingSummary } = useMemo(
+    () => getMaintenanceSlides(vehicleType, modelId),
     [vehicleType, modelId]
   )
-  const activeVehicleLabel = resolveVehicleModelLabel(vehicleType, modelId, customModelName)
+
+  const activeIndex = Math.max(0, slides.findIndex((s) => s.id === activeSlideId))
+  const activeSlide = slides[activeIndex] || slides[0]
+  const activeDate = datesByComponent[activeSlide.id] || defaultDateAgo(activeSlide.defaultDaysAgo)
+
+  // Reset active slide to engine oil if switching bike removes the current component (e.g. Air Radiator)
+  useEffect(() => {
+    if (!slides.some((s) => s.id === activeSlideId)) {
+      setActiveSlideId('oli-mesin')
+    }
+  }, [slides, activeSlideId])
 
   // Restore saved vehicle selection once on mount
   useEffect(() => {
@@ -126,59 +149,125 @@ export default function OilCalculatorSection({
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [])
 
-  const result = useMemo(
+  // Keep engine oil result synced with App/BriefBar/AssistantShell regardless of active slide
+  const oilDate = datesByComponent['oli-mesin'] || defaultDateAgo(45)
+  const oilResult = useMemo(
     () =>
       calculateOilStatus({
         vehicleType,
         modelId,
         customModelName,
-        lastChangeDate,
+        lastChangeDate: oilDate,
         usageMode,
         dailyKm,
         weeklyTrips,
         kmPerTrip,
       }),
-    [vehicleType, modelId, customModelName, lastChangeDate, usageMode, dailyKm, weeklyTrips, kmPerTrip]
+    [vehicleType, modelId, customModelName, oilDate, usageMode, dailyKm, weeklyTrips, kmPerTrip]
   )
 
   useEffect(() => {
-    onResultChange?.(result)
-  }, [result, onResultChange])
+    onResultChange?.(oilResult)
+  }, [oilResult, onResultChange])
+
+  const activeResult = useMemo(() => {
+    if (activeSlide.isOil) return oilResult
+    return calculateComponentStatus({
+      vehicleType,
+      modelId,
+      customModelName,
+      componentName: activeSlide.name,
+      intervalKm: activeSlide.intervalKm,
+      intervalDays: activeSlide.intervalDays,
+      note: activeSlide.whyItMatters,
+      lastChangeDate: activeDate,
+      usageMode,
+      dailyKm,
+      weeklyTrips,
+      kmPerTrip,
+    })
+  }, [
+    activeSlide,
+    oilResult,
+    vehicleType,
+    modelId,
+    customModelName,
+    activeDate,
+    usageMode,
+    dailyKm,
+    weeklyTrips,
+    kmPerTrip,
+  ])
 
   useEffect(() => {
     try {
       localStorage.setItem(
         STORAGE_KEY,
-        JSON.stringify({ vehicleType, modelId, customModelName, lastChangeDate, usageMode, dailyKm, weeklyTrips, kmPerTrip, odometerKm })
+        JSON.stringify({
+          vehicleType,
+          modelId,
+          customModelName,
+          lastChangeDate: oilDate,
+          datesByComponent,
+          usageMode,
+          dailyKm,
+          weeklyTrips,
+          kmPerTrip,
+        })
       )
     } catch {
       // Ignore storage errors (private mode)
     }
-  }, [vehicleType, modelId, customModelName, lastChangeDate, usageMode, dailyKm, weeklyTrips, kmPerTrip, odometerKm])
+  }, [vehicleType, modelId, customModelName, oilDate, datesByComponent, usageMode, dailyKm, weeklyTrips, kmPerTrip])
 
-  const ui = result.valid ? STATUS_UI[result.status] || STATUS_UI.hijau : STATUS_UI.hijau
+  useEffect(() => {
+    activeTabRef.current?.scrollIntoView({ behavior: 'smooth', block: 'nearest', inline: 'nearest' })
+  }, [activeSlideId])
+
+  const ui = activeResult.valid ? STATUS_UI[activeResult.status] || STATUS_UI.hijau : STATUS_UI.hijau
   const StatusIcon = ui.icon
 
-  const formattedRecDate = result.valid
+  const formattedRecDate = activeResult.valid
     ? new Intl.DateTimeFormat('id-ID', {
         day: 'numeric',
         month: 'long',
         year: 'numeric',
-      }).format(result.recommendedDate)
+      }).format(activeResult.recommendedDate)
     : '-'
 
+  const isCurrentIncluded = activeSlide.isOil
+    ? includeOilInBrief
+    : selectedMaintenanceIds.includes(activeSlide.id)
+
+  const handleToggleCurrentBrief = () => {
+    if (activeSlide.isOil) onToggleOilInBrief?.()
+    else onToggleMaintenance?.(activeSlide.id)
+  }
+
+  const handleChangeDate = (nextDate) => {
+    setDatesByComponent((prev) => ({ ...prev, [activeSlide.id]: nextDate }))
+  }
+
+  const handleStepSlide = (delta) => {
+    const nextIdx = (activeIndex + delta + slides.length) % slides.length
+    setActiveSlideId(slides[nextIdx].id)
+  }
+
   const handleDownloadICS = () => {
-    if (!result.valid) return
+    if (!activeResult.valid) return
     downloadOilReminderICS({
       brandName: workshop.brandName,
-      modelName: result.modelName,
-      recommendedDate: result.recommendedDate,
-      estimatedKm: result.estimatedKm,
-      intervalKm: result.intervalKm,
+      modelName: activeResult.modelName,
+      componentName: activeSlide.isOil ? 'Ganti Oli' : activeSlide.shortLabel,
+      recommendedDate: activeResult.recommendedDate,
+      estimatedKm: activeResult.estimatedKm,
+      intervalKm: activeResult.intervalKm,
     })
     setIcsSaved(true)
     setTimeout(() => setIcsSaved(false), 3000)
   }
+
+  const totalQueuedCount = (includeOilInBrief ? 1 : 0) + selectedMaintenanceIds.length
 
   return (
     <section
@@ -194,27 +283,47 @@ export default function OilCalculatorSection({
             Perawatan berkala motor Anda
           </h2>
           <p className="mt-3 text-base text-[var(--color-workshop-muted)]">
-            Oli mesin hanya langkah awal. Cek jadwal ganti oli sekaligus daftar komponen lain yang wajib dirawat sesuai tipe motor.
+            Cek jadwal ganti oli mesin sekaligus komponen lain seperti oli gardan, CVT, rantai, busi, rem, dan radiator langsung di dalam satu kartu interaktif.
           </p>
         </div>
 
-        <div className="mt-8 grid items-start gap-6 lg:grid-cols-12">
+        {/* Interactive 2-Column Card */}
+        <div
+          role="tabpanel"
+          aria-label={`Kalkulator perawatan ${activeSlide.name}`}
+          className="mt-8 grid items-start gap-6 lg:grid-cols-12"
+        >
           {/* Form Inputs */}
           <div className="space-y-5 rounded-3xl border border-[var(--color-workshop-line)] bg-[var(--color-workshop-bg)]/60 p-6 lg:col-span-6">
+            {/* Active Component Context Header */}
+            <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[var(--color-workshop-line)] pb-3.5">
+              <div>
+                <p className="text-xs font-semibold text-[var(--color-workshop-accent)]">
+                  Komponen {activeIndex + 1} dari {slides.length}
+                </p>
+                <h3 className="mt-0.5 text-lg font-bold text-[var(--color-workshop-ink)]">
+                  {activeSlide.name}
+                </h3>
+              </div>
+              <span className="rounded-sm border border-[var(--color-workshop-line)] bg-white px-2.5 py-1 text-xs font-semibold text-[var(--color-workshop-steel)]">
+                {activeSlide.action}
+              </span>
+            </div>
+
             {/* Vehicle Type */}
             <div>
               <label className="mb-2 block text-xs font-bold tracking-wider text-[var(--color-workshop-steel)] uppercase">
                 1. Jenis Motor
               </label>
               <div className="grid grid-cols-3 gap-2">
-                {Object.entries(oilSchedules).map(([id, cfg]) => {
+                {Object.entries(oilSchedules).map(([id]) => {
                   const active = vehicleType === id
                   return (
                     <button
                       key={id}
                       type="button"
                       onClick={() => onChangeVehicleType(id)}
-                      className={`rounded-xl border px-3 py-2.5 text-xs font-semibold transition ${
+                      className={`min-h-[44px] cursor-pointer rounded-xl border px-3 py-2 text-xs font-semibold transition ${
                         active
                           ? 'border-[var(--color-workshop-steel)] bg-[var(--color-workshop-steel)] text-white'
                           : 'border-[var(--color-workshop-line)] bg-white text-[var(--color-workshop-ink)] hover:border-[var(--color-workshop-steel)]/40'
@@ -272,26 +381,26 @@ export default function OilCalculatorSection({
                   />
                 </div>
               )}
-              <p className="mt-2 text-sm text-[var(--color-workshop-muted)]">
-                Acuan ganti oli sekitar {selectedModel.intervalKm.toLocaleString('id-ID')} km atau {selectedModel.intervalDays} hari.
+              <p className="mt-2 text-xs leading-relaxed text-[var(--color-workshop-muted)]">
+                Acuan <strong className="text-[var(--color-workshop-ink)]">{activeSlide.shortLabel}</strong>: {activeSlide.intervalLabel}. ({coolingSummary})
               </p>
             </div>
 
-            {/* Last change date */}
+            {/* Last service date for active component */}
             <div>
               <label
                 htmlFor="oil-date"
                 className="mb-2 block text-xs font-bold tracking-wider text-[var(--color-workshop-steel)] uppercase"
               >
-                3. Tanggal Terakhir Ganti Oli
+                3. Tanggal Terakhir {activeSlide.isOil ? 'Ganti Oli Mesin' : `Cek / Ganti ${activeSlide.shortLabel}`}
               </label>
               <input
                 id="oil-date"
                 type="date"
                 min="2000-01-01"
                 max={new Date().toISOString().slice(0, 10)}
-                value={lastChangeDate}
-                onChange={(e) => setLastChangeDate(e.target.value)}
+                value={activeDate}
+                onChange={(e) => handleChangeDate(e.target.value)}
                 className="w-full rounded-xl border border-[var(--color-workshop-line)] bg-white px-3.5 py-2.5 text-sm font-medium text-[var(--color-workshop-ink)] outline-none focus:border-[var(--color-workshop-steel)]"
               />
             </div>
@@ -306,7 +415,7 @@ export default function OilCalculatorSection({
                   <button
                     type="button"
                     onClick={() => setUsageMode('daily')}
-                    className={`rounded-md px-2.5 py-1 font-semibold ${
+                    className={`cursor-pointer rounded-md px-2.5 py-1 font-semibold ${
                       usageMode === 'daily'
                         ? 'bg-[var(--color-workshop-steel)] text-white'
                         : 'text-[var(--color-workshop-muted)]'
@@ -317,7 +426,7 @@ export default function OilCalculatorSection({
                   <button
                     type="button"
                     onClick={() => setUsageMode('weekly')}
-                    className={`rounded-md px-2.5 py-1 font-semibold ${
+                    className={`cursor-pointer rounded-md px-2.5 py-1 font-semibold ${
                       usageMode === 'weekly'
                         ? 'bg-[var(--color-workshop-steel)] text-white'
                         : 'text-[var(--color-workshop-muted)]'
@@ -336,7 +445,7 @@ export default function OilCalculatorSection({
                         key={preset.id}
                         type="button"
                         onClick={() => setDailyKm(preset.kmPerDay)}
-                        className={`rounded-xl border px-3 py-2 text-left text-xs font-medium transition ${
+                        className={`cursor-pointer rounded-xl border px-3 py-2 text-left text-xs font-medium transition ${
                           Number(dailyKm) === preset.kmPerDay
                             ? 'border-[var(--color-workshop-accent)] bg-[#faeae4] text-[#7a2c14]'
                             : 'border-[var(--color-workshop-line)] bg-white text-[var(--color-workshop-muted)] hover:border-stone-400'
@@ -346,7 +455,7 @@ export default function OilCalculatorSection({
                       </button>
                     ))}
                   </div>
-                  <div className="flex items-center gap-3 rounded-xl border border-[var(--color-workshop-line)] bg-white px-3.5 py-2.5">
+                  <div className="flex items-center gap-3 rounded-xl border border-[var(--color-workshop-line)] bg-white px-3.5 py-2">
                     <label htmlFor="daily-km" className="text-xs font-medium text-[var(--color-workshop-muted)]">
                       Atau isi manual:
                     </label>
@@ -405,63 +514,68 @@ export default function OilCalculatorSection({
 
           {/* Result Card */}
           <div className="lg:col-span-6">
-            {result.valid ? (
-              <div className={`rounded-3xl border p-6 shadow-sm transition-colors ${ui.box}`}>
-                <div className="flex flex-wrap items-center justify-between gap-3">
+            {activeResult.valid ? (
+              <div className={`rounded-3xl border p-6 transition-colors ${ui.box}`}>
+                <div className="flex flex-wrap items-center justify-between gap-2">
                   <span className={`inline-flex items-center gap-1.5 rounded-full px-3.5 py-1.5 text-xs font-bold tracking-wide uppercase ${ui.pill}`}>
-                    <StatusIcon className="h-4 w-4" />
-                    {result.status === 'hijau'
+                    <StatusIcon className="h-4 w-4" aria-hidden="true" />
+                    {activeResult.status === 'hijau'
                       ? 'Hijau · Aman'
-                      : result.status === 'kuning'
-                        ? 'Kuning · Persiapan Ganti'
-                        : 'Merah · Sudah Saatnya Ganti'}
+                      : activeResult.status === 'kuning'
+                        ? `Kuning · ${activeResult.statusLabel}`
+                        : `Merah · ${activeResult.statusLabel}`}
                   </span>
-                  <span className="text-xs font-semibold text-stone-600">{result.modelName}</span>
+                  <span className="text-xs font-semibold text-stone-700">
+                    {activeResult.modelName} · {activeSlide.shortLabel}
+                  </span>
                 </div>
 
                 <h3 className={`mt-4 font-display text-2xl font-bold leading-snug ${ui.text}`}>
-                  {result.headline}
+                  {activeResult.headline}
                 </h3>
-                <p className="mt-2 text-sm leading-relaxed text-stone-700">{result.advice}</p>
+                <p className="mt-2 text-sm leading-relaxed text-stone-700">{activeResult.advice}</p>
 
                 {/* Progress Meter */}
-                <div className="mt-5 rounded-2xl border border-black/10 bg-white/80 p-4">
+                <div className="mt-5 rounded-2xl border border-black/10 bg-white/85 p-4">
                   <div className="mb-2 flex items-center justify-between text-xs font-semibold text-stone-700">
-                    <span>Perkiraan tingkat pemakaian oli</span>
-                    <span className="font-bold">{result.wearPercent}%</span>
+                    <span>Perkiraan tingkat pemakaian {activeSlide.shortLabel.toLowerCase()}</span>
+                    <span className="font-bold">{activeResult.wearPercent}%</span>
                   </div>
                   <div className="h-3 w-full overflow-hidden rounded-full bg-stone-200">
                     <div
-                      className={`h-full rounded-full transition-all duration-500 ${ui.bar}`}
-                      style={{ width: `${result.wearPercent}%` }}
+                      className={`h-full rounded-full transition-all duration-300 ${ui.bar}`}
+                      style={{ width: `${activeResult.wearPercent}%` }}
                     />
                   </div>
                   <div className="mt-4 grid grid-cols-3 gap-2 text-center">
                     <div className="rounded-xl bg-[var(--color-workshop-bg)] p-2.5">
-                      <p className="text-[11px] text-[var(--color-workshop-muted)]">Estimasi Jarak</p>
+                      <p className="text-xs text-[var(--color-workshop-muted)]">Estimasi Jarak</p>
                       <p className="mt-0.5 text-sm font-bold text-[var(--color-workshop-ink)]">
-                        ~{result.estimatedKm.toLocaleString('id-ID')} km
+                        ~{activeResult.estimatedKm.toLocaleString('id-ID')} km
                       </p>
                     </div>
                     <div className="rounded-xl bg-[var(--color-workshop-bg)] p-2.5">
-                      <p className="text-[11px] text-[var(--color-workshop-muted)]">Hari Berlalu</p>
+                      <p className="text-xs text-[var(--color-workshop-muted)]">Hari Berlalu</p>
                       <p className="mt-0.5 text-sm font-bold text-[var(--color-workshop-ink)]">
-                        {result.daysElapsed} hari
+                        {activeResult.daysElapsed} hari
                       </p>
                     </div>
                     <div className="rounded-xl bg-[var(--color-workshop-bg)] p-2.5">
-                      <p className="text-[11px] text-[var(--color-workshop-muted)]">Jadwal Berikut</p>
+                      <p className="text-xs text-[var(--color-workshop-muted)]">Jadwal Berikut</p>
                       <p className="mt-0.5 text-xs font-bold text-[var(--color-workshop-ink)]">
-                        {result.status === 'merah' ? 'Segera' : formattedRecDate}
+                        {activeResult.status === 'merah' ? 'Segera' : formattedRecDate}
                       </p>
                     </div>
                   </div>
                 </div>
 
-                {/* Vehicle note */}
-                <p className="mt-4 flex items-start gap-2 rounded-xl bg-white/70 p-3 text-xs leading-relaxed text-stone-700">
-                  <Info className="mt-0.5 h-3.5 w-3.5 shrink-0 text-[var(--color-workshop-steel)]" />
-                  <span>{result.note}</span>
+                {/* Component Specific Notes & Warning Signs */}
+                <p className="mt-4 flex items-start gap-2 rounded-xl bg-white/75 p-3 text-xs leading-relaxed text-stone-700">
+                  <Info className="mt-0.5 h-4 w-4 shrink-0 text-[var(--color-workshop-steel)]" aria-hidden="true" />
+                  <span>
+                    {activeSlide.whyItMatters} <strong className="text-stone-900">Tanda cek:</strong> {activeSlide.warningSign}
+                    {activeSlide.conditionalNote ? ` ${activeSlide.conditionalNote}` : ''}
+                  </span>
                 </p>
 
                 {/* Actions */}
@@ -469,165 +583,103 @@ export default function OilCalculatorSection({
                   <button
                     type="button"
                     onClick={handleDownloadICS}
-                    className="inline-flex flex-1 items-center justify-center gap-2 rounded-xl bg-[var(--color-workshop-steel)] px-4 py-3 text-xs font-semibold text-white transition hover:opacity-90"
+                    className="inline-flex min-h-[44px] flex-1 cursor-pointer items-center justify-center gap-2 rounded-xl bg-[var(--color-workshop-steel)] px-4 py-2.5 text-xs font-semibold text-white transition hover:opacity-90"
                   >
-                    {icsSaved ? <Check className="h-4 w-4" /> : <CalendarPlus className="h-4 w-4" />}
+                    {icsSaved ? <Check className="h-4 w-4" aria-hidden="true" /> : <CalendarPlus className="h-4 w-4" aria-hidden="true" />}
                     {icsSaved ? 'File Pengingat Terunduh!' : 'Simpan Pengingat Kalender (.ics)'}
                   </button>
                   <button
                     type="button"
-                    onClick={onToggleOilInBrief}
-                    className={`inline-flex flex-1 items-center justify-center gap-2 rounded-xl px-4 py-3 text-xs font-semibold transition ${
-                      includeOilInBrief
+                    aria-pressed={isCurrentIncluded}
+                    onClick={handleToggleCurrentBrief}
+                    className={`inline-flex min-h-[44px] flex-1 cursor-pointer items-center justify-center gap-2 rounded-xl px-4 py-2.5 text-xs font-semibold transition ${
+                      isCurrentIncluded
                         ? 'bg-emerald-700 text-white hover:bg-emerald-800'
                         : 'border border-stone-300 bg-white text-[var(--color-workshop-ink)] hover:border-[var(--color-workshop-accent)]'
                     }`}
                   >
-                    {includeOilInBrief ? <Check className="h-4 w-4" /> : <Plus className="h-4 w-4" />}
-                    {includeOilInBrief ? 'Tercatat di Brief WA' : 'Sertakan ke Brief WA'}
+                    {isCurrentIncluded ? <Check className="h-4 w-4" aria-hidden="true" /> : <Plus className="h-4 w-4" aria-hidden="true" />}
+                    {isCurrentIncluded ? 'Tercatat di Brief WA' : 'Sertakan ke Brief WA'}
                   </button>
                 </div>
 
-                <p className="mt-3 text-[11px] text-stone-600">
-                  * Hasil adalah estimasi awal berbasis acuan umum (~{result.intervalKm.toLocaleString('id-ID')} km / {result.intervalDays} hari). Kondisi macet berat, medan nanjak, dan kualitas oli dapat mempercepat jadwal ganti.
+                <p className="mt-3 text-xs leading-relaxed text-stone-600">
+                  * Acuan {activeSlide.shortLabel}: ~{activeResult.intervalKm.toLocaleString('id-ID')} km / {activeResult.intervalDays} hari. {MAINTENANCE_DISCLAIMER}
                 </p>
               </div>
             ) : (
               <div className="rounded-3xl border border-[var(--color-workshop-line)] bg-[var(--color-workshop-bg)] p-6 text-sm text-[var(--color-workshop-muted)]">
-                Pilih tanggal terakhir ganti oli yang valid untuk melihat estimasi status oli motor Anda.
+                Pilih tanggal terakhir yang valid untuk melihat estimasi perawatan {activeSlide.shortLabel}.
               </div>
             )}
           </div>
         </div>
 
-        {/* Periodic Maintenance Checklist (Tailored to Vehicle Type & Cooling System) */}
-        <div className="mt-12 border-t border-[var(--color-workshop-line)] pt-10">
-          <div className="flex flex-col justify-between gap-5 lg:flex-row lg:items-end">
-            <div className="max-w-2xl">
-              <h3 className="font-display text-2xl font-bold text-[var(--color-workshop-ink)] sm:text-3xl">
-                Selain oli mesin, apa lagi yang perlu dirawat?
-              </h3>
-              <p className="mt-2 text-sm leading-relaxed text-[var(--color-workshop-muted)]">
-                Daftar khusus <strong className="text-[var(--color-workshop-ink)]">{activeVehicleLabel}</strong> ({coolingSummary}).
-                Pilih komponen yang ingin sekalian dicek agar otomatis masuk ke ringkasan WhatsApp.
-              </p>
-            </div>
+        {/* Component Slider Bar (changes content inside the card above) */}
+        <div className="mt-5 rounded-2xl border border-[var(--color-workshop-line)] bg-[var(--color-workshop-bg)]/70 p-3 sm:p-4">
+          <div className="flex items-center gap-2">
+            <button
+              type="button"
+              onClick={() => handleStepSlide(-1)}
+              aria-label="Komponen sebelumnya"
+              className="inline-flex min-h-[44px] min-w-[44px] shrink-0 cursor-pointer items-center justify-center rounded-md border border-[var(--color-workshop-line)] bg-white text-[var(--color-workshop-ink)] transition hover:border-[var(--color-workshop-steel)]"
+            >
+              <ChevronLeft className="h-4 w-4" aria-hidden="true" />
+            </button>
 
-            <div className="w-full max-w-xs">
-              <label
-                htmlFor="maintenance-odometer"
-                className="mb-1.5 block text-xs font-semibold text-[var(--color-workshop-steel)]"
-              >
-                Cek lewat odometer (opsional)
-              </label>
-              <div className="flex items-center gap-2">
-                <div className="relative flex-1">
-                  <input
-                    id="maintenance-odometer"
-                    type="number"
-                    min="0"
-                    max="500000"
-                    inputMode="numeric"
-                    value={odometerKm}
-                    onChange={(e) => {
-                      const raw = e.target.value.replace(/[^\d]/g, '').slice(0, 6)
-                      if (!raw) {
-                        setOdometerKm('')
-                        return
-                      }
-                      const clamped = Math.min(500000, Number(raw))
-                      setOdometerKm(String(clamped))
-                    }}
-                    placeholder="Misal: 12000"
-                    className="min-h-[44px] w-full rounded-md border border-[var(--color-workshop-line)] bg-[var(--color-workshop-bg)]/60 py-2 pl-3.5 pr-11 text-sm font-medium text-[var(--color-workshop-ink)] outline-none focus:border-[var(--color-workshop-steel)]"
-                  />
-                  <span className="pointer-events-none absolute right-3 top-1/2 -translate-y-1/2 text-xs font-semibold text-[var(--color-workshop-muted)]">
-                    km
-                  </span>
-                </div>
-                {odometerKm && (
+            <div
+              role="tablist"
+              aria-label="Pilih komponen perawatan"
+              className="flex min-w-0 flex-1 items-center gap-2 overflow-x-auto py-0.5"
+            >
+              {slides.map((slide) => {
+                const isActive = slide.id === activeSlide.id
+                const isSavedInBrief = slide.isOil
+                  ? includeOilInBrief
+                  : selectedMaintenanceIds.includes(slide.id)
+                return (
                   <button
+                    key={slide.id}
+                    ref={isActive ? activeTabRef : null}
                     type="button"
-                    onClick={() => setOdometerKm('')}
-                    className="min-h-[44px] cursor-pointer rounded-md border border-[var(--color-workshop-line)] bg-white px-3 text-xs font-semibold text-[var(--color-workshop-muted)] transition hover:border-[var(--color-workshop-steel)] hover:text-[var(--color-workshop-ink)]"
-                  >
-                    Hapus
-                  </button>
-                )}
-              </div>
-            </div>
-          </div>
-
-          <ul className="mt-6 divide-y divide-[var(--color-workshop-line)] border-y border-[var(--color-workshop-line)]">
-            {maintenanceItems.map((item) => {
-              const isSelected = selectedMaintenanceIds.includes(item.id)
-              const odoStatus = evaluateMaintenanceByOdometer(item, odometerKm)
-              return (
-                <li
-                  key={item.id}
-                  className="flex flex-col justify-between gap-4 py-5 sm:flex-row sm:items-start"
-                >
-                  <div className="min-w-0 flex-1">
-                    <div className="flex flex-wrap items-center gap-2">
-                      <h4 className="text-base font-bold text-[var(--color-workshop-ink)]">
-                        {item.name}
-                      </h4>
-                      <span className="inline-flex items-center rounded-sm border border-[var(--color-workshop-line)] bg-[var(--color-workshop-bg)] px-2.5 py-0.5 text-xs font-semibold text-[var(--color-workshop-steel)]">
-                        {item.action}
-                      </span>
-                      {odoStatus && (
-                        <span
-                          className={`inline-flex items-center rounded-sm border px-2.5 py-0.5 text-xs font-semibold ${
-                            odoStatus.tone === 'due'
-                              ? 'border-amber-200 bg-amber-50 text-[#9a3412]'
-                              : 'border-emerald-200 bg-emerald-50 text-emerald-800'
-                          }`}
-                        >
-                          {odoStatus.label}
-                        </span>
-                      )}
-                    </div>
-
-                    <p className="mt-1.5 text-sm font-semibold text-[var(--color-workshop-accent)]">
-                      {item.intervalLabel}
-                    </p>
-                    <p className="mt-1 text-xs leading-relaxed text-[var(--color-workshop-muted)] sm:text-sm">
-                      {item.whyItMatters} <span className="font-medium text-[var(--color-workshop-ink)]">Tanda cek:</span> {item.warningSign}
-                      {item.conditionalNote ? ` ${item.conditionalNote}` : ''}
-                    </p>
-                  </div>
-
-                  <button
-                    type="button"
-                    aria-pressed={isSelected}
-                    onClick={() => onToggleMaintenance?.(item.id)}
-                    className={`inline-flex min-h-[44px] shrink-0 cursor-pointer items-center justify-center gap-1.5 rounded-md px-4 py-2 text-xs font-semibold transition sm:w-48 ${
-                      isSelected
-                        ? 'bg-emerald-700 text-white hover:bg-emerald-800'
-                        : 'border border-[var(--color-workshop-line)] bg-white text-[var(--color-workshop-ink)] hover:border-[var(--color-workshop-steel)]'
+                    role="tab"
+                    aria-selected={isActive}
+                    onClick={() => setActiveSlideId(slide.id)}
+                    className={`inline-flex min-h-[44px] shrink-0 cursor-pointer items-center gap-1.5 whitespace-nowrap rounded-md border px-3.5 py-2 text-xs font-semibold transition ${
+                      isActive
+                        ? 'border-[var(--color-workshop-steel)] bg-[var(--color-workshop-steel)] text-white'
+                        : 'border-[var(--color-workshop-line)] bg-white text-[var(--color-workshop-ink)] hover:border-[var(--color-workshop-steel)]/60'
                     }`}
                   >
-                    {isSelected ? (
-                      <>
-                        <Check className="h-4 w-4" aria-hidden="true" />
-                        Tercatat di Brief WA
-                      </>
-                    ) : (
-                      <>
-                        <Plus className="h-4 w-4" aria-hidden="true" />
-                        Tambahkan ke Brief WA
-                      </>
+                    {isSavedInBrief && (
+                      <Check
+                        className={`h-3.5 w-3.5 ${isActive ? 'text-emerald-300' : 'text-emerald-700'}`}
+                        aria-hidden="true"
+                      />
                     )}
+                    {slide.shortLabel}
                   </button>
-                </li>
-              )
-            })}
-          </ul>
+                )
+              })}
+            </div>
 
-          <p className="mt-4 flex items-start gap-2 text-xs leading-relaxed text-[var(--color-workshop-muted)]">
-            <Info className="mt-0.5 h-4 w-4 shrink-0 text-[var(--color-workshop-steel)]" aria-hidden="true" />
-            <span>{MAINTENANCE_DISCLAIMER}</span>
-          </p>
+            <button
+              type="button"
+              onClick={() => handleStepSlide(1)}
+              aria-label="Komponen berikutnya"
+              className="inline-flex min-h-[44px] min-w-[44px] shrink-0 cursor-pointer items-center justify-center rounded-md border border-[var(--color-workshop-line)] bg-white text-[var(--color-workshop-ink)] transition hover:border-[var(--color-workshop-steel)]"
+            >
+              <ChevronRight className="h-4 w-4" aria-hidden="true" />
+            </button>
+          </div>
+
+          <div className="mt-2.5 flex flex-wrap items-center justify-between gap-2 px-1 text-xs text-[var(--color-workshop-muted)]">
+            <span>Geser atau pilih komponen lain untuk melihat jadwal perawatannya di kartu atas.</span>
+            <span className="font-semibold text-[var(--color-workshop-ink)]">
+              {activeIndex + 1} / {slides.length} komponen
+              {totalQueuedCount > 0 ? ` · ${totalQueuedCount} tercatat di Brief WA` : ''}
+            </span>
+          </div>
         </div>
       </div>
     </section>
