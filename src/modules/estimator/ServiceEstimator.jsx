@@ -23,7 +23,7 @@ export default function ServiceEstimator({
   )
 
   const selectedEntries = services
-    .filter((svc) => Boolean(selectedServices[svc.id]))
+    .filter((svc) => svc.vehicleTypes.includes(vehicleType) && Boolean(selectedServices[svc.id]))
     .map((svc) => {
       const optId = selectedServices[svc.id]
       const opt = svc.partOptions.find((o) => o.id === optId) || svc.partOptions[0]

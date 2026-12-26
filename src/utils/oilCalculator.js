@@ -2,6 +2,12 @@ import { oilSchedules } from '../data/oilSchedule.js'
 
 const MS_PER_DAY = 1000 * 60 * 60 * 24
 
+function clampFinite(value, min, max, fallback) {
+  const n = Number(value)
+  if (!Number.isFinite(n)) return fallback
+  return Math.min(max, Math.max(min, n))
+}
+
 /**
  * Menghitung perkiraan jarak tempuh, sisa waktu, dan status ganti oli (Hijau / Kuning / Merah).
  *
@@ -31,7 +37,11 @@ export function calculateOilStatus({
   const intervalDays = model?.intervalDays ?? schedule.defaultIntervalDays
 
   const lastDate = new Date(lastChangeDate)
-  if (Number.isNaN(lastDate.getTime())) {
+  if (
+    Number.isNaN(lastDate.getTime()) ||
+    lastDate.getFullYear() < 2000 ||
+    lastDate.getFullYear() > now.getFullYear() + 1
+  ) {
     return { valid: false, error: 'Tanggal terakhir ganti oli belum valid.' }
   }
 
@@ -39,10 +49,13 @@ export function calculateOilStatus({
   const start = new Date(lastDate.getFullYear(), lastDate.getMonth(), lastDate.getDate())
   const daysElapsed = Math.max(0, Math.floor((today - start) / MS_PER_DAY))
 
+  const safeWeeklyTrips = clampFinite(weeklyTrips, 1, 30, 5)
+  const safeKmPerTrip = clampFinite(kmPerTrip, 1, 200, 10)
+  const safeDailyInput = clampFinite(dailyKm, 0.5, 300, 15)
   const safeDailyKm =
     usageMode === 'weekly'
-      ? Math.max(0.5, (Number(weeklyTrips) * Number(kmPerTrip)) / 7)
-      : Math.max(0.5, Number(dailyKm) || 0.5)
+      ? Math.max(0.5, (safeWeeklyTrips * safeKmPerTrip) / 7)
+      : safeDailyInput
 
   const estimatedKm = Math.round(daysElapsed * safeDailyKm)
   const kmRatio = estimatedKm / intervalKm
@@ -54,7 +67,8 @@ export function calculateOilStatus({
   const remainingDaysByTime = Math.max(0, intervalDays - daysElapsed)
   const remainingDays = Math.min(remainingDaysByKm, remainingDaysByTime)
 
-  const recommendedDate = new Date(today.getTime() + remainingDays * MS_PER_DAY)
+  const rawRecommendedDate = new Date(today.getTime() + remainingDays * MS_PER_DAY)
+  const recommendedDate = Number.isNaN(rawRecommendedDate.getTime()) ? today : rawRecommendedDate
 
   let status = 'hijau'
   let statusLabel = 'Aman'

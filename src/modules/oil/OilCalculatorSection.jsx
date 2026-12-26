@@ -15,7 +15,29 @@ function defaultDateAgo(daysAgo = 45) {
 function loadDraft() {
   try {
     const raw = localStorage.getItem(STORAGE_KEY)
-    return raw ? JSON.parse(raw) : null
+    if (!raw) return null
+    const parsed = JSON.parse(raw)
+    if (!parsed || typeof parsed !== 'object' || Array.isArray(parsed)) return null
+    const draft = {}
+    if (typeof parsed.modelId === 'string' && parsed.modelId.trim()) {
+      draft.modelId = parsed.modelId.trim()
+    }
+    if (typeof parsed.lastChangeDate === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(parsed.lastChangeDate)) {
+      draft.lastChangeDate = parsed.lastChangeDate
+    }
+    if (parsed.usageMode === 'daily' || parsed.usageMode === 'weekly') {
+      draft.usageMode = parsed.usageMode
+    }
+    if (Number.isFinite(Number(parsed.dailyKm))) {
+      draft.dailyKm = Math.min(300, Math.max(1, Number(parsed.dailyKm)))
+    }
+    if (Number.isFinite(Number(parsed.weeklyTrips))) {
+      draft.weeklyTrips = Math.min(30, Math.max(1, Number(parsed.weeklyTrips)))
+    }
+    if (Number.isFinite(Number(parsed.kmPerTrip))) {
+      draft.kmPerTrip = Math.min(200, Math.max(1, Number(parsed.kmPerTrip)))
+    }
+    return draft
   } catch {
     return null
   }
@@ -210,6 +232,7 @@ export default function OilCalculatorSection({
               <input
                 id="oil-date"
                 type="date"
+                min="2000-01-01"
                 max={new Date().toISOString().slice(0, 10)}
                 value={lastChangeDate}
                 onChange={(e) => setLastChangeDate(e.target.value)}
@@ -277,7 +300,7 @@ export default function OilCalculatorSection({
                       min="1"
                       max="300"
                       value={dailyKm}
-                      onChange={(e) => setDailyKm(Math.max(1, Number(e.target.value) || 1))}
+                      onChange={(e) => setDailyKm(Math.min(300, Math.max(1, Number(e.target.value) || 1)))}
                       className="w-20 rounded-lg border border-[var(--color-workshop-line)] px-2 py-1 text-center text-sm font-bold text-[var(--color-workshop-ink)] outline-none focus:border-[var(--color-workshop-steel)]"
                     />
                     <span className="text-xs font-semibold text-[var(--color-workshop-muted)]">km / hari</span>
@@ -296,7 +319,7 @@ export default function OilCalculatorSection({
                         min="1"
                         max="30"
                         value={weeklyTrips}
-                        onChange={(e) => setWeeklyTrips(Math.max(1, Number(e.target.value) || 1))}
+                        onChange={(e) => setWeeklyTrips(Math.min(30, Math.max(1, Number(e.target.value) || 1)))}
                         className="w-16 rounded-lg border border-[var(--color-workshop-line)] px-2 py-1 text-center text-sm font-bold"
                       />
                       <span className="text-xs font-medium text-[var(--color-workshop-muted)]">kali</span>
@@ -313,7 +336,7 @@ export default function OilCalculatorSection({
                         min="1"
                         max="200"
                         value={kmPerTrip}
-                        onChange={(e) => setKmPerTrip(Math.max(1, Number(e.target.value) || 1))}
+                        onChange={(e) => setKmPerTrip(Math.min(200, Math.max(1, Number(e.target.value) || 1)))}
                         className="w-16 rounded-lg border border-[var(--color-workshop-line)] px-2 py-1 text-center text-sm font-bold"
                       />
                       <span className="text-xs font-medium text-[var(--color-workshop-muted)]">km / pergi</span>

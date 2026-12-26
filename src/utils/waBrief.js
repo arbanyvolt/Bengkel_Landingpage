@@ -1,3 +1,11 @@
+function sanitizeBriefText(text, maxLen) {
+  return String(text || '')
+    .replace(/[\u0000-\u001F\u007F\u200B-\u200F\u202A-\u202E\u2066-\u2069\uFEFF]/g, '')
+    .replace(/\s+/g, ' ')
+    .trim()
+    .slice(0, maxLen)
+}
+
 /**
  * Menyusun pesan WhatsApp terstruktur dari seluruh modul interaktif
  * (Anatomi Motor 2D + Kalkulator Ganti Oli + Estimasi Servis/Spare Part).
@@ -11,11 +19,16 @@ export function buildWhatsAppMessage({
   preferredVisitTime = '',
   extraNote = '',
 }) {
+  const safeVehicle = sanitizeBriefText(vehicleLabel, 80)
+  const safePartLabel = sanitizeBriefText(selectedPart?.label, 80)
+  const safeVisitTime = sanitizeBriefText(preferredVisitTime, 80)
+  const safeExtraNote = sanitizeBriefText(extraNote, 250)
+
   const lines = [`Halo ${workshop.brandName}, saya ingin konsultasi servis motor:`]
 
-  if (vehicleLabel) lines.push(`• Tipe/Model Motor: ${vehicleLabel}`)
-  if (selectedPart?.label) {
-    lines.push(`• Area yang Diperiksa (Anatomi 2D): ${selectedPart.label}`)
+  if (safeVehicle) lines.push(`• Tipe/Model Motor: ${safeVehicle}`)
+  if (safePartLabel) {
+    lines.push(`• Area yang Diperiksa (Anatomi 2D): ${safePartLabel}`)
   }
   if (oilResult?.valid) {
     lines.push(
@@ -28,11 +41,11 @@ export function buildWhatsAppMessage({
       lines.push(`  - ${svc.name}${svc.optionLabel ? ` (${svc.optionLabel})` : ''}`)
     }
   }
-  if (preferredVisitTime) lines.push(`• Rencana Datang: ${preferredVisitTime}`)
-  if (extraNote) lines.push(`• Keluhan Tambahan: ${extraNote}`)
+  if (safeVisitTime) lines.push(`• Rencana Datang: ${safeVisitTime}`)
+  if (safeExtraNote) lines.push(`• Keluhan Tambahan: ${safeExtraNote}`)
 
   lines.push('')
-  lines.push('Mohon info ketersediaan jadwal, stok spare part, dan estimasi biayanya ya. Terima kasih.')
+  lines.push('Mohon info jadwal, stok part, dan konfirmasi biaya (estimasi web bersifat perkiraan awal). Terima kasih.')
   return lines.join('\n')
 }
 

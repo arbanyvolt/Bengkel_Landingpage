@@ -85,3 +85,18 @@ Tujuannya mencatat **bagaimana tim mengarahkan AI secara terstruktur untuk memec
 
 - Tipografi serif, navigasi ringkas, pengaturan ulang formulir dan video desktop sesuai progres gulir. Foto dan video tetap dari pengguna. Mode pengurangan gerak dan HP tanpa unduhan video.
 - Chrome 360×740, 390×844, 1440×900. Cek lebar, navigasi antarmodul dan arah gulir. Belum diuji di HP fisik.
+
+### [2026-12-26] Audit & Hardening Keamanan Minimal (Branch `security/hardening-audit`)
+- **PIC:** Tim *Zhangg bebas katanya* (AI-assisted)
+- **Masalah / Target:** Menindaklanjuti daftar 8 kategori potensi serangan siber pada landing page dan `/api/chat.js` tanpa mengubah arsitektur utama maupun kontrak `AssistantShell.jsx`.
+- **Hasil Teknis:**
+  - `api/chat.js`: allowlist status `oil`, guard `req.body` non-objek, cek `Sec-Fetch-Site` / `Origin` vs `Host`, rate limit in-memory per-IP (*best-effort* per instance Vercel), dan pengetatan instruksi sistem terhadap prompt injection / luar topik.
+  - `src/utils/icsGenerator.js`: sanitasi CRLF (`\r\n`/`\r`), karakter kontrol ASCII, validasi `recommendedDate`, dan sanitasi nama file `.ics`.
+  - `src/utils/oilCalculator.js` & `src/modules/oil/OilCalculatorSection.jsx`: validasi tahun & clamp angka (`NaN`, negatif, `1e308`), validasi skema `localStorage`, serta batas `min`/`max` input.
+  - `src/utils/waBrief.js`, `src/components/BriefBar.jsx`, & `src/components/WorkshopInfoSection.jsx`: penghapusan karakter bidi/RTLO & kontrol, batas panjang input, disclaimer estimasi awal pada penutup brief WA, dan `rel="noopener noreferrer"`.
+  - `src/App.jsx` & `src/modules/estimator/ServiceEstimator.jsx`: filter layanan aktif agar selaras dengan `vehicleType`.
+  - `src/utils/liveStatus.js`: fallback `UTC+7` saat `Intl.DateTimeFormat` melempar error zona waktu.
+  - `vercel.json`: header keamanan (`CSP`, `X-Frame-Options`, `X-Content-Type-Options`, `Referrer-Policy`, `Permissions-Policy`, `HSTS`) dan cache jangka panjang `immutable` untuk aset `/tur/*`.
+- **Validasi & Koreksi Manusia:**
+  - Ditambahkan `tests/security.test.js` untuk menguji kasus guard API, CRLF `.ics`, clamping oli, sanitasi RTLO WA, dan fallback zona waktu.
+  - Rate limit terdistribusi (Upstash Redis / Vercel Firewall) dan optimasi ukuran/hosting `masuk.mp4` (5,1 MB) tetap direkomendasikan di sisi infrastruktur produksi.
