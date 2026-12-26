@@ -7,6 +7,7 @@ import { buildWhatsAppMessage } from '../src/utils/waBrief.js'
 import { getLiveWorkshopStatus } from '../src/utils/liveStatus.js'
 import { oilSchedules, resolveVehicleModelLabel } from '../src/data/oilSchedule.js'
 import { getMaintenanceItems, getMaintenanceSlides, evaluateMaintenanceByOdometer } from '../src/data/maintenanceSchedule.js'
+import { serviceCategories, services, isServiceAvailableForVehicle } from '../src/data/services.js'
 
 function createMockRes() {
   return {
@@ -474,4 +475,32 @@ test('buildOilReminderICS supports custom componentName with CRLF sanitization',
   const lines = ics.split('\r\n')
   assert.ok(!lines.some((line) => line.startsWith('ATTENDEE:')))
   assert.ok(lines.some((line) => line.startsWith('SUMMARY:Pengingat Perawatan Rantai & Gir')))
+})
+
+test('services catalog separates specialist offerings and filters by vehicle and cooling system', () => {
+  const validCategories = new Set(serviceCategories.filter((c) => c.id !== 'all').map((c) => c.id))
+  const byId = new Map(services.map((s) => [s.id, s]))
+
+  assert.equal(services.length, 16)
+  for (const svc of services) {
+    assert.ok(svc.name && svc.description && typeof svc.durationMinutes === 'number')
+    assert.ok(typeof svc.symptomHint === 'string' && svc.symptomHint.trim().length > 0)
+    assert.ok(validCategories.has(svc.category), `Invalid category for ${svc.id}: ${svc.category}`)
+    assert.equal(svc.priceStatus, 'GAMBARAN_UMUM')
+    assert.ok(!svc.name.includes('—') && !svc.description.includes('—') && !svc.symptomHint.includes('—'))
+  }
+
+  const cvt = byId.get('paket-cvt-anti-gredek')
+  assert.equal(isServiceAvailableForVehicle(cvt, 'matic', 'beat'), true)
+  assert.equal(isServiceAvailableForVehicle(cvt, 'matic', 'nmax'), true)
+  assert.equal(isServiceAvailableForVehicle(cvt, 'bebek', 'supra-x'), false)
+  assert.equal(isServiceAvailableForVehicle(cvt, 'sport', 'vixion'), false)
+
+  const overheat = byId.get('atasi-overheat-waterpump')
+  assert.equal(isServiceAvailableForVehicle(overheat, 'matic', 'beat'), false)
+  assert.equal(isServiceAvailableForVehicle(overheat, 'bebek', 'supra-x'), false)
+  assert.equal(isServiceAvailableForVehicle(overheat, 'sport', 'klx150'), false)
+  assert.equal(isServiceAvailableForVehicle(overheat, 'matic', 'nmax'), true)
+  assert.equal(isServiceAvailableForVehicle(overheat, 'sport', 'vixion'), true)
+  assert.equal(isServiceAvailableForVehicle(overheat, 'matic', 'matic-lainnya'), true)
 })

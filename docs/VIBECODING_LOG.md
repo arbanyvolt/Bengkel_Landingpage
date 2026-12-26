@@ -215,3 +215,13 @@ Tujuannya mencatat **bagaimana tim mengarahkan AI secara terstruktur untuk memec
   - `tests/security.test.js`: memperbarui asersi untuk memverifikasi tidak ada lagi ID gabungan lama (`ban-aki-*`, `rem-*`, `busi-filter-sport`, `klep-kopling-bebek`), seluruh item memiliki `system`, dan jumlah slide mengikuti jenis motor serta pendinginan.
 - **Validasi & Koreksi Manusia:**
   - Menjalankan seluruh 5 suite unit test Node, build produksi Vite, dan uji visual/interaktif di browser lokal pada desktop (`1440×900`) dan mobile (`390×844`).
+
+### [2026-12-26] Pemisahan Peran Seksi 03 (Opsi A): Paket Servis, Spesialis Injeksi & Perbaikan
+- **PIC:** Tim *Zhangg bebas katanya* (AI-assisted, riset web bengkel motor Indonesia)
+- **Masalah / Target:** Setelah Seksi `02 / Perawatan` mencakup seluruh jadwal perawatan berkala rutin, Seksi `03 / Biaya servis` lama masih berisi 6 layanan ganti part rutin yang tumpang tindih dan belum menampilkan keunggulan asli Berkah Jaya Motor (spesialis injeksi & matic hingga turun mesin).
+- **Hasil Teknis:**
+  - `src/data/services.js`: mengganti katalog lama dengan **16 layanan bernilai tambah** dalam 5 kategori (`Paket Servis`, `Injeksi & ECU`, `Mesin & Pendingin`, `Kaki-Kaki & Kelistrikan`, `Inspeksi & Khusus`), menambah `symptomHint`, dukungan `durationLabel`/`isMultiDay`, flag `requiresLiquidCooling`, dan helper `isServiceAvailableForVehicle()`. Seluruh harga berlabel `GAMBARAN_UMUM` dan kontrak `{ name, description, durationMinutes }` untuk `api/chat.js` tetap dipertahankan.
+  - `src/modules/estimator/ServiceEstimator.jsx` & `src/App.jsx`: memperbarui heading menjadi `03 / Paket & perbaikan` (`Pilih paket servis & perbaikan`), memfilter kartu & `briefServices` berdasarkan tipe motor serta sistem pendingin, menampilkan baris `Cocok untuk:`, dan memformat gabungan durasi harian + pengerjaan inap (`2-4 hari kerja`).
+  - `tests/security.test.js`: menambah unit test katalog layanan, filter motor/radiator, kelengkapan `symptomHint`, status `GAMBARAN_UMUM`, dan larangan em dash.
+- **Validasi & Koreksi Manusia:**
+  - Menjalankan seluruh 5 suite unit test Node, build produksi Vite, dan verifikasi langsung di browser lokal pada desktop (`1440×900`) dan mobile (`390×844`).

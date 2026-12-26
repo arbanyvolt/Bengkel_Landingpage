@@ -3,7 +3,7 @@ import { workshop } from './data/workshop.js'
 import { anatomyHotspots } from './data/anatomy.js'
 import { oilSchedules, resolveVehicleModelLabel } from './data/oilSchedule.js'
 import { getMaintenanceItems } from './data/maintenanceSchedule.js'
-import { services } from './data/services.js'
+import { services, isServiceAvailableForVehicle } from './data/services.js'
 import { getLiveWorkshopStatus } from './utils/liveStatus.js'
 import Navbar from './components/Navbar.jsx'
 import Hero from './components/Hero.jsx'
@@ -75,12 +75,12 @@ export default function App() {
   const briefServices = useMemo(
     () =>
       services
-        .filter((svc) => svc.vehicleTypes.includes(vehicleType) && Boolean(selectedServices[svc.id]))
+        .filter((svc) => isServiceAvailableForVehicle(svc, vehicleType, modelId) && Boolean(selectedServices[svc.id]))
         .map((svc) => {
           const opt = svc.partOptions.find((o) => o.id === selectedServices[svc.id])
           return { name: svc.name, optionLabel: opt?.label || '' }
         }),
-    [selectedServices, vehicleType]
+    [selectedServices, vehicleType, modelId]
   )
 
   const handleSelectPart = (partId) => {

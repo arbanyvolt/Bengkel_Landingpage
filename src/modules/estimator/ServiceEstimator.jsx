@@ -3,6 +3,7 @@ import { Clock, Check, Package, MessageCircle, Info } from 'lucide-react'
 import {
   serviceCategories,
   services,
+  isServiceAvailableForVehicle,
   sparePartCatalog,
   formatRupiahRange,
 } from '../../data/services.js'
@@ -45,12 +46,12 @@ export default function ServiceEstimator({
 
   const filteredServices = services.filter(
     (svc) =>
-      svc.vehicleTypes.includes(vehicleType) &&
+      isServiceAvailableForVehicle(svc, vehicleType, modelId) &&
       (activeCategory === 'all' || svc.category === activeCategory)
   )
 
   const selectedEntries = services
-    .filter((svc) => svc.vehicleTypes.includes(vehicleType) && Boolean(selectedServices[svc.id]))
+    .filter((svc) => isServiceAvailableForVehicle(svc, vehicleType, modelId) && Boolean(selectedServices[svc.id]))
     .map((svc) => {
       const optId = selectedServices[svc.id]
       const opt = svc.partOptions.find((o) => o.id === optId) || svc.partOptions[0]
@@ -61,10 +62,21 @@ export default function ServiceEstimator({
     (acc, { svc, opt }) => ({
       min: acc.min + (svc.serviceFeeMin || 0) + (opt?.priceMin || 0),
       max: acc.max + (svc.serviceFeeMax || 0) + (opt?.priceMax || 0),
-      minutes: acc.minutes + (svc.durationMinutes || 0),
+      sameDayMinutes: acc.sameDayMinutes + (svc.isMultiDay ? 0 : svc.durationMinutes || 0),
+      multiDayLabels:
+        svc.isMultiDay && svc.durationLabel
+          ? [...acc.multiDayLabels, svc.durationLabel]
+          : acc.multiDayLabels,
     }),
-    { min: 0, max: 0, minutes: 0 }
+    { min: 0, max: 0, sameDayMinutes: 0, multiDayLabels: [] }
   )
+
+  const totalDurationLabel =
+    totals.multiDayLabels.length === 0
+      ? formatDuration(totals.sameDayMinutes)
+      : totals.sameDayMinutes === 0
+        ? totals.multiDayLabels.join(' + ')
+        : `${formatDuration(totals.sameDayMinutes)} + inap (${totals.multiDayLabels.join(', ')})`
 
   return (
     <section id="estimasi" className="py-14 sm:py-20">
@@ -72,13 +84,13 @@ export default function ServiceEstimator({
         <div className="flex flex-col justify-between gap-4 md:flex-row md:items-end">
           <div className="max-w-2xl">
             <p className="text-xs font-bold tracking-[0.14em] text-[var(--color-workshop-accent)] uppercase">
-              03 / Biaya servis
+              03 / Paket & perbaikan
             </p>
             <h2 className="mt-2 font-display text-3xl font-bold tracking-tight text-[var(--color-workshop-ink)] sm:text-4xl">
-              Pilih layanan servis
+              Pilih paket servis & perbaikan
             </h2>
             <p className="mt-3 text-base text-[var(--color-workshop-muted)]">
-              Pilih layanan untuk melihat perkiraan waktu pengerjaan dan biaya servis.
+              Fokus pada paket tune-up, spesialis injeksi/ECU, perbaikan mesin, kaki-kaki, hingga penanganan khusus. Untuk cek jadwal rutin per komponen, gunakan seksi 02 di atas.
             </p>
           </div>
           <span className="inline-flex w-fit items-center gap-1.5 rounded-full border border-amber-200 bg-amber-50 px-3 py-1 text-xs font-semibold text-amber-800">
@@ -220,6 +232,15 @@ export default function ServiceEstimator({
                         <p className="mt-1 text-xs leading-relaxed text-[var(--color-workshop-muted)]">
                           {svc.description}
                         </p>
+                        {svc.symptomHint && (
+                          <p className="mt-2 rounded-lg bg-[var(--color-workshop-bg)]/80 px-2.5 py-1.5 text-[11px] leading-relaxed text-[var(--color-workshop-ink)]">
+                            <span className="font-semibold text-[var(--color-workshop-accent)]">Cocok untuk:</span>{' '}
+                            {svc.symptomHint}
+                            {svc.requiresLiquidCooling && selectedModel?.liquidCooled === null
+                              ? ' (Berlaku jika motor beradiator.)'
+                              : ''}
+                          </p>
+                        )}
                       </div>
                     </button>
                   </div>
@@ -248,7 +269,8 @@ export default function ServiceEstimator({
 
                   <div className="mt-auto flex items-center justify-between border-t border-[var(--color-workshop-line)] pt-3.5 text-xs">
                     <span className="inline-flex items-center gap-1 text-[var(--color-workshop-muted)]">
-                      <Clock className="h-3.5 w-3.5" aria-hidden="true" />~{svc.durationMinutes} mnt
+                      <Clock className="h-3.5 w-3.5" aria-hidden="true" />
+                      {svc.durationLabel || `~${svc.durationMinutes} mnt`}
                     </span>
                     <span className="font-bold text-[var(--color-workshop-steel)]">
                       {formatRupiahRange(combinedMin, combinedMax)}
@@ -287,17 +309,17 @@ export default function ServiceEstimator({
                         <p className="font-bold text-[var(--color-workshop-ink)]">{svc.name}</p>
                         <p className="text-[11px] text-[var(--color-workshop-muted)]">{opt?.label}</p>
                       </div>
-                      <span className="shrink-0 font-semibold text-[var(--color-workshop-steel)]">
-                        ~{svc.durationMinutes}m
+                      <span className="shrink-0 text-right font-semibold text-[var(--color-workshop-steel)]">
+                        {svc.durationLabel || `~${svc.durationMinutes}m`}
                       </span>
                     </li>
                   ))}
                 </ul>
 
                 <div className="border-t border-[var(--color-workshop-line)] pt-3">
-                  <div className="flex items-center justify-between text-xs text-[var(--color-workshop-muted)]">
-                    <span>Perkiraan Durasi</span>
-                    <span className="font-bold text-[var(--color-workshop-ink)]">{formatDuration(totals.minutes)}</span>
+                  <div className="flex items-start justify-between gap-2 text-xs text-[var(--color-workshop-muted)]">
+                    <span className="shrink-0">Perkiraan Durasi</span>
+                    <span className="text-right font-bold text-[var(--color-workshop-ink)]">{totalDurationLabel}</span>
                   </div>
                   <div className="mt-2 flex items-baseline justify-between gap-2">
                     <span className="text-xs font-medium text-[var(--color-workshop-muted)]">
