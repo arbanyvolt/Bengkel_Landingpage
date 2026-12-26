@@ -195,8 +195,20 @@ test('oilCalculator safely clamps extreme, negative, NaN, and invalid year input
     assert.ok(Number.isFinite(res.wearPercent))
     assert.ok(Number.isFinite(res.remainingDays))
     assert.ok(!Number.isNaN(res.recommendedDate.getTime()))
-    assert.ok(res.dailyKmEstimate >= 0.5 && res.dailyKmEstimate <= 300)
+    assert.ok(res.dailyKmEstimate >= 0.5 && res.dailyKmEstimate <= 100000)
   }
+
+  const highDaily = calculateOilStatus({
+    vehicleType: 'matic',
+    modelId: 'beat',
+    lastChangeDate: '2026-11-01',
+    dailyKm: 2700,
+    usageMode: 'daily',
+    now,
+  })
+  assert.equal(highDaily.valid, true)
+  assert.equal(highDaily.dailyKmEstimate, 2700)
+  assert.ok(Number.isFinite(highDaily.estimatedKm))
 })
 
 test('waBrief strips RTLO chars, caps extraNote, and keeps closing disclaimer', () => {

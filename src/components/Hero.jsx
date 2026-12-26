@@ -805,13 +805,6 @@ export default function Hero({ workshop, liveStatus }) {
                   <div className="collage-title-primary">
                     <h2>{workshop.shortName}.</h2>
                   </div>
-                  <div className="collage-title-secondary">
-                    <h2>Servis jujur, motor prima.</h2>
-                    <span className="collage-pill lg-bubble" data-liquid-glass="">
-                      <span className="collage-pill-dot" aria-hidden="true" />
-                      {workshop.area} · {liveStatus.label}
-                    </span>
-                  </div>
                 </div>
               </div>
             </>

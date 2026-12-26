@@ -15,6 +15,8 @@ export const oilSchedules = {
     models: [
       { id: 'beat', name: 'Honda Beat', intervalKm: 2000, intervalDays: 60, liquidCooled: false },
       { id: 'vario', name: 'Honda Vario (125 / 150 / 160)', intervalKm: 2000, intervalDays: 60, liquidCooled: true },
+      { id: 'vario-125', name: 'Honda Vario 125', intervalKm: 2000, intervalDays: 60, liquidCooled: true },
+      { id: 'vario-160', name: 'Honda Vario 160', intervalKm: 2500, intervalDays: 75, liquidCooled: true },
       { id: 'scoopy', name: 'Honda Scoopy', intervalKm: 2000, intervalDays: 60, liquidCooled: false },
       { id: 'pcx', name: 'Honda PCX', intervalKm: 2500, intervalDays: 75, liquidCooled: true },
       { id: 'genio', name: 'Honda Genio', intervalKm: 2000, intervalDays: 60, liquidCooled: false },

@@ -179,6 +179,498 @@ main > #estimasi {
 #estimasi article p { font-size: 13px }
 #info-bengkel article { background: var(--color-workshop-surface); border: 1px solid var(--color-workshop-line); padding: 20px }
 #info-bengkel article .chapter-selected { background: var(--color-workshop-tint); color: var(--color-workshop-gold); border: 1px solid #c5a06444 }
+
+/* Scoped obsidian card style for Section 02 (#cek-oli) form only */
+#cek-oli .oil-form-card {
+  background: #141414;
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  border-radius: 20px;
+  padding: 24px;
+}
+#cek-oli .oil-form-card .oil-seg {
+  display: inline-flex;
+  gap: 2px;
+  padding: 3px;
+  background: #0d0d0d;
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  border-radius: 10px;
+}
+#cek-oli .oil-form-card .oil-seg-btn {
+  min-height: 30px;
+  padding: 4px 12px;
+  border-radius: 7px;
+  border: 0;
+  background: transparent;
+  color: #8f8d88;
+  font-size: 12px;
+  font-weight: 500;
+  line-height: 1;
+  transition: background-color 0.16s ease, color 0.16s ease;
+}
+#cek-oli .oil-form-card .oil-seg-btn:hover {
+  color: #d4d2cd;
+}
+#cek-oli .oil-form-card .oil-seg-btn[aria-pressed='true'] {
+  background: #262626;
+  color: #f2f1ed;
+}
+#cek-oli .oil-form-card .oil-field {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 48px;
+  padding: 0 14px;
+  background: #0d0d0d;
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  border-radius: 14px;
+  transition: border-color 0.18s ease, background-color 0.18s ease;
+}
+#cek-oli .oil-form-card .oil-field:hover {
+  border-color: rgba(255, 255, 255, 0.22);
+}
+#cek-oli .oil-form-card .oil-field:focus-within {
+  border-color: rgba(242, 241, 237, 0.55);
+  background: #101010;
+}
+#cek-oli .oil-form-card .oil-field :is(input, select) {
+  width: 100%;
+  min-width: 0;
+  min-height: 46px;
+  padding: 0;
+  border: 0;
+  outline: none;
+  background: transparent;
+  color: #f2f1ed;
+  font-size: 14px;
+  font-weight: 500;
+  font-variant-numeric: tabular-nums;
+  box-shadow: none;
+}
+#cek-oli .oil-form-card .oil-select-wrap {
+  position: relative;
+}
+#cek-oli .oil-form-card .oil-select-trigger {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+  min-height: 48px;
+  padding: 0 14px;
+  background: #0d0d0d;
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  border-radius: 14px;
+  color: #f2f1ed;
+  font-size: 14px;
+  font-weight: 500;
+  text-align: left;
+  transition: border-color 0.18s ease, background-color 0.18s ease;
+}
+#cek-oli .oil-form-card .oil-select-trigger:hover {
+  border-color: rgba(255, 255, 255, 0.22);
+}
+#cek-oli .oil-form-card .oil-select-trigger[aria-expanded='true'] {
+  border-color: rgba(242, 241, 237, 0.48);
+  background: #101010;
+}
+#cek-oli .oil-form-card .oil-select-menu {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: calc(100% + 6px);
+  z-index: 30;
+  background: #161616;
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  border-radius: 14px;
+  padding: 6px;
+  box-shadow: 0 16px 40px rgba(0, 0, 0, 0.52);
+  max-height: 288px;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  scrollbar-width: thin;
+  scrollbar-color: rgba(255, 255, 255, 0.18) transparent;
+}
+#cek-oli .oil-form-card .oil-select-option {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  width: 100%;
+  min-height: 40px;
+  padding: 8px 10px;
+  border-radius: 9px;
+  border: 0;
+  background: transparent;
+  color: #d4d2cd;
+  font-size: 13.5px;
+  font-weight: 500;
+  text-align: left;
+  transition: background-color 0.14s ease, color 0.14s ease;
+}
+#cek-oli .oil-form-card .oil-select-option:hover,
+#cek-oli .oil-form-card .oil-select-option[data-active='true'] {
+  background: rgba(255, 255, 255, 0.06);
+  color: #f2f1ed;
+}
+#cek-oli .oil-form-card .oil-select-option[aria-selected='true'] {
+  background: #232322;
+  color: #f2f1ed;
+}
+#cek-oli .oil-form-card .oil-select-divider {
+  height: 1px;
+  background: rgba(255, 255, 255, 0.08);
+  margin: 4px 6px;
+}
+#cek-oli .oil-form-card .oil-field input::placeholder {
+  color: #7c7a75;
+  font-weight: 400;
+}
+#cek-oli .oil-form-card .oil-field input[type='number'] {
+  appearance: textfield;
+}
+#cek-oli .oil-form-card .oil-field input[type='number']::-webkit-outer-spin-button,
+#cek-oli .oil-form-card .oil-field input[type='number']::-webkit-inner-spin-button {
+  -webkit-appearance: none;
+  margin: 0;
+}
+#cek-oli .oil-form-card .oil-field input[type='date']::-webkit-calendar-picker-indicator {
+  opacity: 0.6;
+  cursor: pointer;
+}
+#cek-oli .oil-form-card .oil-field input[type='date']::-webkit-calendar-picker-indicator:hover {
+  opacity: 0.95;
+}
+#cek-oli .oil-form-card .oil-chip {
+  min-height: 36px;
+  padding: 6px 10px;
+  border-radius: 10px;
+  background: #0d0d0d;
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  color: #a8a6a1;
+  font-size: 12px;
+  font-weight: 500;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+  transition: border-color 0.16s ease, background-color 0.16s ease, color 0.16s ease;
+}
+#cek-oli .oil-form-card .oil-chip:hover {
+  border-color: rgba(255, 255, 255, 0.24);
+  color: #f2f1ed;
+}
+#cek-oli .oil-form-card .oil-chip[aria-pressed='true'] {
+  background: #232322;
+  border-color: rgba(242, 241, 237, 0.42);
+  color: #f2f1ed;
+}
+#cek-oli .oil-form-card .oil-cta {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  width: 100%;
+  min-height: 50px;
+  padding: 0 20px;
+  border-radius: 14px;
+  border: 0;
+  background: #ededeb;
+  color: #111111;
+  font-size: 14px;
+  font-weight: 600;
+  transition: background-color 0.16s ease, transform 0.12s ease;
+}
+#cek-oli .oil-form-card .oil-cta:hover {
+  background: #ffffff;
+}
+#cek-oli .oil-form-card .oil-cta:active {
+  transform: scale(0.99);
+}
+#cek-oli .oil-form-card .oil-cta[aria-pressed='true'] {
+  background: #e6efe9;
+  color: #112419;
+}
+#cek-oli .oil-form-card .oil-cta[aria-pressed='true']:hover {
+  background: #d5e6da;
+}
+/* Matching dark obsidian result card inside Section 02 (#cek-oli) */
+#cek-oli .oil-result-card {
+  background: #141414;
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  border-radius: 20px;
+  padding: 24px;
+}
+#cek-oli .oil-result-card .oil-status-inline {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 15px;
+  font-weight: 600;
+  letter-spacing: -0.01em;
+  color: #f2f1ed;
+}
+#cek-oli .oil-result-card .oil-status-inline[data-status='hijau'] svg {
+  color: #3ecf8e;
+}
+#cek-oli .oil-result-card .oil-status-inline[data-status='kuning'] svg {
+  color: #e5b869;
+}
+#cek-oli .oil-result-card .oil-status-inline[data-status='merah'] svg {
+  color: #e05c55;
+}
+#cek-oli .oil-result-card .oil-telemetry {
+  background: #0d0d0d;
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  border-radius: 14px;
+  padding: 16px;
+}
+#cek-oli .oil-result-card .oil-meter-track {
+  height: 6px;
+  width: 100%;
+  overflow: hidden;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.08);
+}
+#cek-oli .oil-result-card .oil-meter-fill {
+  height: 100%;
+  border-radius: 999px;
+  transition: width 0.28s ease;
+}
+#cek-oli .oil-result-card .oil-meter-fill[data-status='hijau'] {
+  background: #3ecf8e;
+}
+#cek-oli .oil-result-card .oil-meter-fill[data-status='kuning'] {
+  background: #e5b869;
+}
+#cek-oli .oil-result-card .oil-meter-fill[data-status='merah'] {
+  background: #e05c55;
+}
+#cek-oli .oil-result-card .oil-detail-box {
+  background: #0d0d0d;
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  border-radius: 12px;
+  overflow: hidden;
+}
+#cek-oli .oil-result-card .oil-detail-wrap {
+  position: relative;
+}
+#cek-oli .oil-result-card .oil-detail-popover {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: calc(100% + 8px);
+  z-index: 30;
+  background: #161616;
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  border-radius: 14px;
+  padding: 14px 16px;
+  box-shadow: 0 18px 44px rgba(0, 0, 0, 0.62);
+}
+#cek-oli .oil-result-card .oil-cta {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  width: 100%;
+  min-height: 50px;
+  padding: 0 20px;
+  border-radius: 14px;
+  border: 0;
+  background: #ededeb;
+  color: #111111;
+  font-size: 14px;
+  font-weight: 600;
+  transition: background-color 0.16s ease, transform 0.12s ease;
+}
+#cek-oli .oil-result-card .oil-cta:hover {
+  background: #ffffff;
+}
+#cek-oli .oil-result-card .oil-cta:active {
+  transform: scale(0.99);
+}
+#cek-oli .oil-result-card .oil-cal-wrap {
+  position: relative;
+}
+#cek-oli .oil-result-card .oil-cal-menu {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: calc(100% + 8px);
+  z-index: 30;
+  background: #161616;
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  border-radius: 14px;
+  padding: 6px;
+  box-shadow: 0 16px 40px rgba(0, 0, 0, 0.52);
+}
+#cek-oli .oil-result-card .oil-cal-option {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  width: 100%;
+  min-height: 48px;
+  padding: 8px 12px;
+  border-radius: 9px;
+  border: 0;
+  background: transparent;
+  color: #f2f1ed;
+  font-size: 13.5px;
+  font-weight: 500;
+  text-align: left;
+  transition: background-color 0.14s ease;
+}
+#cek-oli .oil-result-card .oil-cal-option:hover {
+  background: rgba(255, 255, 255, 0.07);
+}
+/* Matching obsidian component dock below Section 02 cards */
+#cek-oli .oil-comp-dock {
+  background: #141414;
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  border-radius: 20px;
+  padding: 16px 20px;
+  overflow: hidden;
+}
+#cek-oli .oil-comp-dock .oil-dock-nav {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+#cek-oli .oil-comp-dock .oil-dock-all-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  height: 34px;
+  min-height: 34px;
+  padding: 0 12px;
+  border-radius: 10px;
+  background: #0d0d0d;
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  color: #d4d2cd;
+  font-size: 12px;
+  font-weight: 500;
+  white-space: nowrap;
+  transition: border-color 0.16s ease, color 0.16s ease, background-color 0.16s ease;
+}
+#cek-oli .oil-comp-dock .oil-dock-all-btn:hover {
+  border-color: rgba(255, 255, 255, 0.28);
+  background: #1a1a1a;
+  color: #f2f1ed;
+}
+#cek-oli .oil-comp-dock .oil-dock-arrow {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 34px;
+  height: 34px;
+  min-height: 34px;
+  padding: 0;
+  border-radius: 10px;
+  background: #0d0d0d;
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  color: #a8a6a1;
+  transition: border-color 0.16s ease, color 0.16s ease, background-color 0.16s ease;
+}
+#cek-oli .oil-comp-dock .oil-dock-arrow:hover {
+  border-color: rgba(255, 255, 255, 0.28);
+  background: #1a1a1a;
+  color: #f2f1ed;
+}
+#cek-oli .oil-comp-dock .oil-dock-rail {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  width: 100%;
+  max-width: 100%;
+  min-width: 0;
+  flex-shrink: 1;
+  overflow-x: auto;
+  padding: 2px 32px 2px 2px;
+  scrollbar-width: none;
+  -webkit-mask-image: linear-gradient(to right, #000 0%, #000 calc(100% - 48px), transparent 100%);
+  mask-image: linear-gradient(to right, #000 0%, #000 calc(100% - 48px), transparent 100%);
+}
+#cek-oli .oil-comp-dock .oil-dock-rail::-webkit-scrollbar {
+  display: none;
+}
+/* Drop-side drawer for all periodic maintenance components */
+.oil-drawer-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 70;
+  display: flex;
+  justify-content: flex-end;
+  background: rgba(0, 0, 0, 0.62);
+  -webkit-backdrop-filter: blur(4px);
+  backdrop-filter: blur(4px);
+}
+.oil-drawer-panel {
+  display: flex;
+  flex-direction: column;
+  width: min(92vw, 390px);
+  height: 100dvh;
+  background: #141414;
+  border-left: 1px solid rgba(255, 255, 255, 0.12);
+  box-shadow: -20px 0 48px rgba(0, 0, 0, 0.55);
+  color: #f2f1ed;
+}
+.oil-drawer-item {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  width: 100%;
+  min-height: 46px;
+  padding: 10px 12px;
+  border-radius: 12px;
+  background: #0d0d0d;
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  color: #d4d2cd;
+  font-size: 13.5px;
+  font-weight: 500;
+  text-align: left;
+  transition: border-color 0.16s ease, background-color 0.16s ease, color 0.16s ease;
+}
+.oil-drawer-item:hover {
+  border-color: rgba(255, 255, 255, 0.22);
+  color: #f2f1ed;
+}
+.oil-drawer-item[aria-current='true'] {
+  background: #ededeb;
+  border-color: #ededeb;
+  color: #111111;
+  font-weight: 600;
+}
+.oil-drawer-item[aria-current='true'] .oil-drawer-meta {
+  color: #4f4e4b;
+}
+.oil-drawer-meta {
+  color: #8f8d88;
+}
+#cek-oli .oil-comp-dock .oil-dock-tab {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  flex-shrink: 0;
+  min-height: 38px;
+  padding: 0 14px;
+  border-radius: 11px;
+  background: #0d0d0d;
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  color: #a8a6a1;
+  font-size: 13px;
+  font-weight: 500;
+  white-space: nowrap;
+  transition: border-color 0.16s ease, background-color 0.16s ease, color 0.16s ease;
+}
+#cek-oli .oil-comp-dock .oil-dock-tab:hover {
+  border-color: rgba(255, 255, 255, 0.24);
+  color: #f2f1ed;
+}
+#cek-oli .oil-comp-dock .oil-dock-tab[aria-selected='true'] {
+  background: #ededeb;
+  border-color: #ededeb;
+  color: #111111;
+  font-weight: 600;
+}
 @supports (animation-timeline: view()) {
   @media (prefers-reduced-motion:no-preference) {
     .chapter-title h2 {

@@ -67,8 +67,8 @@ export function calculateComponentStatus({
   const daysElapsed = Math.max(0, Math.floor((today - start) / MS_PER_DAY))
 
   const safeWeeklyTrips = clampFinite(weeklyTrips, 1, 30, 5)
-  const safeKmPerTrip = clampFinite(kmPerTrip, 1, 200, 10)
-  const safeDailyInput = clampFinite(dailyKm, 0.5, 300, 15)
+  const safeKmPerTrip = clampFinite(kmPerTrip, 1, 10000, 10)
+  const safeDailyInput = clampFinite(dailyKm, 0.5, 100000, 15)
   const safeDailyKm =
     usageMode === 'weekly'
       ? Math.max(0.5, (safeWeeklyTrips * safeKmPerTrip) / 7)

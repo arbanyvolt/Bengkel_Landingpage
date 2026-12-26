@@ -45,12 +45,12 @@ export default function AssistantShell({
   }
 
   return (
-    <div className="fixed right-4 bottom-4 z-[60] flex flex-col items-end gap-3">
+    <div className="fixed right-[max(16px,env(safe-area-inset-right))] bottom-[max(16px,env(safe-area-inset-bottom))] z-[60] flex flex-col items-end gap-3 sm:right-6 sm:bottom-6">
       {open && (
         <section
           role="dialog" onKeyDown={e => { if (e.key === 'Escape') close() }}
           aria-label="Asisten Konsultasi Motor"
-          className="lg-panel flex h-[min(540px,calc(100dvh-96px))] w-[min(92vw,360px)] flex-col overflow-hidden rounded-3xl"
+          className="lg-panel flex h-[min(540px,calc(100dvh-112px))] w-[min(calc(100vw-32px),360px)] flex-col overflow-hidden rounded-3xl"
         >
           {/* Header */}
           <header className="lg-panel-header flex items-center justify-between px-4 py-3 text-white">
@@ -144,12 +144,13 @@ export default function AssistantShell({
         type="button"
         ref={launcher}
         aria-expanded={open}
+        aria-label="Asisten Konsultasi Motor"
         data-liquid-glass=""
         onClick={() => setOpen((v) => !v)}
-        className="lg-bubble max-lg:fixed max-lg:right-[calc(clamp(16px,3vw,40px)+52px)] max-lg:top-[10px] max-lg:size-11 max-lg:justify-center max-lg:p-0 inline-flex items-center gap-2 rounded-full px-5 py-3 text-sm font-semibold text-white cursor-pointer"
+        className="lg-bubble inline-flex min-h-12 cursor-pointer items-center justify-center gap-2 rounded-full px-5 py-3 text-sm font-semibold text-white max-sm:size-12 max-sm:p-0"
       >
-        <MessageSquare className="h-4 w-4" />
-        <span className="max-lg:sr-only">Tanya Motor</span>
+        <MessageSquare className="h-4 w-4 shrink-0" />
+        <span className="max-sm:sr-only">Tanya Motor</span>
       </button>
     </div>
   )
