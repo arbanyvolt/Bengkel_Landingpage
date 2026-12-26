@@ -329,3 +329,104 @@ export function findPart(groups, id) {
   const all = groups.flatMap(g => g.parts)
   return all.find(p => p.id === id) ?? all.find(p => p.topic === id)
 }
+
+const suspensionGuide = {
+  label: 'Suspensi & Peredam',
+  commonIssues: [
+    'Seal oli garpu depan mulai rembes sehingga bantingan terasa keras atau jedug saat melewati lubang.',
+    'Per sok belakang melemah atau oli peredam habis sehingga motor memantul berlebihan saat berboncengan.',
+    'As garpu tergores kotoran atau pasir kering yang membuat karet seal cepat sobek.',
+  ],
+  replacementSigns: [
+    'Terlihat basah oli dan debu menempel pekat di tabung as garpu depan atau tabung sok belakang.',
+    'Bagian depan motor terasa amblas dalam saat mengerem atau berbunyi jedug di polisi tidur.',
+    'Bagian belakang terasa limbung atau bergoyang saat menikung di jalan bergelombang.',
+  ],
+  careTips: [
+    'Bilas kotoran dan lumpur di sekitar tabung as sok setelah melewati jalan hujan atau berpasir.',
+    'Hindari menghantam lubang atau polisi tidur pada kecepatan tinggi agar as garpu tidak bengkok.',
+    'Ganti oli sok depan secara berkala agar redaman tetap seimbang kiri dan kanan.',
+  ],
+}
+
+/**
+ * Enam komponen utama untuk tur anatomi 3D berbasis gulir (scroll-driven tour).
+ * Setiap entri menunjuk langsung ke rakitan 3D nyata di GLB serta grup detailnya,
+ * sementara seluruh 36–37 komponen lain tetap dapat diklik dan dibedah kapan saja.
+ */
+export function mainTourFor(type) {
+  const isMatic = type === 'matic'
+  const isSport = type === 'sport'
+  return [
+    {
+      id: 'engine',
+      group: 'engine',
+      label: 'Mesin',
+      subtitle: 'Jantung Penggerak',
+      focusNodes: isSport ? ['engine', 'cooler'] : ['engine'],
+      overview:
+        'Jantung penggerak motor yang mengubah pembakaran bahan bakar menjadi putaran. Di dalamnya piston, klep, dan poros engkol bekerja cepat dengan lapisan tipis oli pelumas.',
+      ctaLabel: 'Bedah isi mesin',
+      topic: 'oli_mesin',
+    },
+    {
+      id: 'drive',
+      group: 'drive',
+      label: isMatic ? 'Sistem CVT' : isSport ? 'Rantai & Kopling' : 'Rantai & Gir',
+      subtitle: 'Penyalur Tenaga',
+      focusNodes: ['drive'],
+      overview: isMatic
+        ? 'CVT menyalurkan tenaga mesin ke roda belakang secara otomatis lewat puli, roller, dan v-belt. Debu yang menumpuk di ruang CVT sering memicu getaran saat tarikan awal.'
+        : isSport
+          ? 'Kopling manual mengatur aliran tenaga saat perpindahan gigi, lalu rantai dan gir meneruskannya ke roda belakang. Pelumasan rutin menjaga tarikan tetap halus dan responsif.'
+          : 'Rantai dan gir meneruskan putaran mesin ke roda belakang sambil menjaga keseimbangan torsi. Rantai yang kering atau kendur membuat tarikan tersentak dan gir cepat aus.',
+      ctaLabel: isMatic ? 'Bedah komponen CVT' : 'Bedah sistem penggerak',
+      topic: 'penggerak',
+    },
+    {
+      id: 'brakes',
+      group: 'brakes',
+      label: 'Sistem Rem',
+      subtitle: 'Cakram, Kaliper & Kampas',
+      focusNodes: ['disc', 'caliper', 'pads'],
+      overview:
+        'Piringan cakram berputar bersama roda, sementara kaliper mendorong kampas untuk menjepitnya saat tuas ditekan. Kampas yang menipis membuat pengereman terasa dalam atau berdecit.',
+      ctaLabel: 'Bedah sistem rem',
+      topic: 'rem',
+    },
+    {
+      id: 'wheels',
+      group: 'wheels',
+      label: 'Ban & Pelek',
+      subtitle: 'Tapak, Pelek & Bantalan',
+      focusNodes: ['tire', 'rim', 'bearing'],
+      overview:
+        'Ban menjaga cengkeraman motor di aspal kering maupun basah, ditopang pelek dan bantalan roda. Alur telapak yang mulai rata membuat air sulit mengalir saat jalan hujan.',
+      ctaLabel: 'Bedah komponen roda',
+      topic: 'ban',
+    },
+    {
+      id: 'electric',
+      group: 'electric',
+      label: 'Kelistrikan',
+      subtitle: 'Aki, ECU & Koil Pengapian',
+      focusNodes: ['battery', 'ecu', 'coil'],
+      overview:
+        'Aki menyimpan daya untuk starter dan penerangan, ECU mengatur semprotan bahan bakar, dan koil memantik percikan busi. Saat daya aki melemah, starter elektrik terasa berat.',
+      ctaLabel: 'Bedah kelistrikan',
+      topic: 'aki_kelistrikan',
+    },
+    {
+      id: 'suspension',
+      group: 'suspension',
+      label: 'Suspensi',
+      subtitle: 'Garpu Depan & Sok Belakang',
+      focusNodes: ['fork', 'shock'],
+      overview:
+        'Garpu depan dan sok belakang meredam benturan jalan agar roda tetap menapak stabil. Seal oli yang bocor atau per melemah membuat motor memantul berlebihan dan terasa limbung.',
+      ctaLabel: 'Bedah suspensi',
+      topic: null,
+      guide: suspensionGuide,
+    },
+  ]
+}
