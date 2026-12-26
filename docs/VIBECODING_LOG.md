@@ -115,3 +115,49 @@ Tujuannya mencatat **bagaimana tim mengarahkan AI secara terstruktur untuk memec
 - **PIC:** Tim *Zhangg bebas katanya* (AI-assisted)
 - **Masalah / Target:** Saat menekan tautan/tombol dari Hero menuju seksi (`#anatomi`, `#cek-oli`, `#estimasi`, `#info-bengkel`), `scroll-padding-top` berhenti di tepi atas `padding-block` seksi sehingga menyisakan ruang kosong terlalu besar di bawah navbar.
 - **Hasil Teknis:** Mengatur `--section-pad-y` dan `scroll-margin-top: calc(28px - var(--section-pad-y))` (desktop) serta `calc(20px - var(--section-pad-y))` (mobile) pada `main > section:not(.tour)` di `src/index.css` tanpa mengurangi jarak visual antar-seksi saat scroll normal.
+
+### [2026-12-26] Hero Rolling Door Auto-Buka & Auto-Tutup (Zero-Jitter GPU Composited)
+- **PIC:** Tim *Zhangg bebas katanya* (AI-assisted)
+- **Masalah / Target:** Mengganti intro awal hero ke visual bengkel baru dengan pintu rolling door tertutup yang otomatis terbuka saat di-scroll sedikit (tanpa harus terus-terusan menggeser scroll) dan otomatis menutup kembali saat kembali ke paling atas, sekaligus mengatasi getaran horizontal 1–2px dari video AI hasil upscale 1080p.
+- **Hasil Teknis:**
+  - `public/tur/`: menggunakan foto asli 2000×1125 bebas geter (`ruang.webp` untuk interior terbuka, `pintu.webp` untuk tirai rolling door yang dipotong presisi mengikuti rel baja `x: 122..1878`, dan `motor.webp` untuk fallback mobile *reduced motion*), memangkas ukuran aset hero dari >5 MB menjadi ~800 KB.
+  - `src/components/Hero.jsx` & `src/components/tour.css`: menerapkan panggung rasio 16:9 terkunci (`.tour-scene`) dengan animasi `translate3d` GPU 60/120fps untuk menaik-turunkan tirai rolling door lengkap dengan bayangan jatuh dinamis dan transisi pencahayaan ruangan; ambang scroll ringan (`>16px` auto-buka, `<=8px` auto-tutup) dengan pembalikan mulus di tengah animasi, zoom klik `Komputer servis` ke layar monitor depan (`76.5% 58%`), dan dukungan `prefers-reduced-motion`.
+- **Validasi & Koreksi Manusia:**
+  - Mengonfirmasi penyebab geter pada video hasil upscale 1080p melalui analisis *phase correlation* (pergeseran 1–2px pada frame 60–95) lalu menggantinya dengan komposit GPU foto asli agar 0px geter.
+  - Diuji `npm run build`, 21 unit test (`chat.test.js` & `security.test.js`), dan verifikasi browser pada `1440×900`, `390×844`, dan `360×740`.
+
+### [2026-12-26] Pembaruan Identitas Bengkel Resmi — Berkah Jaya Motor Purwokerto
+- **PIC:** Tim *Zhangg bebas katanya* (AI-assisted)
+- **Masalah / Target:** Menyesuaikan identitas, alamat, patokan lokasi, tautan Google Maps, nomor telepon/WA, jam operasional (termasuk sesi jeda Jumat), monogram navbar, dan judul halaman agar sesuai dengan listing Google Maps resmi **Berkah Jaya Motor Purwokerto**.
+- **Hasil Teknis:**
+  - `src/data/workshop.js`: mengganti data gambaran umum menjadi data **Berkah Jaya Motor Purwokerto** (`Jl. Prof. Dr. HR Boenyamin No. 117, Bancarkembar, Purwokerto Utara`, `0812-959-777`, `https://maps.app.goo.gl/wQEaHJAi3Vb8DFCb6`, jam buka `08.00–20.00 WIB` & Jumat `08.00–11.30 / 12.30–20.00 WIB`).
+  - `src/utils/liveStatus.js`: menambah dukungan jadwal multi-sesi per hari (status `Sedang Istirahat` saat jeda Jumat) beserta unit test di `tests/security.test.js`.
+  - `src/components/Navbar.jsx`, `src/components/tour.css`, & `index.html`: memperbarui monogram SVG menjadi `BJM`, menyesuaikan skala tipografi judul hero, dan memperbarui metadata `<title>`/`<meta description>`.
+
+### [2026-12-26] Tata Letak Bengkel Bersih (Tanpa Troli Menghalangi) + Zoom Eksponensial 0% Halusinasi
+- **PIC:** Tim *Zhangg bebas katanya* (AI-assisted)
+- **Masalah / Target:** Memperbarui foto hero bengkel agar meja komputer bersih tanpa troli merah yang menghalangi (serta posisi mouse normal di kanan keyboard), sekaligus mengganti video AI dolly-in yang masih berhalusinasi dengan zoom GPU eksponensial mulus langsung dari foto asli 2000×1125 menuju tengah layar monitor.
+- **Hasil Teknis:**
+  - `public/tur/`: memperbarui `ruang.webp`, `pintu.webp`, dan `motor.webp` dari pasangan foto bengkel bersih terbaru, serta menghapus `masuk.mp4` (`4,72 MB`) sehingga beban aset hero kembali super ringan (~800 KB).
+  - `src/components/Hero.jsx` & `src/components/tour.css`: menerapkan zoom optik eksponensial (`scale = 15.2^dive`) dengan perataan pusat linear (`MON_OFFSET_X = 26.55%`, `MON_OFFSET_Y = 9.51%`) pada `.tour-scene-zoom` yang dikendalikan penuh oleh scroll + `lerp`, disambung efek monitor menyala putih-krem `#f5f4f0` berisi menu layanan interaktif.
+  - `src/components/Navbar.jsx`: memantau atribut `data-screen` via `MutationObserver` agar navbar otomatis berubah solid gelap saat layar putih monitor menyala.
+
+
+### [2026-12-26] Hero Scroll-Scrubbed Walk-In + Layar Monitor Interaktif Di Dalam Bezel (Gaya CRT-Dive)
+- **PIC:** Tim *Zhangg bebas katanya* (AI-assisted)
+- **Masalah / Target:** Mengintegrasikan video Google Flow dolly-in bebas halusinasi (`masuk.mp4`) yang disinkronkan mulus dengan scroll, lalu saat berhenti di depan meja komputer, bezel monitor hitam asli tetap terlihat sementara layar di tengah monitor menyala dan berubah (terinspirasi `crt-dive.html` serta pola scrub engine dari skill `scroll-world` & `motionsites-web-builder`).
+- **Hasil Teknis:**
+  - `public/tur/masuk.mp4` (`4,68 MB`, 1080p, 24fps, `-g 2 -bf 0 +faststart`) & `public/tur/monitor.webp` (`121 KB`, frame akhir 95): di-encode dengan keyframe tiap 2 frame agar scrub maju/mundur instan tanpa tersendat, plus still frame akhir tajam saat kamera berhenti di depan monitor.
+  - `src/components/Hero.jsx` & `src/components/tour.css`:
+    - Memuat `masuk.mp4` sebagai in-memory `Blob` URL di desktop (`>=1024px`, mobile tetap ringan tanpa unduh video) dengan *seek coalescing* & `lerp` (`0.16`) yang terus sinkron lewat event `seeked`.
+    - Memasang `.monitor-glass` terkunci sub-piksel di dalam bezel hitam `monitor.webp` (`left: 29.08%, top: 13.89%, width: 41.85%, height: 42.87%, skewX(1.7deg)`) dengan `container-type: size` (`cqw`), LED power hijau bezel, dan bias cahaya meja/keyboard.
+    - 3 tampilan layar di dalam bezel mengikuti palet resmi website (`#f5f4f0`, `#ffffff`, `#191915`, `#5e5c57`, `#e2ddd3`, `#773f28`, `#232422`, `#1f6f4a`) sesuai progres scroll atau klik tab `01 Boot` / `02 Sistem` / `03 Menu`: (1) terminal boot mengetik dengan status hijau `OK`/`SIAP`, (2) ringkasan sistem bengkel dengan status buka/istirahat live, dan (3) menu layanan berisi 4 kartu interaktif menuju `#anatomi`, `#cek-oli`, `#estimasi`, dan `#info-bengkel`, dilanjutkan dive mulus masuk ke seksi `01 / Anatomi motor`.
+  - `src/App.jsx` & `vercel.json`: meneruskan `liveStatus` ke `Hero` dan menambahkan `blob:` pada directive `media-src` CSP (`media-src 'self' blob:;`).
+- **Validasi & Koreksi Manusia:**
+  - Mengukur keempat sudut kaca dalam monitor pada `monitor.webp` (`y=150..613`, kemiringan perspektif `1.7°`) agar layar menyatu presisi di dalam bingkai plastik monitor, serta menyinkronkan pemudaran `.shutter-mask` agar rel rolling door atas tidak tertinggal menimpa video dolly-in.
+  - Build `vite build` & 22 unit test (`tests/chat.test.js`, `tests/security.test.js`) lulus; dilanjutkan verifikasi browser desktop & mobile.
+
+### [2026-12-26] Transisi monitor ke menu layar penuh
+- **Masalah** — Konten dan interaksi menu menghilang saat kamera mendekati layar. HP sebelumnya melewati seluruh urutan monitor.
+- **Perubahan** — Pintu, kamera, Boot, Sistem, dan Menu mengikuti progres gulir dua arah dengan peredaman berbasis waktu. Panel HTML tumbuh terpisah dari gambar monitor sehingga empat tautan layanan tetap terlihat dan aktif. HP dan jalur cadangan video memakai gambar WebP.
+- **Validasi otomatis** — Build Vite dan 22 tes Node lulus. Chrome lokal diuji pada 1440×900, 1366×768, 768×1024, 390×844, 360×740, dan 844×390. Pemeriksaan mencakup gulir maju/mundur, batas panel, tautan layanan, keyboard, lewati intro, video gagal dimuat, serta mode minim gerakan. Ukuran HP disimulasikan di browser, belum diuji di perangkat fisik.

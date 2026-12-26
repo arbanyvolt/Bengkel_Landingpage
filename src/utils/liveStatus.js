@@ -5,8 +5,22 @@ function toMinutes(hhmm) {
   return h * 60 + m
 }
 
+function normalizeSessions(entry) {
+  if (!entry) return []
+  const list = Array.isArray(entry) ? entry : [entry]
+  return list
+    .filter((s) => s && typeof s.open === 'string' && typeof s.close === 'string')
+    .sort((a, b) => toMinutes(a.open) - toMinutes(b.open))
+}
+
+function formatSessions(sessions) {
+  if (!sessions.length) return 'Libur'
+  return `${sessions.map((s) => `${s.open.replace(':', '.')} – ${s.close.replace(':', '.')}`).join(' & ')} WIB`
+}
+
 /**
  * Menghitung status buka/tutup bengkel saat ini dalam zona waktu WIB (Asia/Jakarta).
+ * Mendukung jadwal satu sesi maupun multi-sesi per hari (misal jeda istirahat Jumat).
  */
 export function getLiveWorkshopStatus(workshop, now = new Date()) {
   const tz = workshop?.timezone || 'Asia/Jakarta'
@@ -32,27 +46,36 @@ export function getLiveWorkshopStatus(workshop, now = new Date()) {
   }
   const currentMins = hour * 60 + minute
 
-  const todayHours = workshop?.hours?.[dayIndex]
-  if (todayHours) {
-    const openMins = toMinutes(todayHours.open)
-    const closeMins = toMinutes(todayHours.close)
+  const todaySessions = normalizeSessions(workshop?.hours?.[dayIndex])
+  const todayWindow = formatSessions(todaySessions)
+
+  for (let i = 0; i < todaySessions.length; i += 1) {
+    const session = todaySessions[i]
+    const openMins = toMinutes(session.open)
+    const closeMins = toMinutes(session.close)
 
     if (currentMins >= openMins && currentMins < closeMins) {
+      const hasNextSession = i < todaySessions.length - 1
       return {
         isOpen: true,
         label: 'Sedang Buka',
-        detail: `Tutup pukul ${todayHours.close.replace(':', '.')} WIB`,
-        todayWindow: `${todayHours.open.replace(':', '.')} – ${todayHours.close.replace(':', '.')} WIB`,
+        detail: hasNextSession
+          ? `Istirahat pukul ${session.close.replace(':', '.')} WIB`
+          : `Tutup pukul ${session.close.replace(':', '.')} WIB`,
+        todayWindow,
         dayName: DAY_NAMES[dayIndex],
       }
     }
 
     if (currentMins < openMins) {
+      const isBreak = i > 0
       return {
         isOpen: false,
-        label: 'Belum Buka',
-        detail: `Buka hari ini ${todayHours.open.replace(':', '.')} WIB`,
-        todayWindow: `${todayHours.open.replace(':', '.')} – ${todayHours.close.replace(':', '.')} WIB`,
+        label: isBreak ? 'Sedang Istirahat' : 'Belum Buka',
+        detail: isBreak
+          ? `Buka kembali ${session.open.replace(':', '.')} WIB`
+          : `Buka hari ini ${session.open.replace(':', '.')} WIB`,
+        todayWindow,
         dayName: DAY_NAMES[dayIndex],
       }
     }
@@ -61,15 +84,13 @@ export function getLiveWorkshopStatus(workshop, now = new Date()) {
   // Cari hari buka berikutnya
   for (let offset = 1; offset <= 7; offset += 1) {
     const nextIdx = (dayIndex + offset) % 7
-    const nextHours = workshop?.hours?.[nextIdx]
-    if (nextHours) {
+    const nextSessions = normalizeSessions(workshop?.hours?.[nextIdx])
+    if (nextSessions.length) {
       return {
         isOpen: false,
         label: 'Sedang Tutup',
-        detail: `Buka ${offset === 1 ? 'besok' : DAY_NAMES[nextIdx]} ${nextHours.open.replace(':', '.')} WIB`,
-        todayWindow: todayHours
-          ? `${todayHours.open.replace(':', '.')} – ${todayHours.close.replace(':', '.')} WIB`
-          : 'Libur',
+        detail: `Buka ${offset === 1 ? 'besok' : DAY_NAMES[nextIdx]} ${nextSessions[0].open.replace(':', '.')} WIB`,
+        todayWindow,
         dayName: DAY_NAMES[dayIndex],
       }
     }

@@ -227,6 +227,30 @@ test('liveStatus falls back cleanly to WIB when timezone is invalid', () => {
   assert.equal(status.dayName, 'Sabtu')
 })
 
+test('liveStatus handles split Friday hours accurately (open, break, reopen)', () => {
+  const fridayWorkshop = {
+    timezone: 'Asia/Jakarta',
+    hours: {
+      5: [
+        { open: '08:00', close: '11:30' },
+        { open: '12:30', close: '20:00' },
+      ],
+    },
+  }
+  const morning = getLiveWorkshopStatus(fridayWorkshop, new Date('2026-12-25T02:30:00Z')) // Fri 09:30 WIB
+  assert.equal(morning.isOpen, true)
+  assert.equal(morning.detail, 'Istirahat pukul 11.30 WIB')
+
+  const midBreak = getLiveWorkshopStatus(fridayWorkshop, new Date('2026-12-25T05:00:00Z')) // Fri 12:00 WIB
+  assert.equal(midBreak.isOpen, false)
+  assert.equal(midBreak.label, 'Sedang Istirahat')
+  assert.equal(midBreak.detail, 'Buka kembali 12.30 WIB')
+
+  const afternoon = getLiveWorkshopStatus(fridayWorkshop, new Date('2026-12-25T07:00:00Z')) // Fri 14:00 WIB
+  assert.equal(afternoon.isOpen, true)
+  assert.equal(afternoon.detail, 'Tutup pukul 20.00 WIB')
+})
+
 test('oilSchedules categorizes popular models accurately and includes Other option', () => {
   for (const type of ['matic', 'bebek', 'sport']) {
     const models = oilSchedules[type].models
