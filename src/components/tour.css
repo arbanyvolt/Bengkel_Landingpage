@@ -1,11 +1,11 @@
-.tour {color:#faf8f4}
+.tour {color:var(--color-workshop-bg)}
 .tour-head p,.tour-foot,.quick-tools,.skip-tour {
   font:550 11px/1.3 var(--font-sans);text-transform:uppercase;letter-spacing:.15em;
 }
 .tour :is(a,button) {display:flex;align-items:center;gap:12px;cursor:pointer}
-.tour a:hover,.tour button:hover {color:#ffbf8d}
+.tour a:hover,.tour button:hover {color:var(--color-workshop-gold)}
 
-.tour {background:#110f0d}
+.tour {background:var(--color-workshop-ink)}
 .tour-animated {height:530svh;margin-bottom:-100svh}
 .tour-zoom {height:690svh}
 .tour-stage {height:100svh;position:sticky;top:0;isolation:isolate;overflow:hidden}
@@ -80,16 +80,16 @@
   content:"";z-index:6;pointer-events:none;
   transition:opacity .45s ease;
   background:
-    linear-gradient(180deg,#08070562 0%,transparent 28%,transparent 66%,#080705d8 100%),
-    radial-gradient(ellipse,#19130910,#0404034d);
+    linear-gradient(180deg,#0c0c0c62 0%,transparent 28%,transparent 66%,#0c0c0cd8 100%),
+    radial-gradient(ellipse,#16161610,#0000004d);
 }
 .tour.is-open .tour-film::after {
   background:
-    linear-gradient(180deg,#08070560 0%,#08070520 11%,transparent 22%,transparent 82%,#08070566 100%);
+    linear-gradient(180deg,#0c0c0c60 0%,#0c0c0c20 11%,transparent 22%,transparent 82%,#0c0c0c66 100%);
 }
 .tour[data-parked="yes"] .tour-film::after {
   background:
-    linear-gradient(180deg,#08070566 0%,#08070524 9%,transparent 16%);
+    linear-gradient(180deg,#0c0c0c66 0%,#0c0c0c24 9%,transparent 16%);
 }
 .tour[data-screen="on"] .tour-film::after {opacity:0}
 
@@ -102,7 +102,7 @@
   position:absolute;z-index:3;pointer-events:none;
   left:26%;top:61.5%;width:48%;height:20%;
   opacity:calc(var(--power,0) * (1 - var(--dive,0)));
-  background:radial-gradient(ellipse 66% 58% at 50% 46%,rgba(245,244,240,.24) 0%,rgba(245,244,240,.09) 52%,transparent 78%);
+  background:radial-gradient(ellipse 66% 58% at 50% 46%,rgba(185,200,220,.07) 0%,rgba(185,200,220,.025) 52%,transparent 78%);
   mix-blend-mode:screen;
 }
 
@@ -126,8 +126,8 @@
   transform-origin:50% 50%;
   opacity:var(--power,0);
   pointer-events:none;
-  background:#fff;
-  color:#191915;
+  background:#0c0c0c url("/carbon.svg");
+  color:#f2f1ed;
 }
 /* Crisp neutral-warm LCD power-on flash */
 .monitor-power-flash {
@@ -146,8 +146,8 @@
 .monitor-status {
   display:flex;align-items:center;gap:.6em;font:550 clamp(10px,2cqw,16px) var(--font-sans);
 }
-.monitor-status::before {content:"";width:.6em;height:.6em;background:#a64729;border-radius:50%}
-.monitor-status[data-open=true]::before {background:#1f774e}
+.monitor-status::before {content:"";width:.6em;height:.6em;background:#ff947f;border-radius:50%}
+.monitor-status[data-open=true]::before {background:#8fd5a8}
 .monitor-boot {
   position:absolute;inset:23% 8% 6%;display:grid;align-content:center;gap:min(2cqh,2cqw);
   font:500 min(3.55cqw,5cqh)/1.35 "Sometype Mono Variable",monospace;
@@ -157,14 +157,14 @@
 .boot-line:has(strong) span::after {
   content:"";flex:1;border-bottom:1px dotted #928f86;margin-inline:.6em;
 }
-.boot-line strong {color:#1f6f4a;font-weight:700}
+.boot-line strong {color:#8fd5a8;font-weight:700}
 .monitor-slogan {
   position:absolute;inset:0;display:block;align-content:center;text-align:center;
   font:400 min(10.8cqw,18cqh)/.98 var(--font-display);letter-spacing:-.055em;
 }
 .monitor-slogan > span {display:contents}
 .slogan-word {display:inline-block;opacity:0}
-.monitor-slogan > span:nth-child(4) {font-style:italic;color:#773f28}
+.monitor-slogan { transform: scaleX(.92) }
 /* ---------- HERO HEAD, FOOT, SKIP, TRACK ---------- */
 .tour-head,.tour-foot {
   position:absolute;z-index:4;
@@ -188,15 +188,15 @@
 .tour-foot button svg {height:28px}
 
 .track {position:absolute;bottom:2%;left:2%;width:96%;height:1px;background:#fff4;z-index:7}
-.track::after {content:"";display:block;height:100%;background:white;transform-origin:left;transform:scaleX(var(--progress,0))}
+.track::after {content:"";display:block;height:100%;background:var(--color-workshop-gold);transform-origin:left;transform:scaleX(var(--progress,0))}
 .tour[data-screen="on"] .track {display:none}
 
 .quick-tools {position:absolute;bottom:7%;width:100%;display:flex;gap:2rem;justify-content:center;z-index:4}
-.quick-tools a {border-bottom:1px solid #fff8;background:#0c0b0990;padding:10px 14px;backdrop-filter:blur(5px)}
+.quick-tools a {border-bottom:1px solid #fff8;background:#0c0c0c90;padding:10px 14px;backdrop-filter:blur(5px)}
 
 .skip-tour {
   position:absolute;bottom:5%;left:4%;z-index:6;
-  background:#0c0b09a8;backdrop-filter:blur(6px);
+  background:#0c0c0ca8;backdrop-filter:blur(6px);
   padding:10px 14px;border-bottom:1px solid #ffffff70;
 }
 
@@ -248,17 +248,16 @@ main > #anatomi {
 }
 .anatomy-sheet {
   min-height: 100svh;
-  padding-block: var(--section-pad-y);
-  background: var(--color-workshop-bg);
+  background: #343131;
 }
-.ride-scooter { display: none }
+.ride-scooter { position: absolute; visibility: hidden; width: 1px; pointer-events: none }
 @media (max-width: 1023px) {
   main > #anatomi { scroll-margin-top: -64px }
 }
 @media (prefers-reduced-motion: no-preference) {
   /* The browser pins the sheet vertically. The anchor stays at the end of the ride. */
   .ride-track { margin-top: -150svh }
-  .ride-track::after { content: ""; display: block; height: 150svh }
+  .ride-track::after { content: ""; display: block; height: calc(150svh + var(--reading-distance, 0px)) }
   .anatomy-sheet {
     position: sticky;
     top: 0;
@@ -272,6 +271,7 @@ main > #anatomi {
     display: block;
     overflow: visible;
     pointer-events: none;
+    filter: drop-shadow(0 -1px 1px #fff7) drop-shadow(0 4px 18px #e0d9c526);
     left: 100%;
     top: 80svh;
     transform: translateY(-50%);
@@ -285,7 +285,7 @@ main > #anatomi {
     transform: translateY(var(--bounce)) rotate(var(--pitch));
   }
   .exhaust-cloud { filter: blur(4px) }
-  .road-grain { opacity: .34; transform: translateX(var(--tread)) }
+  .road-grain { filter: brightness(2); opacity: .45; transform: translateX(var(--tread)) }
   @media (max-width: 700px) {
     .ride-scooter { width: min(66vw, 54svh); top: 68svh }
   }

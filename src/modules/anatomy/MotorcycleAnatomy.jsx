@@ -1,317 +1,270 @@
+import { useEffect, useImperativeHandle, useLayoutEffect, useMemo, useRef, useState } from 'react'
+import { ArrowDown, ArrowLeft, ArrowRight, ArrowUpRight, Check, ChevronRight, List, Minus, Plus, RotateCcw, Rotate3D, X } from 'lucide-react'
 import Scooter from '../../components/Scooter'
-import {
-  RotateCcw,
-  AlertTriangle,
-  Wrench,
-  ShieldCheck,
-  Check,
-  Plus,
-  Gauge,
-  Info,
-} from 'lucide-react'
-import {
-  motorcycleTypes,
-  anatomyHotspots,
-  ANATOMY_SAFETY_DISCLAIMER,
-} from '../../data/anatomy.js'
-import MotorcycleSVG from './MotorcycleSVG.jsx'
+import { motorcycleTypes, anatomyHotspots, catalogFor, findPart, referenceModels, ANATOMY_SAFETY_DISCLAIMER } from '../../data/anatomy'
+import MotorcycleSVG from './MotorcycleSVG'
+import './anatomy.css'
 
-const URGENCY_BADGE = {
-  hijau: { label: 'Cek Rutin', cls: 'border-emerald-200 bg-emerald-50 text-emerald-800' },
-  kuning: { label: 'Periksa Berkala', cls: 'border-amber-200 bg-amber-50 text-amber-800' },
-  merah: { label: 'Prioritas Keselamatan', cls: 'border-red-200 bg-red-50 text-red-800' },
+const fmt = n => String(n).padStart(2,'0')
+const anchors = { rem:[75,70], ban:[18,76], lampu:[77,39], oli_mesin:[48,69], penggerak:[31,60], aki_kelistrikan:[49,47] }
+const maticHotspots = anatomyHotspots.map(h=>{
+  const [x,y]=anchors[h.id]
+  return {...h, calloutAnchor:{x,y}}
+})
+
+function useOpening(section, sheet) {
+  const [progress,setProgress]=useState(0)
+  const [manual,setManual]=useState(null)
+  useLayoutEffect(()=>{
+    const node=section.current
+    const motion=matchMedia('(prefers-reduced-motion: no-preference)')
+    let span=0, frame=0
+    function read(sizeChange=false) {
+      frame=0
+      const ratio=span ? -node.getBoundingClientRect().top/span : 0
+      const p=Math.min(1,Math.max(0,(ratio-.07)/.64))
+      setProgress(p*p*(3-2*p))
+      if(span && ratio>=0 && ratio<.71 && !sizeChange) setManual(null)
+    }
+    function measure(){
+      span=motion.matches && sheet.current.clientHeight<=innerHeight+1 ? Math.round(innerHeight*1.15) : 0
+      node.style.setProperty('--reading-distance',span+'px')
+      read(true)
+    }
+    function scroll(){if(!frame) frame=requestAnimationFrame(()=>read())}
+    const size=new ResizeObserver(measure)
+    size.observe(sheet.current)
+    measure()
+    motion.addEventListener('change',measure)
+    window.addEventListener('resize',measure)
+    window.addEventListener('scroll',scroll,{passive:true})
+    return ()=>{
+      size.disconnect()
+      motion.removeEventListener('change',measure)
+      window.removeEventListener('resize',measure)
+      window.removeEventListener('scroll',scroll)
+      cancelAnimationFrame(frame)
+    }
+  },[section,sheet])
+  return [manual??progress,setManual]
 }
 
-function clamp(v, min, max) {
-  return Math.max(min, Math.min(max, v))
-}
-
-export default function MotorcycleAnatomy({
-  vehicleType,
-  onChangeVehicleType,
-  selectedPartId,
-  onSelectPart,
-  includePartInBrief,
-  onTogglePartInBrief,
-}) {
-  const activeHotspot = anatomyHotspots.find((h) => h.id === selectedPartId) || null
-  const vehicleMeta = activeHotspot?.byVehicleType?.[vehicleType] || null
-
-  const displayLabel = vehicleMeta?.label || activeHotspot?.label
-  const commonIssues = vehicleMeta?.commonIssues || activeHotspot?.commonIssues || []
-  const replacementSigns = vehicleMeta?.replacementSigns || activeHotspot?.replacementSigns || []
-  const careTips = vehicleMeta?.careTips || activeHotspot?.careTips || []
-  const urgency = activeHotspot ? URGENCY_BADGE[activeHotspot.urgencyHint] || URGENCY_BADGE.kuning : null
-
-  // Exact zoom-to-center transform with edge clamping
-  let stageTransform = 'translate(0%, 0%) scale(1)'
-  if (activeHotspot) {
-    const { x, y, scale } = activeHotspot.zoomTarget
-    const minShift = 100 - 100 * scale
-    const tx = clamp(50 - x * scale, minShift, 0)
-    const ty = clamp(50 - y * scale, minShift, 0)
-    stageTransform = `translate(${tx}%, ${ty}%) scale(${scale})`
+function ModelView({type,groups,group,part,open,toggle,choose,inspect}) {
+  const host=useRef(null)
+  const canvas=useRef(null)
+  const studio=useRef(null)
+  const [status,setStatus]=useState('loading')
+  const [attempt,retry]=useState(0)
+  const [near,setNear]=useState(false)
+  const count=group?.parts.length || 1
+  const columns=count<=3?count:Math.ceil(count/2)
+  const ready=status==='ready'
+  const failure=status==='error'||status==='lost'
+  const overview=!group
+  const hasPanel=group&&!part
+  const latest=useRef()
+  useLayoutEffect(()=>{
+    latest.current={group:group?.id,part:part?.id,ids:group?.parts.map(p=>p.id),columns,open,choose,toggle,animate:open===1||open===0}
+    studio.current?.set(latest.current)
+  })
+  useEffect(()=>{
+    const observer=new IntersectionObserver(([entry])=>{
+      if(entry.isIntersecting){setNear(true);observer.disconnect()}
+    },{rootMargin:'500px'})
+    observer.observe(host.current)
+    return ()=>observer.disconnect()
+  },[])
+  useEffect(()=>{
+    if(!near)return
+    let alive=true
+    setStatus('loading')
+    import('./studio.js').then(({createStudio})=>{
+      if(!alive)return
+      studio.current=createStudio(canvas.current,type,groups,s=>{if(alive)setStatus(s)})
+      studio.current.set(latest.current)
+    }).catch(error=>{
+      if(alive) {console.warn('3D tidak tersedia',error);setStatus('error')}
+    })
+    return ()=>{alive=false;studio.current?.dispose();studio.current=null}
+  },[near,type,groups,attempt])
+  const control=action=>studio.current?.control(action)
+  function keyboard(event){
+    const cmd={ArrowLeft:'left',ArrowRight:'right','+':'in','=':'in','-':'out','0':'reset'}[event.key]
+    if(cmd){event.preventDefault();control(cmd)}
   }
-
-  return (
-    <section id="anatomi">
-      <div className="ride-track">
-        <div className="anatomy-sheet">
-        <Scooter />
-      <div className="mx-auto max-w-6xl px-4 sm:px-6 lg:px-8">
-        {/* Heading */}
-        <div className="flex flex-col justify-between gap-5 lg:flex-row lg:items-end">
-          <div className="max-w-2xl">
-            <p className="text-xs font-bold tracking-[0.14em] text-[var(--color-workshop-accent)] uppercase">
-              01 / Anatomi motor
-            </p>
-            <h2 className="mt-2 font-display text-3xl font-bold tracking-tight text-[var(--color-workshop-ink)] sm:text-4xl">
-              Bagian mana yang bermasalah?
-            </h2>
-            <p className="mt-3 text-base text-[var(--color-workshop-muted)]">
-              Pilih jenis motor, lalu ketuk titik bernomor untuk melihat gejala dan cara merawatnya.
-            </p>
-          </div>
-
-          {/* Vehicle Type Switcher */}
-          <div
-            className="inline-flex flex-wrap gap-1.5 rounded-2xl border border-[var(--color-workshop-line)] bg-white p-1.5"
-            role="tablist"
-            aria-label="Pilih tipe motor"
-          >
-            {motorcycleTypes.map((t) => {
-              const active = t.id === vehicleType
-              return (
-                <button
-                  key={t.id}
-                  type="button"
-                  role="tab"
-                  aria-selected={active}
-                  onClick={() => onChangeVehicleType(t.id)}
-                  className={`rounded-xl px-2.5 sm:px-3.5 py-2 text-xs font-semibold transition sm:text-sm ${
-                    active
-                      ? 'bg-[var(--color-workshop-steel)] text-white shadow-sm'
-                      : 'text-[var(--color-workshop-muted)] hover:bg-[var(--color-workshop-bg)] hover:text-[var(--color-workshop-ink)]'
-                  }`}
-                >
-                  {t.shortLabel}
-                </button>
-              )
-            })}
-          </div>
-        </div>
-
-        {/* Interactive Stage + Side Education Panel */}
-        <div className="mt-8 grid items-start gap-6 lg:grid-cols-12">
-          {/* SVG Viewport */}
-          <div className="lg:col-span-7">
-            <div className="relative overflow-hidden rounded-3xl border border-[var(--color-workshop-line)] bg-[#faf8f4] shadow-sm">
-              <div className="flex items-center justify-between border-b border-[var(--color-workshop-line)] bg-white px-4 py-2.5">
-                <span className="text-xs font-semibold text-[var(--color-workshop-steel)]">
-                  Tampak Samping ·{' '}
-                  {motorcycleTypes.find((t) => t.id === vehicleType)?.label}
-                </span>
-                {activeHotspot ? (
-                  <button
-                    type="button"
-                    onClick={() => onSelectPart(null)}
-                    className="inline-flex items-center gap-1.5 rounded-lg border border-[var(--color-workshop-line)] bg-[var(--color-workshop-bg)] px-2.5 py-1 text-xs font-semibold text-[var(--color-workshop-ink)] transition hover:border-[var(--color-workshop-accent)] hover:text-[var(--color-workshop-accent)]"
-                  >
-                    <RotateCcw className="h-3.5 w-3.5" />
-                    Lihat Utuh
-                  </button>
-                ) : (
-                  <span className="text-[11px] font-medium text-[var(--color-workshop-muted)]">
-                    Klik angka 1–6 untuk zoom
-                  </span>
-                )}
-              </div>
-
-              <div className="relative aspect-[16/10] w-full overflow-hidden">
-                <div
-                  className="anatomy-stage h-full w-full"
-                  style={{
-                    transformOrigin: '0% 0%',
-                    transform: stageTransform,
-                  }}
-                >
-                  <MotorcycleSVG
-                    vehicleType={vehicleType}
-                    hotspots={anatomyHotspots}
-                    activeId={selectedPartId}
-                    onSelect={(id) => onSelectPart(id === selectedPartId ? null : id)}
-                  />
-                </div>
-              </div>
-            </div>
-
-            {/* Mobile-friendly quick part selector pills */}
-            <div className="mt-3 flex flex-wrap gap-2">
-              {anatomyHotspots.map((h, idx) => {
-                const isActive = h.id === selectedPartId
-                const label = h.byVehicleType?.[vehicleType]?.label || h.shortLabel
-                return (
-                  <button
-                    key={h.id}
-                    type="button"
-                    onClick={() => onSelectPart(isActive ? null : h.id)}
-                    className={`inline-flex items-center gap-1.5 rounded-full border px-3 py-1.5 text-xs font-semibold transition ${
-                      isActive
-                        ? 'border-[var(--color-workshop-accent)] bg-[var(--color-workshop-accent)] text-white'
-                        : 'border-[var(--color-workshop-line)] bg-white text-[var(--color-workshop-ink)] hover:border-[var(--color-workshop-steel)]/40'
-                    }`}
-                  >
-                    <span
-                      className={`inline-flex h-4 w-4 items-center justify-center rounded-full text-[10px] font-bold ${
-                        isActive ? 'bg-white/25 text-white' : 'bg-[var(--color-workshop-bg)] text-[var(--color-workshop-steel)]'
-                      }`}
-                    >
-                      {idx + 1}
-                    </span>
-                    {label}
-                  </button>
-                )
-              })}
-            </div>
-          </div>
-
-          {/* Education Panel (outside zoom so text stays crisp) */}
-          <div className="rounded-3xl border border-[var(--color-workshop-line)] bg-white p-6 shadow-sm lg:col-span-5">
-            {!activeHotspot ? (
-              <div className="py-4">
-                <div className="mb-4 flex h-11 w-11 items-center justify-center rounded-2xl bg-[var(--color-workshop-bg)] text-[var(--color-workshop-steel)]">
-                  <Wrench className="h-5 w-5" />
-                </div>
-                <h3 className="font-display text-2xl font-bold text-[var(--color-workshop-ink)]">
-                  Pilih komponen untuk mulai mengecek
-                </h3>
-                <p className="mt-2 text-sm leading-relaxed text-[var(--color-workshop-muted)]">
-                  Klik titik <strong>Rem, Ban, Lampu, Oli Mesin, Penggerak,</strong> atau <strong>Aki</strong> pada gambar motor. Penjelasan kerusakan umum, tanda waktunya diganti, dan cara perawatannya akan langsung muncul di sini.
-                </p>
-
-                <div className="mt-5 space-y-2 rounded-2xl border border-[var(--color-workshop-line)] bg-[var(--color-workshop-bg)]/60 p-4 text-xs text-[var(--color-workshop-muted)]">
-                  <p className="font-bold text-[var(--color-workshop-ink)]">
-                    Tip untuk Pengguna Awam:
-                  </p>
-                  <p>
-                    Bagian <strong>5. Penggerak</strong> otomatis menyesuaikan pilihan motor Anda:
-                    <strong> CVT</strong> untuk Matic, <strong>Rantai & Gir</strong> untuk Bebek, serta{' '}
-                    <strong>Rantai, Gir & Kopling</strong> untuk Sport.
-                  </p>
-                </div>
-              </div>
-            ) : (
-              <div>
-                <div className="flex flex-wrap items-start justify-between gap-2">
-                  <div>
-                    <span className={`inline-block rounded-full border px-2.5 py-0.5 text-[11px] font-semibold ${urgency.cls}`}>
-                      {urgency.label}
-                    </span>
-                    <h3 className="mt-2 font-display text-2xl font-bold text-[var(--color-workshop-ink)]">
-                      {displayLabel}
-                    </h3>
-                  </div>
-                  <button
-                    type="button"
-                    onClick={() => onSelectPart(null)}
-                    className="rounded-lg p-1.5 text-xs font-medium text-[var(--color-workshop-muted)] hover:bg-[var(--color-workshop-bg)] hover:text-[var(--color-workshop-ink)]"
-                  >
-                    Tutup
-                  </button>
-                </div>
-
-                <div className="mt-5 space-y-4 text-sm">
-                  <div>
-                    <h4 className="mb-1.5 flex items-center gap-1.5 text-xs font-bold tracking-wider text-[var(--color-workshop-steel)] uppercase">
-                      <Wrench className="h-3.5 w-3.5" />
-                      Kerusakan yang Sering Terjadi
-                    </h4>
-                    <ul className="space-y-1.5 text-xs leading-relaxed text-[var(--color-workshop-muted)]">
-                      {commonIssues.map((item) => (
-                        <li key={item} className="flex items-start gap-2">
-                          <span className="mt-1.5 h-1.5 w-1.5 shrink-0 rounded-full bg-[var(--color-workshop-accent)]" />
-                          <span>{item}</span>
-                        </li>
-                      ))}
-                    </ul>
-                  </div>
-
-                  <div>
-                    <h4 className="mb-1.5 flex items-center gap-1.5 text-xs font-bold tracking-wider text-amber-800 uppercase">
-                      <AlertTriangle className="h-3.5 w-3.5" />
-                      Tanda Saatnya Dicek / Diganti
-                    </h4>
-                    <ul className="space-y-1.5 text-xs leading-relaxed text-[var(--color-workshop-muted)]">
-                      {replacementSigns.map((item) => (
-                        <li key={item} className="flex items-start gap-2">
-                          <span className="mt-1.5 h-1.5 w-1.5 shrink-0 rounded-full bg-amber-600" />
-                          <span>{item}</span>
-                        </li>
-                      ))}
-                    </ul>
-                  </div>
-
-                  <div>
-                    <h4 className="mb-1.5 flex items-center gap-1.5 text-xs font-bold tracking-wider text-emerald-800 uppercase">
-                      <ShieldCheck className="h-3.5 w-3.5" />
-                      Cara Perawatan Harian
-                    </h4>
-                    <ul className="space-y-1.5 text-xs leading-relaxed text-[var(--color-workshop-muted)]">
-                      {careTips.map((item) => (
-                        <li key={item} className="flex items-start gap-2">
-                          <span className="mt-1.5 h-1.5 w-1.5 shrink-0 rounded-full bg-emerald-600" />
-                          <span>{item}</span>
-                        </li>
-                      ))}
-                    </ul>
-                  </div>
-                </div>
-
-                {/* Actions */}
-                <div className="mt-5 flex flex-wrap gap-2 border-t border-[var(--color-workshop-line)] pt-4">
-                  <button
-                    type="button"
-                    onClick={onTogglePartInBrief}
-                    className={`inline-flex flex-1 items-center justify-center gap-1.5 rounded-xl px-4 py-2.5 text-xs font-semibold transition ${
-                      includePartInBrief
-                        ? 'bg-emerald-700 text-white hover:bg-emerald-800'
-                        : 'bg-[var(--color-workshop-accent)] text-white hover:bg-[var(--color-workshop-accent-hover)]'
-                    }`}
-                  >
-                    {includePartInBrief ? (
-                      <>
-                        <Check className="h-4 w-4" />
-                        Tercatat di Brief WA
-                      </>
-                    ) : (
-                      <>
-                        <Plus className="h-4 w-4" />
-                        Masukkan ke Brief WA
-                      </>
-                    )}
-                  </button>
-                  {activeHotspot.id === 'oli_mesin' && (
-                    <a
-                      href="#cek-oli"
-                      className="inline-flex items-center justify-center gap-1.5 rounded-xl border border-[var(--color-workshop-steel)]/25 bg-[var(--color-workshop-bg)] px-3.5 py-2.5 text-xs font-semibold text-[var(--color-workshop-steel)] hover:bg-stone-200/70"
-                    >
-                      <Gauge className="h-4 w-4" />
-                      Cek Jadwal Oli
-                    </a>
-                  )}
-                </div>
-              </div>
-            )}
-
-            <div className="mt-5 flex items-start gap-2 rounded-xl border border-[var(--color-workshop-line)] bg-[var(--color-workshop-bg)]/80 p-3 text-[11px] leading-relaxed text-[var(--color-workshop-muted)]">
-              <Info className="mt-0.5 h-3.5 w-3.5 shrink-0 text-[var(--color-workshop-steel)]" />
-              <span>{ANATOMY_SAFETY_DISCLAIMER}</span>
-            </div>
-          </div>
-        </div>
-      </div>
-        </div>
-      </div>
-    </section>
+  const grid=hasPanel && (
+    <div className="part-grid" style={{'--cols':columns}}>
+      {group.parts.map((item,i)=>{
+        const rowStart=Math.floor(i/columns)*columns
+        const n=Math.min(columns,group.parts.length-rowStart)
+        return <button key={item.id} style={{left:((i%columns+.5-n/2)/columns+.5)*100+'%',top:((1+Math.floor(i/columns))/Math.ceil(group.parts.length/columns))*100+'%'}}
+          onClick={()=>choose(group.id,item.id)}>{item.label}</button>
+      })}
+    </div>
   )
+  return (
+    <>
+      <div className="motor-window" ref={host} data-level={part?'part':group?'group':'bike'} data-status={status}>
+        {ready && overview && <div className="motor-shadow" style={{opacity:1-.82*open}} />}
+        <canvas key={attempt} ref={canvas} tabIndex={ready&&!hasPanel?0:-1} onKeyDown={keyboard}
+          aria-label={part?part.label+' 360°. Gunakan panah untuk memutar dan tombol plus atau minus untuk zoom.':'Model 3D '+referenceModels[type]+'. Pilih lewat daftar atau klik model.'}/>
+        {!ready && status!=='detail' && <div className="motor-backup">
+          <MotorcycleSVG vehicleType={type} hotspots={type==='matic'?maticHotspots:anatomyHotspots}
+            currentId={part?.topic} onSelect={inspect}/>
+        </div>}
+        {ready && grid}
+      </div>
+      <div className="motor-tools">
+        {ready ? <>
+          <span><Rotate3D size={17}/>{hasPanel?'Pilih bagian':part?'Putar 360°':'Geser untuk memutar'}</span>
+          {part && <>
+            <button onClick={()=>control('out')} aria-label="Perkecil"><Minus/></button>
+            <button onClick={()=>control('in')} aria-label="Perbesar"><Plus/></button>
+          </>}
+          {!hasPanel && <button onClick={()=>control('reset')} aria-label="Atur ulang sudut"><RotateCcw/></button>}
+        </> : failure ? <>
+          <span>Mode 2D</span><button onClick={()=>retry(a=>a+1)}>Coba 3D lagi <RotateCcw/></button>
+        </> : <span role="status">Memuat model 3D…</span>}
+      </div>
+    </>
+  )
+}
+
+export default function MotorcycleAnatomy({ref,vehicleType,onSelectPart,selectedPartId,includePartInBrief,onTogglePartInBrief}) {
+  const section=useRef(null), sheet=useRef(null), directory=useRef(null), details=useRef(null)
+  const [open,setOpen]=useOpening(section,sheet)
+  const [type,setType]=useState(vehicleType)
+  const [focus,setFocus]=useState({})
+  const groups=useMemo(()=>catalogFor(type),[type])
+  const all=groups.flatMap(g=>g.parts)
+  const group=groups.find(g=>g.id===focus.group)
+  const part=group?.parts.find(p=>p.id===focus.part)
+  const items=part?all:groups
+  const current=part||group
+  const index=items.indexOf(current)
+  const topic=anatomyHotspots.find(h=>h.id===part?.topic)
+  const guide=topic?.byVehicleType?.[type]??topic
+  const added=part && includePartInBrief && part.id===selectedPartId
+  const expanded=open>.5
+
+  // Reference models are examples. Browsing a different example must not edit
+  // the user's real vehicle in the oil calculator or change a saved WA item.
+  function choose(groupId,partId){
+    directory.current?.close()
+    setFocus({group:groupId,part:partId})
+    if(!includePartInBrief) onSelectPart(partId??null)
+  }
+  function changeType(id){
+    if(type===id)return
+    setType(id)
+    setOpen(0)
+    choose()
+  }
+  function inspect(id,target=type){
+    const found=findPart(catalogFor(target),id)
+    if(!found) return false
+    setType(target)
+    choose(found.group,found.id)
+    return true
+  }
+  useImperativeHandle(ref,()=>({
+    inspect(id,target=vehicleType) {
+      if(!inspect(id,target))return false
+      section.current.scrollIntoView({behavior:'instant'})
+      return true
+    },
+  }))
+  function back(){
+    if(part)choose(group.id)
+    else {choose();setOpen(1)}
+  }
+  function step(dir) {
+    const next=items[(index+dir+items.length)%items.length]
+    if(part)choose(next.group,next.id)
+    else choose(next.id)
+  }
+  function toggleBrief(){
+    onSelectPart(part.id)
+    if(added||!includePartInBrief)onTogglePartInBrief()
+  }
+  const description = current?.overview ?? (expanded
+    ? 'Pilih mesin, roda, atau kelompok lain untuk melihat bagian di dalamnya.'
+    : 'Buka bodi untuk melihat mesin, lalu pilih bagian yang ingin kamu pelajari.')
+  return <section id="anatomi" ref={section} aria-label="Anatomi motor" onKeyDown={e=>{
+    if(e.key==='Escape' && current && !directory.current.open && !details.current.open)back()
+  }}>
+    <div className="ride-track">
+      <div className="anatomy-sheet" ref={sheet}>
+        <Scooter/>
+        <div className="inspection">
+          <div className="inspection-layout">
+            <div className="motor-plate">
+              <div className="motor-top">
+                <div role="group" aria-label="Jenis motor contoh">
+                  {motorcycleTypes.map(t=><button key={t.id} aria-pressed={t.id===type}
+                    onClick={()=>changeType(t.id)}>{t.shortLabel}</button>)}
+                </div>
+                <button className="motor-list" onClick={()=>directory.current.showModal()}><List/> Daftar<span> bagian</span></button>
+              </div>
+              <ModelView key={type} {...{type,groups,group,part,open,choose,inspect}} toggle={()=>setOpen(expanded?0:1)}/>
+            </div>
+            <div className="inspection-copy">
+              <div className="motor-path">
+                {current ? <button onClick={back}><ArrowLeft/> {part?group.label:referenceModels[type]}</button>
+                  : <span>Anatomi motor</span>}
+                <span>{current?fmt(index+1)+' / '+fmt(items.length):all.length+' komponen'}</span>
+              </div>
+              <div aria-live="polite" className="inspection-story" key={current?.id||type}>
+                <h2 data-long={(current?.label||referenceModels[type]).length>13}>{current?.label||referenceModels[type]}</h2>
+                <p>{description}</p>
+              </div>
+              <div className="motor-actions">
+                {!current ? <>
+                  <button className="motor-main" onClick={()=>expanded?choose('engine'):setOpen(1)}>
+                    {expanded?'Bedah mesin':'Buka bodi'}{expanded?<ArrowUpRight/>:<ArrowDown/>}
+                  </button>
+                  {expanded && <button onClick={()=>setOpen(0)}>Pasang bodi</button>}
+                </> : <>
+                  <button className="motor-main" onClick={()=>part?details.current.showModal():choose(group.id,group.parts[0].id)}>
+                    {part?'Info & konsultasi':'Lihat bagian'} <ArrowUpRight/>
+                  </button>
+                  <button aria-label="Komponen sebelumnya" onClick={()=>step(-1)}><ArrowLeft/></button>
+                  <button aria-label="Komponen berikutnya" onClick={()=>step(1)}><ArrowRight/></button>
+                </>}
+              </div>
+            </div>
+          </div>
+          <div className="inspection-foot"><span>{ANATOMY_SAFETY_DISCLAIMER}</span><a href="#cek-oli">Cek oli ↓</a></div>
+        </div>
+        <dialog className="inspection-details" ref={directory} aria-labelledby="part-list">
+          <button className="inspection-close" aria-label="Tutup daftar" onClick={()=>directory.current.close()}><X/></button>
+          <small>{referenceModels[type]} · {all.length} bagian</small>
+          <h3 id="part-list">Daftar komponen</h3>
+          {groups.map(g=><div className="motor-group" key={g.id}>
+            <button onClick={()=>choose(g.id)}>{g.label} <ChevronRight/></button>
+            <div>{g.parts.map(item=><button key={item.id} aria-pressed={item.id===part?.id}
+              onClick={()=>choose(g.id,item.id)}>{item.label}</button>)}</div>
+          </div>)}
+        </dialog>
+        <dialog className="inspection-details" ref={details} aria-labelledby="part-name">
+          <button className="inspection-close" aria-label="Tutup penjelasan" onClick={()=>details.current.close()}><X/></button>
+          {part && <>
+            <small>{referenceModels[type]} / {group.label}</small>
+            <h3 id="part-name">{part.label}</h3>
+            <p>{part.overview}</p>
+            {guide && <>
+              <small>Gejala & perawatan · {guide.label}</small>
+              {[['Masalah umum',guide.commonIssues],['Tanda perlu diperiksa',guide.replacementSigns],['Cara merawat',guide.careTips]].map(([label,lines])=>
+                <div key={label}><h4>{label}</h4><ul>{lines.map(line=><li key={line}>{line}</li>)}</ul></div>)}
+            </>}
+            <p>{ANATOMY_SAFETY_DISCLAIMER}</p>
+            <button className="motor-main" aria-pressed={!!added} onClick={toggleBrief}>
+              {added?<><Check/> Hapus dari brief WA</>:includePartInBrief?'Ganti komponen di brief WA':'Masukkan ke brief WA'}
+            </button>
+            {part.topic==='oli_mesin' && <a href="#cek-oli" onClick={()=>details.current.close()}>Cek jadwal oli ↓</a>}
+          </>}
+        </dialog>
+      </div>
+    </div>
+  </section>
 }

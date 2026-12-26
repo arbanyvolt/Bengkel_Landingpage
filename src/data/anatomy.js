@@ -1,5 +1,5 @@
 /**
- * Data Anatomi Motor 2D Interaktif (Side-View Zoom-In + Callout Lines)
+ * Data anatomi 3D dan enam topik bersama untuk tampilan 2D dan asisten.
  *
  * Catatan Validasi:
  * - Seluruh poin edukasi di bawah adalah panduan umum mekanik roda dua untuk pengguna awam.
@@ -40,6 +40,7 @@ export const anatomyHotspots = [
   {
     id: 'rem',
     label: 'Sistem Rem',
+    overview: 'Rem memperlambat putaran roda. Saat kampas menipis, tarikan tuas bisa terasa lebih dalam atau muncul bunyi decit.',
     shortLabel: 'Rem',
     zoomTarget: { x: 24, y: 68, scale: 2.35 },
     calloutAnchor: { x: 24, y: 68 },
@@ -66,6 +67,7 @@ export const anatomyHotspots = [
   {
     id: 'ban',
     label: 'Ban & Pelek',
+    overview: 'Ban menjaga cengkeraman motor di jalan. Alur yang mulai rata membuat air lebih sulit mengalir saat hujan.',
     shortLabel: 'Ban',
     zoomTarget: { x: 76, y: 74, scale: 2.15 },
     calloutAnchor: { x: 76, y: 74 },
@@ -92,6 +94,7 @@ export const anatomyHotspots = [
   {
     id: 'lampu',
     label: 'Lampu & Pencahayaan',
+    overview: 'Lampu menerangi jalan dan memberi isyarat kepada pengendara lain. Perhatikan bila cahayanya meredup atau berkedip.',
     shortLabel: 'Lampu',
     zoomTarget: { x: 26, y: 31, scale: 2.2 },
     calloutAnchor: { x: 26, y: 31 },
@@ -117,6 +120,7 @@ export const anatomyHotspots = [
   {
     id: 'oli_mesin',
     label: 'Oli Mesin',
+    overview: 'Oli melumasi bagian mesin yang bergerak. Saat volumenya berkurang, gesekan antarbagian mesin bisa meningkat.',
     shortLabel: 'Oli Mesin',
     zoomTarget: { x: 52, y: 63, scale: 2.3 },
     calloutAnchor: { x: 52, y: 63 },
@@ -146,6 +150,7 @@ export const anatomyHotspots = [
     byVehicleType: {
       matic: {
         label: 'Area CVT (V-Belt & Roller)',
+        overview: 'CVT menyalurkan tenaga mesin ke roda belakang secara otomatis. Debu di ruang CVT bisa memicu getaran saat motor mulai melaju.',
         commonIssues: [
           'Debu menumpuk di ruang CVT memicu getar/"gredek" saat tarikan awal.',
           'Roller peyang atau kampas ganda aus sehingga akselerasi terasa lambat dan boros bensin.',
@@ -165,6 +170,7 @@ export const anatomyHotspots = [
       },
       bebek: {
         label: 'Rantai & Gir',
+        overview: 'Rantai menghubungkan gir depan dan belakang. Rantai yang kendur bisa berbunyi dan membuat tarikan motor tersentak.',
         commonIssues: [
           'Rantai kendur karena pemakaian harian sehingga menimbulkan bunyi berisik atau risiko lepas.',
           'Rantai kering/berkarat akibat jarang dilumasi, terutama saat sering kehujanan.',
@@ -183,6 +189,7 @@ export const anatomyHotspots = [
       },
       sport: {
         label: 'Rantai, Gir & Kopling',
+        overview: 'Kopling mengatur aliran tenaga saat berpindah gigi. Rantai dan gir meneruskan tenaga itu ke roda belakang.',
         commonIssues: [
           'Setelan kabel kopling terlalu longgar atau keras sehingga oper gigi terasa kasar.',
           'Kampas kopling mulai aus/selip sehingga mesin meraung tetapi laju motor kurang responsif.',
@@ -208,6 +215,7 @@ export const anatomyHotspots = [
   {
     id: 'aki_kelistrikan',
     label: 'Aki & Kelistrikan',
+    overview: 'Aki menyimpan energi untuk starter dan kelistrikan motor. Saat dayanya melemah, starter bisa terasa berat.',
     shortLabel: 'Aki',
     zoomTarget: { x: 47, y: 47, scale: 2.2 },
     calloutAnchor: { x: 47, y: 47 },
@@ -231,3 +239,93 @@ export const anatomyHotspots = [
     suggestedServiceId: 'cek-ganti-aki',
   },
 ]
+
+// The catalogue is independent of the legacy six SVG anchors. Each ID also
+// identifies a named assembly in the GLBs and stays stable across quality levels.
+export const referenceModels = {
+  matic: 'BeAT 110 eSP', bebek: 'Supra X 125 FI', sport: 'CB150R StreetFire',
+}
+const sections = [
+  ['engine', 'Mesin', 'Gerak piston diteruskan oleh batang piston ke poros engkol. Pilih bagian mesin untuk melihatnya dari dekat.', [
+    ['piston', 'Piston', 'Piston bergerak naik turun di dalam silinder. Saat campuran terbakar, tekanan gas mendorongnya dan memutar poros engkol lewat batang piston.'],
+    ['barrel', 'Silinder', 'Dinding silinder memandu gerak piston. Permukaannya bersentuhan dengan ring piston dan dilapisi lapisan tipis oli.'],
+    ['valve', 'Klep', 'Klep masuk membuka jalur udara dan bahan bakar. Klep buang membuka jalur gas sisa pembakaran.'],
+    ['cam', 'Poros nok', 'Tonjolan pada poros nok mengatur kapan klep terbuka. Pegas mengembalikan klep ke posisi tertutup.'],
+    ['crank', 'Poros engkol', 'Poros engkol mengubah gerak lurus piston menjadi putaran yang diteruskan ke sistem penggerak.'],
+    ['rod', 'Batang piston', 'Batang ini menghubungkan pin piston dengan poros engkol. Kedua ujungnya bisa berayun saat piston bergerak.'],
+    ['plug', 'Busi', 'Percikan listrik di celah elektroda busi menyalakan campuran udara dan bahan bakar di ruang bakar.'],
+  ]],
+  ['wheels', 'Roda', 'Lihat bagaimana ban, pelek, dan bantalan bekerja bersama saat motor melaju.', [
+    ['tire', 'Ban', 'Karet ban mencengkeram permukaan jalan. Alur pada telapak membantu mengalirkan air dari bidang kontak.', 'ban'],
+    ['rim', 'Pelek', 'Pelek menopang ban dan menghubungkannya dengan pusat roda melalui palang.', 'ban'],
+    ['bearing', 'Bantalan roda', 'Bola baja menggelinding di antara dua cincin agar roda bisa berputar dengan sedikit gesekan pada porosnya.', 'ban'],
+  ]],
+  ['brakes', 'Pengereman', 'Amati bagian yang mengubah energi gerak roda menjadi panas melalui gesekan.', [
+    ['disc', 'Cakram', 'Piringan ini ikut berputar dengan roda. Kampas menjepit kedua sisinya saat rem bekerja.', 'rem'],
+    ['caliper', 'Kaliper', 'Tekanan minyak rem menggerakkan piston kecil di dalam kaliper sehingga kampas menekan cakram.', 'rem'],
+    ['pads', 'Kampas rem', 'Lapisan gesek pada kampas bersentuhan dengan cakram untuk memperlambat roda. Lapisan ini menipis seiring pemakaian.', 'rem'],
+    ['drum', 'Tromol', 'Sepatu rem menekan permukaan bagian dalam tromol untuk memperlambat putaran roda belakang.', 'rem', ['matic','bebek']],
+  ]],
+  ['electric', 'Kelistrikan', 'Telusuri sumber listrik, pengendali mesin, pengapian, dan penerangan.', [
+    ['battery', 'Aki', 'Aki menyimpan energi listrik untuk menghidupkan mesin dan memasok perangkat listrik saat dibutuhkan.', 'aki_kelistrikan'],
+    ['ecu', 'ECU', 'Komputer kecil ini membaca data sensor dan mengatur waktu pengapian serta jumlah bahan bakar yang disemprotkan.','aki_kelistrikan'],
+    ['coil', 'Koil', 'Koil menghasilkan tegangan tinggi yang diperlukan busi untuk membuat percikan listrik.', 'aki_kelistrikan'],
+    ['headlight', 'Lampu depan', 'Reflektor dan lensa mengarahkan cahaya ke permukaan jalan di depan motor.', 'lampu'],
+    ['tail', 'Lampu belakang', 'Lampu ini menandai posisi motor dari belakang. Cahaya rem memberi tanda saat pengendara mengerem.', 'lampu'],
+  ]],
+  ['suspension', 'Suspensi', 'Pegas menopang beban, sedangkan peredam mengendalikan pantulan setelah roda melewati jalan bergelombang.', [
+    ['fork', 'Garpu depan', 'Tabung garpu bergerak naik turun mengikuti permukaan jalan sambil menjaga arah roda depan.'],
+    ['shock', 'Sok belakang', 'Pegas menahan beban motor dan peredam di dalamnya memperlambat gerak pantul roda belakang.'],
+  ]],
+  ['oil', 'Pelumasan', 'Ikuti jalur oli yang melindungi bagian mesin yang saling bergesekan.', [
+    ['pump', 'Pompa oli', 'Putaran rotor mendorong oli dari penampung ke saluran pelumasan di dalam mesin.', 'oli_mesin'],
+    ['filter', 'Saringan oli', 'Saringan menahan partikel agar tidak ikut beredar bersama oli ke bagian mesin lainnya.', 'oli_mesin'],
+    ['cap', 'Tutup pengisian oli', 'Tutup berulir menutup lubang pengisian oli pada rumah mesin agar oli tidak keluar dan kotoran tidak masuk.', 'oli_mesin'],
+  ]],
+  ['fuel', 'Bahan bakar', 'Dari tangki ke saluran masuk, bahan bakar bertemu udara sebelum masuk ke ruang bakar.', [
+    ['tank', 'Tangki', 'Tangki menyimpan bensin yang akan dipasok ke injektor. Bentuknya mengikuti ruang yang tersedia di rangka.'],
+    ['injector', 'Injektor', 'Injektor menyemprotkan bensin dalam butiran halus. Durasi semprotan diatur secara elektronik oleh ECU.'],
+    ['throttle', 'Throttle body', 'Saat gas diputar, katup di dalam saluran ini mengatur banyaknya udara yang masuk ke mesin.'],
+  ]],
+  ['exhaust', 'Knalpot', 'Telusuri aliran gas dari mesin menuju ujung knalpot.', [
+    ['pipe', 'Leher knalpot', 'Pipa melengkung ini menyalurkan gas panas dari lubang buang di kepala silinder ke peredam.'],
+    ['muffler', 'Peredam suara', 'Ruang di dalam tabung knalpot mengurangi suara denyut gas buang sebelum keluar.'],
+  ]],
+  ['frame', 'Rangka & kemudi', 'Kenali struktur yang menyatukan mesin, roda, dan pengendali arah motor.', [
+    ['chassis', 'Rangka', 'Rangka menopang mesin dan pengendara serta menjaga posisi kemudi dan suspensi.'],
+    ['swing', 'Lengan ayun', 'Lengan ini menuntun roda belakang saat suspensi bergerak. Pada skuter, unit mesin dan transmisi ikut mengayun.'],
+    ['bars', 'Setang', 'Setang meneruskan gerakan tangan ke kemudi dan garpu depan untuk mengarahkan roda.'],
+  ]],
+]
+const cvt = [
+  ['belt', 'V-belt', 'Sabuk lentur meneruskan putaran antara kedua puli. Posisinya berubah seiring perubahan rasio CVT.'],
+  ['roller', 'Roller', 'Saat putaran meningkat, roller bergerak keluar dan mendorong sisi puli depan sehingga jalur sabuk bergeser.'],
+  ['primary', 'Puli depan', 'Dua bidang tirus pada puli depan mendekat atau menjauh sehingga diameter lintasan sabuk berubah.'],
+  ['secondary', 'Puli belakang', 'Puli belakang menyesuaikan lintasan sabuk dengan bantuan pegas dan meneruskan putaran ke kopling.'],
+  ['clutch', 'Kampas ganda', 'Saat putaran naik, sepatu kopling bergerak keluar dan mencengkeram mangkuk untuk menyalurkan tenaga ke roda.'],
+]
+const chain = [
+  ['chain', 'Rantai', 'Mata rantai mengait pada gigi kedua gir untuk menyalurkan putaran mesin ke roda belakang.'],
+  ['frontGear', 'Gir depan', 'Gir kecil pada poros keluaran transmisi menarik rantai saat motor bergerak.'],
+  ['rearGear', 'Gir belakang', 'Gir besar terpasang pada roda belakang dan menerima tarikan rantai dari gir depan.'],
+  ['gearbox', 'Transmisi', 'Pasangan roda gigi dengan ukuran berbeda mengubah perbandingan putaran dan torsi yang diteruskan ke roda.'],
+]
+export function catalogFor(type) {
+  const drive = type === 'matic' ? cvt : [...chain, type === 'sport'
+    ? ['manual', 'Kopling manual', 'Tuas di setang mengatur tekanan pada susunan pelat kopling untuk menyambung atau memutus tenaga mesin.']
+    : ['auto', 'Kopling sentrifugal', 'Kopling ini menghubungkan tenaga mesin secara otomatis saat putaran naik, tanpa tuas kopling tangan.']]
+  return [...sections, ['drive', type === 'matic' ? 'CVT' : 'Penggerak',
+    motorcycleTypes.find(t => t.id === type).drivetrainLabel, drive]]
+    .map(([id, label, overview, items]) => ({
+      id, label, overview,
+      parts: items.filter(row => !row[4] || row[4].includes(type))
+        .map(([key, name, text, topic]) => ({
+          id: key, label: name, overview: text, group: id, topic: id === 'drive' ? 'penggerak' : topic,
+        })),
+    }))
+}
+
+export function findPart(groups, id) {
+  const all = groups.flatMap(g => g.parts)
+  return all.find(p => p.id === id) ?? all.find(p => p.topic === id)
+}

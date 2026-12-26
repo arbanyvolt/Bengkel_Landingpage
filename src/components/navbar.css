@@ -17,21 +17,18 @@
   position: fixed;
   inset: 0 0 auto;
   z-index: 40;
-  background: linear-gradient(#0b090780, transparent);
-}
-.bjm-nav[data-mode="solid"] > .bjm-bar { background: #151513fa }
-.bjm-nav[data-mode="screen"] > .bjm-bar {
   background: transparent;
-  mix-blend-mode: difference;
 }
-.bjm-nav[data-mode="screen"] > .bjm-bar :is(.bjm-contacts, .bjm-home) { visibility: hidden }
+.bjm-nav > .bjm-bar :is(.bjm-home svg, .bjm-contacts svg, .bjm-toggle) {
+  filter: drop-shadow(0 1px 2px #000c) drop-shadow(0 0 6px #0006);
+}
 .bjm-home {
   grid-column: 2;
   padding: 12px;
 }
 .bjm-home svg { width: clamp(54px, 5vw, 78px) }
-.bjm-contacts { display: flex; margin-left: -12px }
-.bjm-contacts a { padding: 13px; transition: opacity .3s }
+.bjm-contacts { display: flex; justify-self: start; margin-left: -12px }
+.bjm-contacts a { display: grid; place-items: center; width: 44px; height: 44px; transition: opacity .3s }
 .bjm-toggle {
   grid-column: 3;
   justify-self: end;
@@ -93,8 +90,8 @@ html:has(#bjm-menu[open]) { overflow: hidden }
   max-height: none;
   margin: 0;
   overflow-x: hidden;
-  background: #340205;
-  color: #f2f1ed;
+  background: var(--color-workshop-accent);
+  color: var(--color-workshop-bg);
   opacity: 0;
   transition: opacity .3s .3s, display .6s allow-discrete, overlay .6s allow-discrete;
 }
@@ -159,7 +156,6 @@ html:has(#bjm-menu[open]) { overflow: hidden }
   text-shadow: 0 -1.5em currentColor;
   transition: transform .5s var(--menu-ease);
 }
-#bjm-menu nav .bjm-contacts { display: none }
 #bjm-menu footer {
   position: relative;
   display: flex;
@@ -174,13 +170,14 @@ html:has(#bjm-menu[open]) { overflow: hidden }
   .bjm-contacts:has(a:hover) a:not(:hover), .bjm-toggle:hover > span { opacity: .4 }
   .bjm-nav > .bjm-bar .bjm-toggle:hover b:nth-child(2) { transform: scaleX(.5) }
   #bjm-menu ul:has(a:hover) a:not(:hover) { opacity: .2 }
+  #bjm-menu li a:is(:hover, :focus-visible) { color: var(--color-workshop-gold) }
   #bjm-menu li a:hover span { transform: translateY(1.5em) }
 }
 @media (max-width: 1023px) {
   .bjm-bar { height: 64px }
-  .bjm-toggle > span, .bjm-bar .bjm-contacts { display: none }
+  .bjm-home { padding: 14px 8px }
+  .bjm-toggle > span { display: none }
   .bjm-toggle i { --gap: 6px; width: 24px }
-  #bjm-menu nav .bjm-contacts { display: flex; margin: 0 }
   #bjm-menu footer { flex-direction: column; padding-bottom: 22px; text-align: center }
   .bjm-watermark { width: 175%; left: -37.5% }
 }

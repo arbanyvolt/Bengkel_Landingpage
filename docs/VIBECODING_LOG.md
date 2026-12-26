@@ -184,3 +184,16 @@ Tujuannya mencatat **bagaimana tim mengarahkan AI secara terstruktur untuk memec
 ### [2026-12-26] Transisi skuter ke Anatomi Motor
 - Slogan tetap tampil sampai tertutup halaman Anatomi. Posisi vertikal halaman dikunci dengan CSS sticky selama transisi. Getaran dan kemiringan diterapkan pada bodi SVG, dengan efek knalpot dan tekstur jalan. Sudut kedua roda dalam radian dihitung dari jarak tempuh dibagi radius ban pada ukuran tampil.
 - Chrome pada 360×740, 390×844 dan 1440×900 menunjukkan perubahan posisi vertikal slide 0 px sepanjang 89 sampel gerak per ukuran. Uji mencakup putaran kedua roda, scroll balik, tautan navigasi dan tombol jenis motor. Build produksi dan 27 tes Node lulus.
+
+### [2026-12-26] Palet warna BJM
+- Warna utama mengikuti lima nilai brand dari CSS publik Forge Automotive (#0C0C0C, #161616, #410306, #C5A064, #F2F1ED). Warna diterapkan pada navigasi, slogan, skuter, anatomi, kontrol layanan, ikon dan footer. Boot tetap putih dan warna status dibedakan.
+- Chrome pada 360×740, 390×844 dan 1440×900 menampilkan transisi motor, anatomi, footer dan navigasi tanpa luapan horizontal. Build produksi dan 27 tes Node lulus.
+
+### [2026-12-26] Monitor gelap dan tur enam komponen
+- Mengikuti referensi visual Forge Automotive dan memeriksa kembali hasil REA serta JavaScript publik untuk efek pengisian teks per baris. Monitor menggunakan tekstur SVG lokal, warna hitam dan teks gading. Area kerja oli, estimasi dan informasi memakai tema gelap.
+- Anatomi memperlihatkan model, enam titik, penjelasan yang berubah saat digulir, zoom dan panel gejala/perawatan. Komponen yang dipilih untuk brief tetap tersimpan selama pengunjung membaca bagian lain. Saat mode minim gerak aktif atau layar terlalu pendek, pengunjung berpindah memakai panah atau titik dan teks langsung terang.
+- Build produksi dan 27 tes Node lulus. Simulasi Chrome pada 360×740, 390×844, 768×1024 dan 1440×900 menampilkan urutan enam komponen maju dan mundur. Uji tambahan mencakup 844×390, mode minim gerak, zoom, jenis motor, panel, brief lokal, pilihan pemakaian oli, serta estimasi. Tidak mengirim pesan ke WhatsApp.
+
+### [2026-12-26] Navbar transparan
+- Menghapus pergantian latar dan penyembunyian logo serta kontak saat menggulir. WhatsApp dan Maps selalu di kiri, logo BJM di tengah dan tombol menu di kanan. Tombol chat HP pindah ke sebelah tombol menu.
+- Chrome pada lebar 320, 360, 390 dan 1440 px menunjukkan latar transparan, logo terpusat dan tombol dapat diakses di semua bagian serta menu. Build produksi dan 27 tes Node lulus.

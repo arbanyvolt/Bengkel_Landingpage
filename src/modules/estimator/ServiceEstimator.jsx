@@ -58,10 +58,10 @@ export default function ServiceEstimator({
   )
 
   return (
-    <section id="estimasi" className="py-14 sm:py-20">
+    <section id="estimasi" className="workshop-chapter">
       <div className="mx-auto max-w-6xl px-4 sm:px-6 lg:px-8">
         <div className="flex flex-col justify-between gap-4 md:flex-row md:items-end">
-          <div className="max-w-2xl">
+          <div className="chapter-title">
             <p className="text-xs font-bold tracking-[0.14em] text-[var(--color-workshop-accent)] uppercase">
               03 / Biaya servis
             </p>
@@ -79,7 +79,7 @@ export default function ServiceEstimator({
         </div>
 
         {/* Vehicle Type & Model Selector */}
-        <div className="mt-7 rounded-2xl border border-[var(--color-workshop-line)] bg-white p-4">
+        <div className="mt-7 rounded-2xl border border-[var(--color-workshop-line)] bg-[var(--color-workshop-surface)] p-4">
           <div className={`grid gap-3 sm:grid-cols-2 ${isOtherModel ? 'lg:grid-cols-3' : ''}`}>
             <div>
               <label
@@ -154,8 +154,8 @@ export default function ServiceEstimator({
                 onClick={() => setActiveCategory(cat.id)}
                 className={`rounded-full border px-4 py-1.5 text-xs font-semibold transition sm:text-sm ${
                   active
-                    ? 'border-[var(--color-workshop-steel)] bg-[var(--color-workshop-steel)] text-white'
-                    : 'border-[var(--color-workshop-line)] bg-white text-[var(--color-workshop-muted)] hover:border-[var(--color-workshop-steel)]/40 hover:text-[var(--color-workshop-ink)]'
+                    ? 'border-[var(--color-workshop-steel)] chapter-selected'
+                    : 'border-[var(--color-workshop-line)] bg-[var(--color-workshop-surface)] text-[var(--color-workshop-muted)] hover:border-[var(--color-workshop-steel)]/40 hover:text-[var(--color-workshop-ink)]'
                 }`}
               >
                 {cat.label}
@@ -179,8 +179,8 @@ export default function ServiceEstimator({
                   key={svc.id}
                   className={`flex flex-col rounded-2xl border p-5 transition ${
                     isSelected
-                      ? 'border-[var(--color-workshop-accent)] bg-white shadow-sm ring-1 ring-[var(--color-workshop-accent)]/20'
-                      : 'border-[var(--color-workshop-line)] bg-white hover:border-[var(--color-workshop-steel)]/40'
+                      ? 'border-[var(--color-workshop-accent)] bg-[var(--color-workshop-surface)] shadow-sm ring-1 ring-[var(--color-workshop-accent)]/20'
+                      : 'border-[var(--color-workshop-line)] bg-[var(--color-workshop-surface)] hover:border-[var(--color-workshop-steel)]/40'
                   }`}
                 >
                   <div className="flex items-start justify-between gap-3">
@@ -192,8 +192,8 @@ export default function ServiceEstimator({
                       <span
                         className={`mt-0.5 flex h-5 w-5 shrink-0 items-center justify-center rounded-md border transition ${
                           isSelected
-                            ? 'border-[var(--color-workshop-accent)] bg-[var(--color-workshop-accent)] text-white'
-                            : 'border-stone-400 bg-white'
+                            ? 'border-[var(--color-workshop-accent)] chapter-selected'
+                            : 'border-stone-400 bg-[var(--color-workshop-surface)]'
                         }`}
                       >
                         {isSelected && <Check className="h-3.5 w-3.5" />}
@@ -220,7 +220,7 @@ export default function ServiceEstimator({
                           onClick={() => onChangePartOption(svc.id, opt.id)}
                           className={`rounded-lg border px-2.5 py-1 text-[11px] font-medium transition ${
                             optActive
-                              ? 'border-[var(--color-workshop-steel)] bg-[var(--color-workshop-steel)] text-white'
+                              ? 'border-[var(--color-workshop-steel)] chapter-selected'
                               : 'border-[var(--color-workshop-line)] bg-[var(--color-workshop-bg)] text-[var(--color-workshop-ink)] hover:border-[var(--color-workshop-steel)]/40'
                           }`}
                         >
@@ -244,7 +244,7 @@ export default function ServiceEstimator({
           </div>
 
           {/* Summary Panel */}
-          <aside className="sticky top-20 rounded-3xl border border-[var(--color-workshop-line)] bg-white p-6 shadow-sm lg:col-span-4">
+          <aside className="sticky top-20 rounded-3xl border border-[var(--color-workshop-line)] bg-[var(--color-workshop-surface)] p-6 shadow-sm lg:col-span-4">
             <h3 className="font-display text-xl font-bold text-[var(--color-workshop-ink)]">
               Ringkasan Estimasi
             </h3>
@@ -296,7 +296,7 @@ export default function ServiceEstimator({
                 <button
                   type="button"
                   onClick={onOpenBrief}
-                  className="mt-2 inline-flex w-full items-center justify-center gap-2 rounded-xl bg-[var(--color-workshop-accent)] px-4 py-3 text-sm font-semibold text-white transition hover:bg-[var(--color-workshop-accent-hover)]"
+                  className="mt-2 inline-flex w-full items-center justify-center gap-2 rounded-xl chapter-selected px-4 py-3 text-sm font-semibold transition"
                 >
                   <MessageCircle className="h-4 w-4" />
                   Tinjau & Kirim ke WhatsApp
@@ -311,7 +311,7 @@ export default function ServiceEstimator({
         </div>
 
         {/* Spare Part Availability Catalog */}
-        <div className="mt-12 rounded-3xl border border-[var(--color-workshop-line)] bg-white p-6 sm:p-8">
+        <div className="mt-12 rounded-3xl border border-[var(--color-workshop-line)] bg-[var(--color-workshop-surface)] p-6 sm:p-8">
           <div className="flex flex-wrap items-center justify-between gap-2">
             <div>
               <h3 className="flex items-center gap-2 text-lg font-bold text-[var(--color-workshop-ink)]">

@@ -59,7 +59,7 @@ const STATUS_UI = {
   },
   kuning: {
     box: 'border-amber-200 bg-amber-50',
-    pill: 'bg-amber-600 text-white',
+    pill: 'bg-amber-800 text-white',
     bar: 'bg-amber-500',
     text: 'text-amber-950',
     icon: AlertTriangle,
@@ -163,10 +163,10 @@ export default function OilCalculatorSection({
   return (
     <section
       id="cek-oli"
-      className="border-y border-[var(--color-workshop-line)] bg-white py-14 sm:py-20"
+      className="workshop-chapter"
     >
       <div className="mx-auto max-w-6xl px-4 sm:px-6 lg:px-8">
-        <div className="max-w-2xl">
+        <div className="chapter-title">
           <p className="text-xs font-bold tracking-[0.14em] text-[var(--color-workshop-accent)] uppercase">
             02 / Perawatan
           </p>
@@ -196,8 +196,8 @@ export default function OilCalculatorSection({
                       onClick={() => onChangeVehicleType(id)}
                       className={`rounded-xl border px-3 py-2.5 text-xs font-semibold transition ${
                         active
-                          ? 'border-[var(--color-workshop-steel)] bg-[var(--color-workshop-steel)] text-white'
-                          : 'border-[var(--color-workshop-line)] bg-white text-[var(--color-workshop-ink)] hover:border-[var(--color-workshop-steel)]/40'
+                          ? 'border-[var(--color-workshop-steel)] chapter-selected'
+                          : 'border-[var(--color-workshop-line)] bg-[var(--color-workshop-surface)] text-[var(--color-workshop-ink)] hover:border-[var(--color-workshop-steel)]/40'
                       }`}
                     >
                       {id === 'matic' ? 'Matic' : id === 'bebek' ? 'Bebek (Gigi)' : 'Sport / Kopling'}
@@ -219,7 +219,7 @@ export default function OilCalculatorSection({
                 id="oil-model"
                 value={selectedModel?.id || ''}
                 onChange={(e) => onChangeModelId?.(e.target.value)}
-                className="w-full rounded-xl border border-[var(--color-workshop-line)] bg-white px-3.5 py-2.5 text-sm font-medium text-[var(--color-workshop-ink)] outline-none focus:border-[var(--color-workshop-steel)]"
+                className="w-full rounded-xl border border-[var(--color-workshop-line)] bg-[var(--color-workshop-surface)] px-3.5 py-2.5 text-sm font-medium text-[var(--color-workshop-ink)] outline-none focus:border-[var(--color-workshop-steel)]"
               >
                 {currentSchedule.models.map((m) => (
                   <option key={m.id} value={m.id}>
@@ -248,7 +248,7 @@ export default function OilCalculatorSection({
                           ? 'Contoh: Honda Astrea, Suzuki Shogun...'
                           : 'Contoh: Kawasaki W175, Honda Tiger...'
                     }
-                    className="w-full rounded-xl border border-[var(--color-workshop-line)] bg-white px-3.5 py-2.5 text-sm font-medium text-[var(--color-workshop-ink)] outline-none focus:border-[var(--color-workshop-steel)]"
+                    className="w-full rounded-xl border border-[var(--color-workshop-line)] bg-[var(--color-workshop-surface)] px-3.5 py-2.5 text-sm font-medium text-[var(--color-workshop-ink)] outline-none focus:border-[var(--color-workshop-steel)]"
                   />
                 </div>
               )}
@@ -272,7 +272,7 @@ export default function OilCalculatorSection({
                 max={new Date().toISOString().slice(0, 10)}
                 value={lastChangeDate}
                 onChange={(e) => setLastChangeDate(e.target.value)}
-                className="w-full rounded-xl border border-[var(--color-workshop-line)] bg-white px-3.5 py-2.5 text-sm font-medium text-[var(--color-workshop-ink)] outline-none focus:border-[var(--color-workshop-steel)]"
+                className="w-full rounded-xl border border-[var(--color-workshop-line)] bg-[var(--color-workshop-surface)] px-3.5 py-2.5 text-sm font-medium text-[var(--color-workshop-ink)] outline-none focus:border-[var(--color-workshop-steel)]"
               />
             </div>
 
@@ -282,13 +282,13 @@ export default function OilCalculatorSection({
                 <span className="text-xs font-bold tracking-wider text-[var(--color-workshop-steel)] uppercase">
                   4. Perkiraan Pemakaian
                 </span>
-                <div className="inline-flex rounded-lg border border-[var(--color-workshop-line)] bg-white p-0.5 text-xs">
+                <div className="inline-flex rounded-lg border border-[var(--color-workshop-line)] bg-[var(--color-workshop-surface)] p-0.5 text-xs">
                   <button
                     type="button"
                     onClick={() => setUsageMode('daily')}
                     className={`rounded-md px-2.5 py-1 font-semibold ${
                       usageMode === 'daily'
-                        ? 'bg-[var(--color-workshop-steel)] text-white'
+                        ? 'chapter-selected'
                         : 'text-[var(--color-workshop-muted)]'
                     }`}
                   >
@@ -299,7 +299,7 @@ export default function OilCalculatorSection({
                     onClick={() => setUsageMode('weekly')}
                     className={`rounded-md px-2.5 py-1 font-semibold ${
                       usageMode === 'weekly'
-                        ? 'bg-[var(--color-workshop-steel)] text-white'
+                        ? 'chapter-selected'
                         : 'text-[var(--color-workshop-muted)]'
                     }`}
                   >
@@ -318,15 +318,15 @@ export default function OilCalculatorSection({
                         onClick={() => setDailyKm(preset.kmPerDay)}
                         className={`rounded-xl border px-3 py-2 text-left text-xs font-medium transition ${
                           Number(dailyKm) === preset.kmPerDay
-                            ? 'border-[var(--color-workshop-accent)] bg-[#faeae4] text-[#7a2c14]'
-                            : 'border-[var(--color-workshop-line)] bg-white text-[var(--color-workshop-muted)] hover:border-stone-400'
+                            ? 'border-[var(--color-workshop-accent)] bg-[var(--color-workshop-tint)] text-[var(--color-workshop-accent)]'
+                            : 'border-[var(--color-workshop-line)] bg-[var(--color-workshop-surface)] text-[var(--color-workshop-muted)] hover:border-stone-400'
                         }`}
                       >
                         {preset.label}
                       </button>
                     ))}
                   </div>
-                  <div className="flex items-center gap-3 rounded-xl border border-[var(--color-workshop-line)] bg-white px-3.5 py-2.5">
+                  <div className="flex items-center gap-3 rounded-xl border border-[var(--color-workshop-line)] bg-[var(--color-workshop-surface)] px-3.5 py-2.5">
                     <label htmlFor="daily-km" className="text-xs font-medium text-[var(--color-workshop-muted)]">
                       Atau isi manual:
                     </label>
@@ -344,7 +344,7 @@ export default function OilCalculatorSection({
                 </div>
               ) : (
                 <div className="grid grid-cols-2 gap-3">
-                  <div className="rounded-xl border border-[var(--color-workshop-line)] bg-white p-3">
+                  <div className="rounded-xl border border-[var(--color-workshop-line)] bg-[var(--color-workshop-surface)] p-3">
                     <label htmlFor="weekly-trips" className="block text-xs text-[var(--color-workshop-muted)]">
                       Dipakai per minggu
                     </label>
@@ -361,7 +361,7 @@ export default function OilCalculatorSection({
                       <span className="text-xs font-medium text-[var(--color-workshop-muted)]">kali</span>
                     </div>
                   </div>
-                  <div className="rounded-xl border border-[var(--color-workshop-line)] bg-white p-3">
+                  <div className="rounded-xl border border-[var(--color-workshop-line)] bg-[var(--color-workshop-surface)] p-3">
                     <label htmlFor="km-per-trip" className="block text-xs text-[var(--color-workshop-muted)]">
                       Rata-rata jarak
                     </label>
@@ -386,7 +386,7 @@ export default function OilCalculatorSection({
           {/* Result Card */}
           <div className="lg:col-span-6">
             {result.valid ? (
-              <div className={`rounded-3xl border p-6 shadow-sm transition-colors ${ui.box}`}>
+              <div className={`oil-result rounded-3xl border p-6 shadow-sm transition-colors ${ui.box}`}>
                 <div className="flex flex-wrap items-center justify-between gap-3">
                   <span className={`inline-flex items-center gap-1.5 rounded-full px-3.5 py-1.5 text-xs font-bold tracking-wide uppercase ${ui.pill}`}>
                     <StatusIcon className="h-4 w-4" />
@@ -396,17 +396,17 @@ export default function OilCalculatorSection({
                         ? 'Kuning · Persiapan Ganti'
                         : 'Merah · Sudah Saatnya Ganti'}
                   </span>
-                  <span className="text-xs font-semibold text-stone-600">{result.modelName}</span>
+                  <span className="text-xs font-semibold text-[var(--color-workshop-muted)]">{result.modelName}</span>
                 </div>
 
                 <h3 className={`mt-4 font-display text-2xl font-bold leading-snug ${ui.text}`}>
                   {result.headline}
                 </h3>
-                <p className="mt-2 text-sm leading-relaxed text-stone-700">{result.advice}</p>
+                <p className="mt-2 text-sm leading-relaxed text-[var(--color-workshop-muted)]">{result.advice}</p>
 
                 {/* Progress Meter */}
-                <div className="mt-5 rounded-2xl border border-black/10 bg-white/80 p-4">
-                  <div className="mb-2 flex items-center justify-between text-xs font-semibold text-stone-700">
+                <div className="mt-5 rounded-2xl border border-black/10 bg-[var(--color-workshop-surface)]/80 p-4">
+                  <div className="mb-2 flex items-center justify-between text-xs font-semibold text-[var(--color-workshop-muted)]">
                     <span>Perkiraan tingkat pemakaian oli</span>
                     <span className="font-bold">{result.wearPercent}%</span>
                   </div>
@@ -439,7 +439,7 @@ export default function OilCalculatorSection({
                 </div>
 
                 {/* Vehicle note */}
-                <p className="mt-4 flex items-start gap-2 rounded-xl bg-white/70 p-3 text-xs leading-relaxed text-stone-700">
+                <p className="mt-4 flex items-start gap-2 rounded-xl bg-[var(--color-workshop-surface)]/70 p-3 text-xs leading-relaxed text-[var(--color-workshop-muted)]">
                   <Info className="mt-0.5 h-3.5 w-3.5 shrink-0 text-[var(--color-workshop-steel)]" />
                   <span>{result.note}</span>
                 </p>
@@ -449,7 +449,7 @@ export default function OilCalculatorSection({
                   <button
                     type="button"
                     onClick={handleDownloadICS}
-                    className="inline-flex flex-1 items-center justify-center gap-2 rounded-xl bg-[var(--color-workshop-steel)] px-4 py-3 text-xs font-semibold text-white transition hover:opacity-90"
+                    className="inline-flex flex-1 items-center justify-center gap-2 rounded-xl chapter-selected px-4 py-3 text-xs font-semibold transition hover:opacity-90"
                   >
                     {icsSaved ? <Check className="h-4 w-4" /> : <CalendarPlus className="h-4 w-4" />}
                     {icsSaved ? 'File Pengingat Terunduh!' : 'Simpan Pengingat Kalender (.ics)'}
@@ -460,7 +460,7 @@ export default function OilCalculatorSection({
                     className={`inline-flex flex-1 items-center justify-center gap-2 rounded-xl px-4 py-3 text-xs font-semibold transition ${
                       includeOilInBrief
                         ? 'bg-emerald-700 text-white hover:bg-emerald-800'
-                        : 'border border-stone-300 bg-white text-[var(--color-workshop-ink)] hover:border-[var(--color-workshop-accent)]'
+                        : 'border border-stone-300 bg-[var(--color-workshop-surface)] text-[var(--color-workshop-ink)] hover:border-[var(--color-workshop-accent)]'
                     }`}
                   >
                     {includeOilInBrief ? <Check className="h-4 w-4" /> : <Plus className="h-4 w-4" />}
@@ -468,7 +468,7 @@ export default function OilCalculatorSection({
                   </button>
                 </div>
 
-                <p className="mt-3 text-[11px] text-stone-600">
+                <p className="mt-3 text-[11px] text-[var(--color-workshop-muted)]">
                   * Hasil adalah estimasi awal berbasis acuan umum (~{result.intervalKm.toLocaleString('id-ID')} km / {result.intervalDays} hari). Kondisi macet berat, medan nanjak, dan kualitas oli dapat mempercepat jadwal ganti.
                 </p>
               </div>

@@ -1,5 +1,5 @@
-import { useEffect, useRef, useState } from 'react'
-import { MapPin, MessageCircle } from 'lucide-react'
+import { useRef, useState } from 'react'
+import { MapPin } from 'lucide-react'
 import BrandMark from './BrandMark'
 import './navbar.css'
 
@@ -15,7 +15,10 @@ function ContactLinks({ workshop }) {
   return (
     <div className="bjm-contacts">
       <a href={'https://wa.me/' + workshop.whatsappNumber} target="_blank" rel="noopener noreferrer" aria-label="WhatsApp bengkel">
-        <MessageCircle size={19} />
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+          <path d="M3.7 16.9A9.6 9.6 0 1 1 7.2 20.4L2 22z" stroke="currentColor" strokeWidth="1.9" strokeLinejoin="round"/>
+          <path fill="currentColor" d="M8.5 6.7c-.6 0-1.8 1.1-1.8 2.7 0 2.4 3.7 7.5 8.4 8 1.4.1 3-1.1 2.9-2.5 0-.4-2.7-1.7-3-1.7-.4 0-1.1 1.3-1.5 1.3-.8 0-3.5-2.2-3.7-3.2-.1-.4 1.1-1.2 1-1.7l-1-2.5c-.2-.4-.6-.4-1.3-.4z"/>
+        </svg>
       </a>
       <a href={workshop.mapsUrl} target="_blank" rel="noopener noreferrer" aria-label="Lokasi di Google Maps">
         <MapPin size={19} />
@@ -56,7 +59,6 @@ function followPointer(event) {
 export default function Navbar({ workshop, liveStatus }) {
   const menu = useRef(null)
   const [expanded, setExpanded] = useState(false)
-  const [mode, setMode] = useState('tour')
   const transition = useRef(null)
 
   function toggleMenu(show, destination) {
@@ -101,26 +103,8 @@ export default function Navbar({ workshop, liveStatus }) {
     toggleMenu(false, hash)
   }
 
-  useEffect(() => {
-    const hero = document.querySelector('#beranda')
-    const update = () => {
-      if (!hero || hero.getBoundingClientRect().bottom < 76) setMode('solid')
-      else setMode(hero.dataset.screen === 'on' ? 'screen' : 'tour')
-    }
-    update()
-    const observer = new MutationObserver(update)
-    if (hero) observer.observe(hero, { attributes: true, attributeFilter: ['data-screen'] })
-    window.addEventListener('scroll', update, { passive: true })
-    window.addEventListener('resize', update)
-    return () => {
-      observer.disconnect()
-      window.removeEventListener('scroll', update)
-      window.removeEventListener('resize', update)
-    }
-  }, [])
-
   return (
-    <header className="bjm-nav" data-mode={mode}>
+    <header className="bjm-nav">
       <MenuBar workshop={workshop} onToggle={() => toggleMenu(true)} expanded={expanded} />
       <dialog id="bjm-menu" ref={menu} aria-label="Navigasi bengkel" onCancel={close} onPointerMove={followPointer}>
         <div className="bjm-art"><BrandMark className="bjm-watermark" /></div>
@@ -137,7 +121,6 @@ export default function Navbar({ workshop, liveStatus }) {
               </li>
             ))}
           </ul>
-          <ContactLinks workshop={workshop} />
         </nav>
         <footer>
           <p>{workshop.area}</p>

@@ -84,7 +84,7 @@ export const workshop = {
     },
     {
       category: 'Pengerjaan',
-      question: 'Apakah hasil cek anatomi 2D dan kalkulator oli bisa dijadikan patokan pasti?',
+      question: 'Apakah hasil cek anatomi dan kalkulator oli bisa dijadikan patokan pasti?',
       answer: 'Kedua fitur tersebut adalah panduan edukasi dan perkiraan awal agar Anda lebih siap sebelum datang. Kondisi nyata komponen tetap dipastikan oleh mekanik di bengkel.',
     },
     {

@@ -8,7 +8,7 @@ function sanitizeBriefText(text, maxLen) {
 
 /**
  * Menyusun pesan WhatsApp terstruktur dari seluruh modul interaktif
- * (Anatomi Motor 2D + Kalkulator Ganti Oli + Estimasi Servis/Spare Part).
+ * (Anatomi Motor + Kalkulator Ganti Oli + Estimasi Servis/Spare Part).
  */
 export function buildWhatsAppMessage({
   workshop,
@@ -28,7 +28,7 @@ export function buildWhatsAppMessage({
 
   if (safeVehicle) lines.push(`• Tipe/Model Motor: ${safeVehicle}`)
   if (safePartLabel) {
-    lines.push(`• Area yang Diperiksa (Anatomi 2D): ${safePartLabel}`)
+    lines.push(`• Area yang Diperiksa (Anatomi): ${safePartLabel}`)
   }
   if (oilResult?.valid) {
     lines.push(
