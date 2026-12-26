@@ -119,9 +119,9 @@ export default function BriefBar({
             aria-modal="true"
             aria-label="Pratinjau Brief WhatsApp"
             onClick={(e) => e.stopPropagation()}
-            className="flex max-h-[90dvh] w-full max-w-xl flex-col overflow-hidden rounded-3xl border border-[var(--color-workshop-line)] bg-white shadow-2xl"
+            className="lg-panel flex max-h-[90dvh] w-full max-w-xl flex-col overflow-hidden rounded-3xl"
           >
-            <div className="flex shrink-0 items-center justify-between bg-[var(--color-workshop-steel)] px-5 py-3.5 text-white">
+            <div className="lg-panel-header flex shrink-0 items-center justify-between px-5 py-3.5 text-white">
               <div>
                 <p className="text-sm font-bold">Ringkasan Konsultasi WhatsApp</p>
                 <p className="text-[11px] text-white/75">
@@ -276,8 +276,9 @@ export default function BriefBar({
         <div className="fixed bottom-4 left-4 z-40 max-w-[calc(100vw-165px)] sm:max-w-md">
           <button
             type="button"
+            data-liquid-glass=""
             onClick={() => onSetOpen(true)}
-            className="flex min-h-[44px] w-full cursor-pointer items-center gap-3 rounded-full border border-[var(--color-workshop-steel)]/20 bg-[var(--color-workshop-steel)] px-4 py-2.5 text-left text-white shadow-lg transition hover:opacity-95"
+            className="lg-bubble flex min-h-[44px] w-full cursor-pointer items-center gap-3 rounded-full px-4 py-2.5 text-left text-white"
           >
             <span className="flex h-6 min-w-6 items-center justify-center rounded-full bg-[var(--color-workshop-accent)] px-1.5 text-xs font-bold">
               {itemCount}

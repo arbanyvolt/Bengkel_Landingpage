@@ -807,7 +807,7 @@ export default function Hero({ workshop, liveStatus }) {
                   </div>
                   <div className="collage-title-secondary">
                     <h2>Servis jujur, motor prima.</h2>
-                    <span className="collage-pill">
+                    <span className="collage-pill lg-bubble" data-liquid-glass="">
                       <span className="collage-pill-dot" aria-hidden="true" />
                       {workshop.area} · {liveStatus.label}
                     </span>
@@ -849,7 +849,7 @@ export default function Hero({ workshop, liveStatus }) {
             </div>
 
             {showSkip && (
-              <a className="skip-tour" href="#anatomi">
+              <a className="skip-tour lg-bubble" data-liquid-glass="" href="#anatomi">
                 Lewati intro ↓
               </a>
             )}
@@ -858,7 +858,7 @@ export default function Hero({ workshop, liveStatus }) {
         ) : (
           <div className="quick-tools">
             {quickLinks.map(([id, label]) => (
-              <a href={'#' + id} key={id}>
+              <a className="lg-bubble" data-liquid-glass="" href={'#' + id} key={id}>
                 {label}
                 <ArrowUpRight />
               </a>

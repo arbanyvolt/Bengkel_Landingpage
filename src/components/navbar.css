@@ -28,6 +28,7 @@
 }
 .bjm-home svg { width: clamp(54px, 5vw, 78px) }
 .bjm-contacts { display: flex; justify-self: start; margin-left: -12px }
+.bjm-contacts.lg-nav-capsule { margin-left: 0; padding-inline: 4px }
 .bjm-contacts a { display: grid; place-items: center; width: 44px; height: 44px; transition: opacity .3s }
 .bjm-toggle {
   grid-column: 3;
@@ -39,6 +40,9 @@
   min-width: 44px;
   min-height: 44px;
   gap: 14px;
+}
+.bjm-toggle.lg-nav-capsule {
+  padding-inline: 18px;
 }
 .bjm-toggle > span {
   position: relative;
@@ -180,6 +184,7 @@ html:has(#bjm-menu[open]) { overflow: hidden }
   .bjm-bar { height: 64px }
   .bjm-home { padding: 14px 8px }
   .bjm-toggle > span { display: none }
+  .bjm-toggle.lg-nav-capsule { padding-inline: 0; justify-content: center; width: 44px; height: 44px }
   .bjm-toggle i { --gap: 6px; width: 24px }
   #bjm-menu footer { flex-direction: column; padding-bottom: 22px; text-align: center }
   .bjm-watermark { width: 175%; left: -37.5% }

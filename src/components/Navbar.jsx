@@ -12,9 +12,9 @@ const links = [
   ['info-bengkel', 'Info bengkel'],
 ]
 
-function ContactLinks({ workshop }) {
+function ContactLinks({ workshop, glass = false }) {
   return (
-    <div className="bjm-contacts">
+    <div className={glass ? 'bjm-contacts lg-nav-capsule' : 'bjm-contacts'} data-liquid-glass={glass ? '' : undefined}>
       <a href={'https://wa.me/' + workshop.whatsappNumber} target="_blank" rel="noopener noreferrer" aria-label="WhatsApp bengkel">
         <svg width="20" height="20" viewBox="0 0 24 24" fill="none" aria-hidden="true">
           <path d="M3.7 16.9A9.6 9.6 0 1 1 7.2 20.4L2 22z" stroke="currentColor" strokeWidth="1.9" strokeLinejoin="round"/>
@@ -29,14 +29,16 @@ function ContactLinks({ workshop }) {
 }
 
 function MenuBar({ workshop, onToggle, inside = false, expanded }) {
+  const glass = !inside
   return (
     <div className="bjm-bar">
-      <ContactLinks workshop={workshop} />
+      <ContactLinks workshop={workshop} glass={glass} />
       <a className="bjm-home" href="#beranda" aria-label={workshop.brandName} onClick={inside ? onToggle : undefined}>
         <BrandMark />
       </a>
       <button
-        className="bjm-toggle"
+        className={glass ? 'bjm-toggle lg-nav-capsule' : 'bjm-toggle'}
+        data-liquid-glass={glass ? '' : undefined}
         aria-label={inside ? 'Tutup navigasi' : 'Navigasi'}
         aria-controls="bjm-menu"
         aria-haspopup={inside ? undefined : 'dialog'}

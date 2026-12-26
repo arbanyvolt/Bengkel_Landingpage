@@ -263,13 +263,13 @@
 .track::after {content:"";display:block;height:100%;background:var(--color-workshop-gold);transform-origin:left;transform:scaleX(var(--progress,0))}
 .tour[data-screen="on"] .track {display:none}
 
-.quick-tools {position:absolute;bottom:7%;width:100%;display:flex;gap:2rem;justify-content:center;z-index:4}
-.quick-tools a {border-bottom:1px solid #fff8;background:#0c0c0c90;padding:10px 14px;backdrop-filter:blur(5px)}
+.quick-tools {position:absolute;bottom:7%;width:100%;display:flex;gap:1.25rem;justify-content:center;z-index:4}
+.quick-tools a {border-radius:999px;padding:10px 18px}
 
 .skip-tour {
   position:absolute;bottom:5%;left:4%;z-index:6;
-  background:#0c0c0ca8;backdrop-filter:blur(6px);
-  padding:10px 14px;border-bottom:1px solid #ffffff70;
+  border-radius:999px;
+  padding:10px 18px;
 }
 
 @media(max-width:1023px) {

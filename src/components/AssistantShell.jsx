@@ -50,10 +50,10 @@ export default function AssistantShell({
         <section
           role="dialog" onKeyDown={e => { if (e.key === 'Escape') close() }}
           aria-label="Asisten Konsultasi Motor"
-          className="flex h-[min(540px,calc(100dvh-96px))] w-[min(92vw,360px)] flex-col overflow-hidden rounded-2xl border border-[var(--color-workshop-line)] bg-[var(--color-workshop-surface)] shadow-2xl"
+          className="lg-panel flex h-[min(540px,calc(100dvh-96px))] w-[min(92vw,360px)] flex-col overflow-hidden rounded-3xl"
         >
           {/* Header */}
-          <header className="flex items-center justify-between bg-[var(--color-workshop-steel)] px-4 py-3 text-white">
+          <header className="lg-panel-header flex items-center justify-between px-4 py-3 text-white">
             <div className="flex items-center gap-2.5">
               <div className="flex h-8 w-8 items-center justify-center rounded-full bg-white/15">
                 <Wrench className="h-4 w-4" />
@@ -91,7 +91,7 @@ export default function AssistantShell({
                     key={item}
                     type="button"
                     onClick={() => send(item)}
-                    className="rounded-full border border-[var(--color-workshop-line)] bg-white px-3 py-1.5 text-left text-xs text-[var(--color-workshop-ink)] transition hover:border-[var(--color-workshop-accent)] hover:text-[var(--color-workshop-accent)]"
+                    className="lg-chip rounded-full px-3 py-1.5 text-left text-xs text-[var(--color-workshop-ink)] hover:text-[var(--color-workshop-accent)]"
                   >
                     {item}
                   </button>
@@ -113,7 +113,7 @@ export default function AssistantShell({
             ))}
             {pending && <p role="status">Sedang menjawab…</p>}
           </div>
-          <footer className="border-t border-[var(--color-workshop-line)] bg-white p-3">
+          <footer className="lg-panel-footer p-3">
             <form className="flex items-center gap-2" onSubmit={e => { e.preventDefault(); send(draft) }}>
               <input
                 autoFocus
@@ -144,8 +144,9 @@ export default function AssistantShell({
         type="button"
         ref={launcher}
         aria-expanded={open}
+        data-liquid-glass=""
         onClick={() => setOpen((v) => !v)}
-        className="max-lg:fixed max-lg:right-[calc(clamp(16px,3vw,40px)+44px)] max-lg:drop-shadow-[0_1px_3px_#000] max-lg:top-2 max-lg:size-12 max-lg:justify-center max-lg:p-0 max-lg:bg-transparent max-lg:border-transparent max-lg:shadow-none inline-flex items-center gap-2 rounded-full border border-white/30 bg-[#171715] px-4 py-3 text-sm font-semibold text-white shadow-lg transition hover:bg-[var(--color-workshop-accent-hover)] active:scale-[0.98]"
+        className="lg-bubble max-lg:fixed max-lg:right-[calc(clamp(16px,3vw,40px)+52px)] max-lg:top-[10px] max-lg:size-11 max-lg:justify-center max-lg:p-0 inline-flex items-center gap-2 rounded-full px-5 py-3 text-sm font-semibold text-white cursor-pointer"
       >
         <MessageSquare className="h-4 w-4" />
         <span className="max-lg:sr-only">Tanya Motor</span>
