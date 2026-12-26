@@ -6,6 +6,7 @@ import { calculateOilStatus } from '../src/utils/oilCalculator.js'
 import { buildWhatsAppMessage } from '../src/utils/waBrief.js'
 import { getLiveWorkshopStatus } from '../src/utils/liveStatus.js'
 import { oilSchedules, resolveVehicleModelLabel } from '../src/data/oilSchedule.js'
+import { getMaintenanceItems, evaluateMaintenanceByOdometer } from '../src/data/maintenanceSchedule.js'
 
 function createMockRes() {
   return {
@@ -263,4 +264,62 @@ test('resolveVehicleModelLabel and calculateOilStatus handle custom Other model 
   })
   assert.equal(res.valid, true)
   assert.equal(res.modelName, 'Vespa Sprint (Matic)')
+})
+
+test('getMaintenanceItems tailors components by vehicle type and cooling system', () => {
+  const beat = getMaintenanceItems('matic', 'beat').items.map((i) => i.id)
+  assert.ok(beat.includes('oli-gardan'))
+  assert.ok(beat.includes('cvt-vbelt'))
+  assert.ok(!beat.includes('coolant-matic'))
+
+  const nmax = getMaintenanceItems('matic', 'nmax').items.map((i) => i.id)
+  assert.ok(nmax.includes('coolant-matic'))
+
+  const maticOther = getMaintenanceItems('matic', 'matic-lainnya').items.find((i) => i.id === 'coolant-matic')
+  assert.ok(maticOther?.conditionalNote)
+
+  const supra = getMaintenanceItems('bebek', 'supra-x').items.map((i) => i.id)
+  assert.ok(supra.includes('rantai-gir-bebek'))
+  assert.ok(supra.includes('klep-kopling-bebek'))
+  assert.ok(!supra.includes('oli-gardan'))
+  assert.ok(!supra.includes('cvt-vbelt'))
+
+  const vixion = getMaintenanceItems('sport', 'vixion').items.map((i) => i.id)
+  assert.ok(vixion.includes('filter-oli-sport'))
+  assert.ok(vixion.includes('kopling-sport'))
+  assert.ok(vixion.includes('coolant-sport'))
+
+  const klx = getMaintenanceItems('sport', 'klx150').items.map((i) => i.id)
+  assert.ok(!klx.includes('coolant-sport'))
+})
+
+test('evaluateMaintenanceByOdometer handles invalid values safely and flags due milestones', () => {
+  const item = { id: 'oli-gardan', intervalKm: 8000 }
+  assert.equal(evaluateMaintenanceByOdometer(item, ''), null)
+  assert.equal(evaluateMaintenanceByOdometer(item, NaN), null)
+  assert.equal(evaluateMaintenanceByOdometer(item, -100), null)
+  assert.equal(evaluateMaintenanceByOdometer(item, 0), null)
+
+  const dueNow = evaluateMaintenanceByOdometer(item, 8000)
+  assert.equal(dueNow.tone, 'due')
+  assert.ok(dueNow.label.includes('8.000 km'))
+
+  const safe = evaluateMaintenanceByOdometer(item, 3000)
+  assert.equal(safe.tone, 'ok')
+  assert.ok(safe.label.includes('8.000 km'))
+
+  const huge = evaluateMaintenanceByOdometer(item, 999999999)
+  assert.ok(huge && huge.label)
+})
+
+test('buildWhatsAppMessage includes sanitized selectedMaintenance items', () => {
+  const msg = buildWhatsAppMessage({
+    workshop: { brandName: 'Bengkel Motor Mandiri' },
+    vehicleLabel: 'Yamaha NMAX',
+    selectedMaintenance: ['Oli Gardan / Transmisi', 'Air Radiator\u202E (Coolant)'],
+  })
+  assert.ok(msg.includes('• Cek Perawatan Berkala:'))
+  assert.ok(msg.includes('  - Oli Gardan / Transmisi'))
+  assert.ok(msg.includes('  - Air Radiator (Coolant)'))
+  assert.ok(!msg.includes('\u202E'))
 })

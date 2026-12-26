@@ -15,6 +15,7 @@ export function buildWhatsAppMessage({
   vehicleLabel,
   selectedPart,
   oilResult,
+  selectedMaintenance = [],
   selectedServices = [],
   preferredVisitTime = '',
   extraNote = '',
@@ -34,6 +35,13 @@ export function buildWhatsAppMessage({
     lines.push(
       `• Hasil Cek Oli: ${oilResult.statusLabel} (~${oilResult.estimatedKm} km / ${oilResult.daysElapsed} hari sejak ganti terakhir)`
     )
+  }
+  if (selectedMaintenance.length > 0) {
+    lines.push('• Cek Perawatan Berkala:')
+    for (const item of selectedMaintenance) {
+      const cleanItem = sanitizeBriefText(item, 80)
+      if (cleanItem) lines.push(`  - ${cleanItem}`)
+    }
   }
   if (selectedServices.length > 0) {
     lines.push('• Rencana Layanan / Cek:')

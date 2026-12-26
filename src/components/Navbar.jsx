@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from 'react'
 import { ArrowUpRight, X } from 'lucide-react'
 
 const links = [
-  ['beranda','Beranda'], ['anatomi','Anatomi motor'], ['cek-oli','Jadwal ganti oli'],
+  ['beranda','Beranda'], ['anatomi','Anatomi motor'], ['cek-oli','Perawatan berkala'],
   ['estimasi','Estimasi servis'], ['info-bengkel','Info bengkel'],
 ]
 

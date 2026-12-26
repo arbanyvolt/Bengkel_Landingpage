@@ -7,6 +7,7 @@ export default function BriefBar({
   vehicleLabel,
   selectedPart,
   oilResult,
+  selectedMaintenance = [],
   selectedServices,
   isOpen,
   onSetOpen,
@@ -16,11 +17,15 @@ export default function BriefBar({
   const [copied, setCopied] = useState(false)
 
   const itemCount =
-    (selectedPart ? 1 : 0) + (oilResult?.valid ? 1 : 0) + selectedServices.length
+    (selectedPart ? 1 : 0) +
+    (oilResult?.valid ? 1 : 0) +
+    selectedMaintenance.length +
+    selectedServices.length
 
   const summaryParts = []
   if (selectedPart?.label) summaryParts.push(selectedPart.label)
   if (oilResult?.valid) summaryParts.push(`Oli: ${oilResult.statusLabel}`)
+  if (selectedMaintenance.length > 0) summaryParts.push(`${selectedMaintenance.length} cek berkala`)
   if (selectedServices.length > 0) summaryParts.push(`${selectedServices.length} layanan`)
 
   const message = buildWhatsAppMessage({
@@ -28,6 +33,7 @@ export default function BriefBar({
     vehicleLabel,
     selectedPart,
     oilResult,
+    selectedMaintenance,
     selectedServices,
     preferredVisitTime,
     extraNote,

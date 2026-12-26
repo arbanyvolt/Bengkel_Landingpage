@@ -115,3 +115,13 @@ Tujuannya mencatat **bagaimana tim mengarahkan AI secara terstruktur untuk memec
 - **PIC:** Tim *Zhangg bebas katanya* (AI-assisted)
 - **Masalah / Target:** Saat menekan tautan/tombol dari Hero menuju seksi (`#anatomi`, `#cek-oli`, `#estimasi`, `#info-bengkel`), `scroll-padding-top` berhenti di tepi atas `padding-block` seksi sehingga menyisakan ruang kosong terlalu besar di bawah navbar.
 - **Hasil Teknis:** Mengatur `--section-pad-y` dan `scroll-margin-top: calc(28px - var(--section-pad-y))` (desktop) serta `calc(20px - var(--section-pad-y))` (mobile) pada `main > section:not(.tour)` di `src/index.css` tanpa mengurangi jarak visual antar-seksi saat scroll normal.
+
+### [2026-12-26] Perawatan Berkala Lengkap per Tipe Motor & Sistem Pendingin
+- **PIC:** Tim *Zhangg bebas katanya* (AI-assisted, `antislop` during)
+- **Masalah / Target:** Seksi `02 / Perawatan` sebelumnya hanya menghitung ganti oli mesin, padahal kebutuhan perawatan berkala berbeda antara matic, bebek, dan sport (serta model berpendingin cairan vs udara).
+- **Hasil Teknis:**
+  - `src/data/oilSchedule.js`: menambah flag `liquidCooled` (`true` / `false` / `null`) pada setiap model motor.
+  - `src/data/maintenanceSchedule.js`: sumber data tunggal jadwal perawatan berkala berdasarkan acuan pabrikan Indonesia (oli gardan, CVT/V-belt/roller, busi, filter udara, rem, coolant radiator kondisional, rantai & gir, filter oli, kopling, celah klep, ban & aki), fungsi `getMaintenanceItems()` dan `evaluateMaintenanceByOdometer()`.
+  - `src/modules/oil/OilCalculatorSection.jsx`, `src/App.jsx`, `src/components/BriefBar.jsx`, `src/utils/waBrief.js`, & `src/components/Navbar.jsx`: menampilkan daftar perawatan berkala di bawah kalkulator oli dengan cek odometer opsional, tombol `Tambahkan ke Brief WA` (`>=44px`), dan penyelarasan label navigasi.
+- **Validasi & Koreksi Manusia:**
+  - Menambah unit test filter tipe motor/radiator, clamping odometer, dan sanitasi Brief WA di `tests/security.test.js`.
