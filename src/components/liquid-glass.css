@@ -190,3 +190,113 @@
     transform: none;
   }
 }
+
+/* ============================================================================
+   ANATOMY SECTION (#anatomi) — Crystal-Clear Liquid Glass Overrides
+   Uses #anatomi specificity so src/modules/anatomy/* remains untouched.
+   ============================================================================ */
+
+/* Floating orb switcher & motorcycle hotspot pins */
+#anatomi .orb-stage .orb-pin span,
+#anatomi .orb-stage .orb-switch {
+  color: #fff;
+  background: rgba(255, 255, 255, 0.045);
+  border: 1px solid rgba(255, 255, 255, 0.28);
+  box-shadow:
+    inset 0 1.5px 1px rgba(255, 255, 255, 0.56),
+    inset 0 -1.5px 2px rgba(255, 255, 255, 0.18),
+    inset 1.5px 0 3px rgba(255, 255, 255, 0.24),
+    inset -1.5px 0 3px rgba(255, 255, 255, 0.24),
+    0 1px 10px rgba(0, 0, 0, 0.3);
+  -webkit-backdrop-filter: saturate(100%) brightness(100%);
+  backdrop-filter: url(#lg-refract-pill);
+}
+
+/* Floating glass pills: fleet type bar, model bubbles, zoom/adjust bar, retry pill */
+#anatomi .orb-stage .glass {
+  color: #f7f5f0;
+  background: rgba(16, 15, 14, 0.14);
+  border: 1px solid rgba(255, 255, 255, 0.24);
+  text-shadow: 0 1px 4px rgba(0, 0, 0, 0.72);
+  box-shadow:
+    inset 0 1.5px 1px rgba(255, 255, 255, 0.52),
+    inset 0 -1.5px 2px rgba(255, 255, 255, 0.16),
+    inset 1.5px 0 3px rgba(255, 255, 255, 0.22),
+    inset -1.5px 0 3px rgba(255, 255, 255, 0.22),
+    0 1px 10px rgba(0, 0, 0, 0.3),
+    0 6px 20px rgba(0, 0, 0, 0.18);
+  -webkit-backdrop-filter: saturate(100%) brightness(100%);
+  backdrop-filter: url(#lg-refract-pill);
+}
+
+#anatomi .orb-stage .fleet-types button[aria-pressed='true'],
+#anatomi .orb-stage .fleet-models button[aria-pressed='true'] {
+  background: rgba(255, 255, 255, 0.9);
+  color: #181716;
+  text-shadow: none;
+  border-color: rgba(255, 255, 255, 0.95);
+}
+
+/* Organic water-drop note & detail bubbles in Anatomy */
+#anatomi .orb-stage .drop-surface,
+#anatomi .orb-stage .orb-notes .drop-surface {
+  color: #f7f5f0;
+  background: rgba(14, 13, 12, 0.26);
+  border: 1px solid rgba(255, 255, 255, 0.26);
+  text-shadow: 0 1px 6px rgba(0, 0, 0, 0.78);
+  box-shadow:
+    inset 0 1.5px 1.5px rgba(255, 255, 255, 0.55),
+    inset 0 -1.5px 2px rgba(255, 255, 255, 0.18),
+    inset 2px 0 4px rgba(255, 255, 255, 0.22),
+    inset -2px 0 4px rgba(255, 255, 255, 0.22),
+    inset 0 0 18px rgba(255, 255, 255, 0.07),
+    0 1px 10px rgba(0, 0, 0, 0.3),
+    0 10px 28px rgba(0, 0, 0, 0.24);
+  -webkit-backdrop-filter: saturate(100%) brightness(100%);
+  backdrop-filter: url(#lg-refract-panel);
+}
+
+#anatomi .orb-stage .drop-surface small {
+  color: #d6d2ca;
+}
+
+#anatomi .orb-stage .orb-actions button {
+  color: #f7f5f0;
+}
+
+#anatomi .orb-stage .orb-actions button:first-child {
+  background: rgba(255, 255, 255, 0.9);
+  color: #181716;
+  text-shadow: none;
+}
+
+#anatomi .orb-stage .orb-actions button:hover,
+#anatomi .orb-stage .orb-adjust button:hover,
+#anatomi .orb-stage .orb-overlay button:hover {
+  background: #410306;
+  color: #fff;
+  text-shadow: none;
+}
+
+/* Scrollable Anatomy detail overlay */
+#anatomi .orb-stage .orb-overlay > div {
+  color: #f5f3ee;
+  background: rgba(16, 15, 14, 0.78);
+  border: 1px solid rgba(255, 255, 255, 0.28);
+  text-shadow: none;
+  box-shadow:
+    inset 0 1.5px 1px rgba(255, 255, 255, 0.45),
+    0 1px 10px rgba(0, 0, 0, 0.3),
+    0 20px 52px rgba(0, 0, 0, 0.45);
+  -webkit-backdrop-filter: blur(12px);
+  backdrop-filter: url(#lg-refract-panel) blur(8px);
+}
+
+@supports not (backdrop-filter: url(#lg-refract-pill)) {
+  #anatomi .orb-stage .orb-pin span,
+  #anatomi .orb-stage .orb-switch,
+  #anatomi .orb-stage .glass,
+  #anatomi .orb-stage .drop-surface {
+    backdrop-filter: blur(3px) contrast(1.06);
+  }
+}
