@@ -85,6 +85,7 @@ export default function BriefBar({
                   <input
                     id="brief-visit-time"
                     type="text"
+                    maxLength={80}
                     value={preferredVisitTime}
                     onChange={(e) => setPreferredVisitTime(e.target.value)}
                     placeholder="Contoh: Besok pagi jam 09.30"
@@ -101,6 +102,7 @@ export default function BriefBar({
                   <input
                     id="brief-note"
                     type="text"
+                    maxLength={250}
                     value={extraNote}
                     onChange={(e) => setExtraNote(e.target.value)}
                     placeholder="Contoh: Bunyi decit pas ngerem"
@@ -131,7 +133,7 @@ export default function BriefBar({
                   <a
                     href={waUrl}
                     target="_blank"
-                    rel="noreferrer"
+                    rel="noopener noreferrer"
                     className="inline-flex flex-1 items-center justify-center gap-2 rounded-xl bg-emerald-700 px-4 py-2.5 text-xs font-semibold text-white transition hover:bg-emerald-800"
                   >
                     <MessageCircle className="h-4 w-4" />

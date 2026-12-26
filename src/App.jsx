@@ -40,12 +40,12 @@ export default function App() {
   const briefServices = useMemo(
     () =>
       services
-        .filter((svc) => Boolean(selectedServices[svc.id]))
+        .filter((svc) => svc.vehicleTypes.includes(vehicleType) && Boolean(selectedServices[svc.id]))
         .map((svc) => {
           const opt = svc.partOptions.find((o) => o.id === selectedServices[svc.id])
           return { name: svc.name, optionLabel: opt?.label || '' }
         }),
-    [selectedServices]
+    [selectedServices, vehicleType]
   )
 
   const handleSelectPart = (partId) => {

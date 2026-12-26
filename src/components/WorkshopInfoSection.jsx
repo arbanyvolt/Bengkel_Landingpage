@@ -136,7 +136,7 @@ export default function WorkshopInfoSection({ workshop, liveStatus }) {
                 <a
                   href={workshop.mapsUrl}
                   target="_blank"
-                  rel="noreferrer"
+                  rel="noopener noreferrer"
                   className="inline-flex items-center gap-2 rounded-xl bg-white px-4 py-2.5 text-sm font-semibold text-[var(--color-workshop-steel)] transition hover:bg-stone-100"
                 >
                   Buka Google Maps

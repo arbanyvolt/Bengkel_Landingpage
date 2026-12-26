@@ -6,7 +6,13 @@ function formatDateICS(date) {
 }
 
 function escapeICS(text = '') {
-  return String(text).replace(/\\/g, '\\\\').replace(/;/g, '\\;').replace(/,/g, '\\,').replace(/\n/g, '\\n')
+  return String(text)
+    .replace(/\r\n|\r/g, '\n')
+    .replace(/[\x00-\x08\x0B\x0C\x0E-\x1F\x7F]/g, '')
+    .replace(/\\/g, '\\\\')
+    .replace(/;/g, '\\;')
+    .replace(/,/g, '\\,')
+    .replace(/\n/g, '\\n')
 }
 
 /**
@@ -14,8 +20,12 @@ function escapeICS(text = '') {
  * 100% client-side tanpa server atau akun.
  */
 export function buildOilReminderICS({ brandName, modelName, recommendedDate, estimatedKm, intervalKm }) {
-  const startStr = formatDateICS(recommendedDate)
-  const nextDay = new Date(recommendedDate.getTime() + 24 * 60 * 60 * 1000)
+  const safeDate =
+    recommendedDate instanceof Date && !Number.isNaN(recommendedDate.getTime())
+      ? recommendedDate
+      : new Date()
+  const startStr = formatDateICS(safeDate)
+  const nextDay = new Date(safeDate.getTime() + 24 * 60 * 60 * 1000)
   const endStr = formatDateICS(nextDay)
   const stamp = new Date().toISOString().replace(/[-:]/g, '').split('.')[0] + 'Z'
   const uid = `oli-${startStr}-${Math.random().toString(36).slice(2, 9)}@bengkel-landingpage`
@@ -52,7 +62,12 @@ export function downloadOilReminderICS(params) {
   const url = URL.createObjectURL(blob)
   const a = document.createElement('a')
   a.href = url
-  a.download = `pengingat-ganti-oli-${params.modelName.toLowerCase().replace(/[^a-z0-9]+/g, '-')}.ics`
+  const slug =
+    String(params.modelName || 'motor')
+      .toLowerCase()
+      .replace(/[^a-z0-9]+/g, '-')
+      .replace(/^-+|-+$/g, '') || 'motor'
+  a.download = `pengingat-ganti-oli-${slug}.ics`
   a.click()
   setTimeout(() => URL.revokeObjectURL(url), 1000)
 }

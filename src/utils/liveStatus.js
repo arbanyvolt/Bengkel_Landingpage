@@ -10,19 +10,26 @@ function toMinutes(hhmm) {
  */
 export function getLiveWorkshopStatus(workshop, now = new Date()) {
   const tz = workshop?.timezone || 'Asia/Jakarta'
-  const parts = new Intl.DateTimeFormat('en-GB', {
-    timeZone: tz,
-    weekday: 'short',
-    hour: '2-digit',
-    minute: '2-digit',
-    hour12: false,
-  }).formatToParts(now)
-
-  const weekdayMap = { Sun: 0, Mon: 1, Tue: 2, Wed: 3, Thu: 4, Fri: 5, Sat: 6 }
-  const dayKey = parts.find((p) => p.type === 'weekday')?.value || 'Mon'
-  const dayIndex = weekdayMap[dayKey] ?? now.getDay()
-  const hour = Number(parts.find((p) => p.type === 'hour')?.value ?? now.getHours())
-  const minute = Number(parts.find((p) => p.type === 'minute')?.value ?? now.getMinutes())
+  let dayIndex, hour, minute
+  try {
+    const parts = new Intl.DateTimeFormat('en-GB', {
+      timeZone: tz,
+      weekday: 'short',
+      hour: '2-digit',
+      minute: '2-digit',
+      hour12: false,
+    }).formatToParts(now)
+    const weekdayMap = { Sun: 0, Mon: 1, Tue: 2, Wed: 3, Thu: 4, Fri: 5, Sat: 6 }
+    const dayKey = parts.find((p) => p.type === 'weekday')?.value || 'Mon'
+    dayIndex = weekdayMap[dayKey] ?? now.getDay()
+    hour = Number(parts.find((p) => p.type === 'hour')?.value ?? now.getHours())
+    minute = Number(parts.find((p) => p.type === 'minute')?.value ?? now.getMinutes())
+  } catch {
+    const wib = new Date(now.getTime() + 7 * 60 * 60 * 1000)
+    dayIndex = wib.getUTCDay()
+    hour = wib.getUTCHours()
+    minute = wib.getUTCMinutes()
+  }
   const currentMins = hour * 60 + minute
 
   const todayHours = workshop?.hours?.[dayIndex]
