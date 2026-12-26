@@ -110,3 +110,8 @@ Tujuannya mencatat **bagaimana tim mengarahkan AI secara terstruktur untuk memec
   - `src/modules/assistant/knowledge.js`: mengecualikan entri `isOther` dari referensi interval oli asisten.
 - **Validasi & Koreksi Manusia:**
   - Menambah unit test pengelompokan model & perilaku `isOther` di `tests/security.test.js`.
+
+### [2026-12-26] Perbaikan Offset Autoscroll Anchor Seksi
+- **PIC:** Tim *Zhangg bebas katanya* (AI-assisted)
+- **Masalah / Target:** Saat menekan tautan/tombol dari Hero menuju seksi (`#anatomi`, `#cek-oli`, `#estimasi`, `#info-bengkel`), `scroll-padding-top` berhenti di tepi atas `padding-block` seksi sehingga menyisakan ruang kosong terlalu besar di bawah navbar.
+- **Hasil Teknis:** Mengatur `--section-pad-y` dan `scroll-margin-top: calc(28px - var(--section-pad-y))` (desktop) serta `calc(20px - var(--section-pad-y))` (mobile) pada `main > section:not(.tour)` di `src/index.css` tanpa mengurangi jarak visual antar-seksi saat scroll normal.

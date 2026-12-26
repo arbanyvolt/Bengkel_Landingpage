@@ -78,7 +78,11 @@ body {
 }
 
 #beranda {scroll-margin:0}
-main > section:not(.tour) {padding-block:clamp(54px,7vw,112px)}
+main > section:not(.tour) {
+  --section-pad-y: clamp(54px, 7vw, 112px);
+  padding-block: var(--section-pad-y);
+  scroll-margin-top: calc(28px - var(--section-pad-y));
+}
 main h2.font-display {font-size:clamp(40px,4.5vw,68px);font-weight:400;letter-spacing:-.05em;line-height:1.02;margin-top:18px}
 main h3.font-display {font-size:28px;font-weight:500;line-height:1.12;letter-spacing:-.035em}
 main p:has(+ h2.font-display) {font-size:11px;font-weight:550;letter-spacing:.18em;color:#665c52}
@@ -93,6 +97,7 @@ main input, main select {min-height:44px}
 main [role=tab],main button {min-height:40px}
 @media(max-width:1023px){
   html {scroll-padding-top:64px}
+  main > section:not(.tour) {scroll-margin-top: calc(20px - var(--section-pad-y))}
   main h2.font-display {margin-top:10px}
   main h2.font-display + p {font-size:15px}
   main input,main select {font-size:16px}
