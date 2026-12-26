@@ -1,38 +1,35 @@
+import { scooterPose, TIRE_RADIUS } from '../utils/scooterPose'
 import { useCallback, useEffect, useRef, useState } from 'react'
-import { ArrowDown, ArrowUp, ArrowUpRight } from 'lucide-react'
+import { ArrowDown, ArrowUpRight } from 'lucide-react'
 import filmUrl from '../assets/tur/masuk.mp4'
 import monitorUrl from '../assets/tur/monitor.webp'
 import mobileUrl from '../assets/tur/motor.webp'
 import shutterUrl from '../assets/tur/pintu.webp'
 import roomUrl from '../assets/tur/ruang.webp'
 import './tour.css'
+import HangingSign from './HangingSign'
+import BrandMark from './BrandMark'
 
 const motionQuery = '(prefers-reduced-motion: no-preference)'
 const desktopQuery =
   '(min-width: 1024px) and (min-height: 560px) and (prefers-reduced-motion: no-preference)'
 
-const monitorMenu = [
-  ['anatomi', 'Anatomi motor 2D', 'Kenali gejala & kerusakan komponen'],
-  ['cek-oli', 'Cek jadwal ganti oli', 'Pantau status hijau, kuning, merah'],
-  ['estimasi', 'Estimasi biaya servis', 'Pilih jenis motor & perkiraan durasi'],
-  ['info-bengkel', 'Info & lokasi bengkel', 'Jam buka, antrean & Google Maps'],
+const quickLinks = [
+  ['anatomi', 'Anatomi'],
+  ['cek-oli', 'Cek oli'],
+  ['estimasi', 'Estimasi'],
 ]
 
-const diagnosticCards = [
-  ['anatomi', '01', 'Anatomi 2D', '12 titik gejala kerusakan motor'],
-  ['cek-oli', '02', 'Jadwal Oli', 'Prediksi km & status pengingat'],
-  ['estimasi', '03', 'Estimasi', 'Biaya & durasi servis transparan'],
-]
-
+const slogan = ['Motor', 'terawat.', 'Perjalanan', 'tenang.']
 const BOOT_LINES = [
-  ['menghubungkan ruang bengkel...', 'OK'],
-  ['memuat anatomi motor 2D.......', 'OK'],
-  ['membaca jadwal ganti oli......', 'OK'],
-  ['sistem estimasi servis........', 'SIAP'],
-  ['membuka panel layanan bengkel.', ''],
+  ['Menghubungkan bengkel', 'OK'],
+  ['Memuat anatomi motor', 'OK'],
+  ['Membaca jadwal oli', 'OK'],
+  ['Memuat estimasi servis', 'OK'],
+  ['Sistem bengkel', 'SIAP'],
 ]
 const TOTAL_BOOT_CHARS = BOOT_LINES.reduce(
-  (sum, [text, tag]) => sum + text.length + (tag ? tag.length + 1 : 0),
+  (sum, [text, tag]) => sum + text.length + tag.length + 1,
   0
 )
 
@@ -42,13 +39,9 @@ const DOLLY_START = 0.12
 const DOLLY_END = 0.42
 const POWER_START = 0.405
 const POWER_END = 0.44
-const BOOT_START = 0.41
-const BOOT_TYPE_END = 0.525
-const SLIDE2_IN = 0.535
-const SLIDE2_SOLID = 0.565
-const SLIDE3_IN = 0.665
-const SLIDE3_SOLID = 0.695
-const DIVE_START = 0.8
+const BOOT_START = 0.44
+const BOOT_TYPE_END = 0.54
+const DIVE_START = 0.76
 const DIVE_END = 0.95
 
 const mix = (a, b, t) => a + (b - a) * t
@@ -60,32 +53,40 @@ const smoothstep = (v) => {
 
 function renderBootLines(charCount) {
   let remaining = charCount
-  const rows = []
-  for (let i = 0; i < BOOT_LINES.length; i += 1) {
-    const [text, tag] = BOOT_LINES[i]
-    const full = tag ? `${text} ${tag}` : text
-    if (remaining <= 0) break
-    const shown = Math.min(full.length, remaining)
-    remaining -= full.length
-    const isCurrent = remaining <= 0 && i < BOOT_LINES.length
-    const textPart = full.slice(0, Math.min(shown, text.length))
-    const tagPart = shown > text.length ? full.slice(text.length, shown) : ''
-    rows.push(
-      <div className="crt-line" key={i}>
-        <span className="crt-gt">&gt;</span> <span>{textPart}</span>
-        {tagPart && <span className="crt-ok">{tagPart}</span>}
-        {isCurrent && <span className="crt-cursor" aria-hidden="true" />}
+  return BOOT_LINES.map(([text, tag]) => {
+    const count = Math.max(0, remaining)
+    remaining -= text.length + 1 + tag.length
+    return (
+      <div className="boot-line" key={text}>
+        <span>{text.slice(0, count)}</span>
+        {count > text.length && <strong>{tag.slice(0, count - text.length - 1)}</strong>}
       </div>
     )
+  })
+}
+
+// Position each word's origin at the centre of the entire heading, even across lines.
+function alignOrigins(heading) {
+  const x = heading.clientWidth / 2
+  const y = heading.clientHeight / 2
+  for (const word of heading.querySelectorAll('.garage-word, .slogan-word, .boot-line')) {
+    word.style.transformOrigin = `${x - word.offsetLeft}px ${y - word.offsetTop}px`
   }
-  if (rows.length === 0) {
-    rows.push(
-      <div className="crt-line" key="idle">
-        <span className="crt-gt">&gt;</span> <span className="crt-cursor" aria-hidden="true" />
-      </div>
-    )
-  }
-  return rows
+}
+
+function animateWords(words, progress, exiting) {
+  const duration = exiting ? 0.667 : 0.8
+  const gap = exiting ? 0.083 : 0.15
+  const elapsed = progress * (duration + (words.length - 1) * gap)
+  words.forEach((word, index) => {
+    const order = exiting ? words.length - index - 1 : index
+    const phase = clamp((elapsed - order * gap) / duration)
+    const amount = exiting ? phase ** 3 : phase
+    const opacity = exiting ? 1 - amount : amount
+    word.style.opacity = opacity
+    word.style.transform = `scale(${exiting ? 1 + amount : amount})`
+    word.style.filter = opacity === 1 ? 'none' : `blur(${8 * (1 - opacity)}px)`
+  })
 }
 
 export default function Hero({ workshop, liveStatus }) {
@@ -109,7 +110,7 @@ export default function Hero({ workshop, liveStatus }) {
     const section = rootRef.current
     if (!section || !section.firstElementChild) return
     const sectionTop = section.getBoundingClientRect().top + window.scrollY
-    const maxScroll = Math.max(1, section.offsetHeight - section.firstElementChild.clientHeight)
+    const maxScroll = Math.max(1, section.offsetHeight - 2.5 * section.firstElementChild.clientHeight)
     window.scrollTo({
       top: Math.round(sectionTop + clamp(targetP) * maxScroll),
       behavior: 'smooth',
@@ -203,21 +204,67 @@ export default function Hero({ workshop, liveStatus }) {
     let lastFrame
     let useFilm = false
     const stage = section.firstElementChild
-    let width, height, sceneHeight
+    const anatomy = document.getElementById('anatomi')
+    const sheet = anatomy.querySelector('.anatomy-sheet')
+    const scooter = sheet.querySelector('.ride-scooter')
+    const exhaust = scooter.querySelectorAll('.exhaust-cloud')
+    let width, height, sceneHeight, bikeWidth, tourDistance, rideDistance, lastRide
+    const title = section.querySelector('h1')
+    const heading = section.querySelector('.monitor-slogan')
+    const words = heading.querySelectorAll('.slogan-word')
+    const boot = section.querySelector('.monitor-boot')
+    const rows = boot.querySelectorAll('.boot-line')
+    const observer = new ResizeObserver(() => {
+      alignOrigins(boot)
+      alignOrigins(title)
+      alignOrigins(heading)
+    })
+    observer.observe(boot)
+    observer.observe(title)
+    observer.observe(heading)
+    for (const word of words) observer.observe(word)
+    for (const word of title.querySelectorAll('.garage-word')) observer.observe(word)
     const measure = () => {
       width = stage.clientWidth
       height = stage.clientHeight
+      bikeWidth = scooter.getBoundingClientRect().width
+      lastRide = undefined
+      rideDistance = height * 1.5
+      tourDistance = section.offsetHeight - height - rideDistance
       sceneHeight = Math.max(height, (width * 9) / 16)
     }
     measure()
 
     const readProgress = () => {
       const rect = section.getBoundingClientRect()
-      const maxScroll = Math.max(1, rect.height - section.firstElementChild.clientHeight)
-      return clamp(-rect.top / maxScroll)
+      const remaining = rect.bottom - height
+      if (remaining < 1) return 2
+      return clamp(-rect.top / tourDistance) + clamp(1 - remaining / rideDistance)
     }
 
-    const applyVisuals = (p) => {
+    const ride = (t) => {
+      if (lastRide === t) return
+      lastRide = t
+      const { x, radians } = scooterPose(t, width, bikeWidth)
+      sheet.style.setProperty('--pull', (x - width) + 'px')
+      scooter.style.setProperty('--spin', radians + 'rad')
+      // Small suspension travel in SVG units. The axles stay on the road.
+      const bounce = 1.6 * Math.sin(radians * 6) + 0.8 * Math.sin(radians * 13)
+      scooter.style.setProperty('--bounce', bounce + 'px')
+      scooter.style.setProperty('--pitch', 0.32 * Math.sin(radians * 4) + 'deg')
+      scooter.style.setProperty('--tread', (-radians * TIRE_RADIUS) % 32 + 'px')
+      exhaust.forEach((cloud, index) => {
+        const age = (radians * 0.48 + index / exhaust.length) % 1
+        cloud.setAttribute('transform', `translate(${68 - age * 205} ${323 - age * age * 66 + bounce}) scale(${0.2 + age})`)
+        cloud.style.opacity = 0.38 * (1 - age)
+      })
+      sheet.inert = t < 1
+      sheet.dataset.riding = t > 0 && t < 1 ? 'yes' : 'no'
+    }
+
+    const applyVisuals = (progress) => {
+      const p = clamp(progress)
+      ride(clamp(progress - 1))
       section.style.setProperty('--progress', p.toFixed(4))
 
       const dolly = smoothstep((p - DOLLY_START) / (DOLLY_END - DOLLY_START))
@@ -229,32 +276,29 @@ export default function Hero({ workshop, liveStatus }) {
         ? smoothstep((dolly - 0.94) / 0.06)
         : smoothstep((dolly - 0.48) / 0.16)
 
-      // Crossfade between the three monitor views.
-      const slide2In = smoothstep((p - SLIDE2_IN) / (SLIDE2_SOLID - SLIDE2_IN))
-      const slide3In = smoothstep((p - SLIDE3_IN) / (SLIDE3_SOLID - SLIDE3_IN))
-      const slide1Op = 1 - slide2In
-      const slide2Op = slide2In * (1 - slide3In)
-      const slide3Op = slide3In
+      const bootExit = clamp((p - 0.565) / 0.065)
+      const sloganIn = clamp((p - 0.62) / 0.12)
+      if (power > 0) {
+        animateWords(rows, bootExit, true)
+        animateWords(words, sloganIn, false)
+      }
 
-      // Final smooth dive through the warm-white monitor screen into Section 01
       const dive = smoothstep((p - DIVE_START) / (DIVE_END - DIVE_START))
-      // Match the glass in the final 16:9 frame, then grow its HTML
-      // independently so that covering the viewport never crops the links.
-      const reveal = desktopZoom ? 0 : smoothstep((p - 0.38) / 0.06)
+      // On narrow screens the sides of the physical monitor are outside the viewport.
+      // Keep text inside the crop and extend white just past the skewed edges.
       const glassWidth = sceneHeight * (16 / 9) * 0.4185
       const glassHeight = sceneHeight * 0.4287
       const offset = Math.max(-sceneHeight * 0.1468, 84 + glassHeight / 2 - height / 2)
       const lift = offset + sceneHeight * 0.1468
-      const panelWidth = mix(glassWidth, width * 0.92, reveal)
-      const panelHeight = mix(glassHeight, height * 0.76, reveal)
+      const panelWidth = Math.min(glassWidth, width + glassHeight * 0.035)
       const scale = mix(1, Math.max(width / glassWidth, height / glassHeight), dive)
-      const panelY = mix(offset, Math.max(0, 80 - height * 0.12), reveal) * (1 - dive)
+      const panelY = offset * (1 - dive)
       // The background is translated before scaling. Compensate so the
       // bezel stays centered behind the unscaled HTML throughout the zoom.
       const ty = ((lift * dolly + offset * ((1 - dive) / scale - 1)) / sceneHeight) * 100
-      const glassSkew = 1.7 * (1 - dive) * (1 - reveal)
+      const glassSkew = 1.7 * (1 - dive)
       section.style.setProperty('--panel-w', mix(panelWidth, width, dive) + 'px')
-      section.style.setProperty('--panel-h', mix(panelHeight, height, dive) + 'px')
+      section.style.setProperty('--panel-h', mix(glassHeight, height, dive) + 'px')
       section.style.setProperty('--panel-y', panelY + 'px')
       section.style.setProperty('--approach', useFilm ? 0 : dolly)
       section.style.setProperty('--shutter-alpha', 1 - smoothstep(dolly / 0.12))
@@ -263,19 +307,17 @@ export default function Hero({ workshop, liveStatus }) {
       section.style.setProperty('--video-alpha', videoAlpha.toFixed(4))
       section.style.setProperty('--parked-alpha', parkedStillAlpha.toFixed(4))
       section.style.setProperty('--power', power.toFixed(4))
-      section.style.setProperty('--slide1', slide1Op.toFixed(4))
-      section.style.setProperty('--slide2', slide2Op.toFixed(4))
-      section.style.setProperty('--slide3', slide3Op.toFixed(4))
+      section.style.setProperty('--boot-exit', bootExit)
       section.style.setProperty('--dive', dive.toFixed(4))
       section.style.setProperty('--scene-scale', scale.toFixed(4))
       section.style.setProperty('--scene-ty', `${ty.toFixed(4)}%`)
       section.style.setProperty('--glass-skew', `${glassSkew.toFixed(3)}deg`)
 
       section.dataset.parked = dolly > 0.94 ? 'yes' : 'no'
-      const screen = dive > 0.15 || reveal > 0.5 ? 'on' : 'off'
+      const screen = power > 0 ? 'on' : 'off'
       if (section.dataset.screen !== screen) section.dataset.screen = screen
 
-      // Progressive CRT boot typing driven directly by scroll
+      // Progressive boot typing driven directly by scroll
       const bootProgress = clamp((p - BOOT_START) / (BOOT_TYPE_END - BOOT_START))
       const nextChars = Math.round(bootProgress * TOTAL_BOOT_CHARS)
       if (nextChars !== typedCharsRef.current) {
@@ -283,19 +325,13 @@ export default function Hero({ workshop, liveStatus }) {
         setTypedChars(nextChars)
       }
 
-      // Active interactive slide for focus / pointer-events gating
-      let nextSlide = 0
-      if (power > 0.3) {
-        if (slide3Op >= 0.5) nextSlide = 3
-        else if (slide2Op >= 0.5) nextSlide = 2
-        else nextSlide = 1
-      }
+      const nextSlide = power < 0.3 || progress >= 2 ? 0 : bootExit < 0.9 ? 1 : 2
       if (nextSlide !== activeSlideRef.current) {
         activeSlideRef.current = nextSlide
         setActiveSlide(nextSlide)
       }
 
-      const nextSkip = !closed && dive < 0.1 && (height >= 560 || power < 0.1)
+      const nextSkip = !closed && power === 0
       if (nextSkip !== showSkipRef.current) {
         showSkipRef.current = nextSkip
         setShowSkip(nextSkip)
@@ -360,7 +396,7 @@ export default function Hero({ workshop, liveStatus }) {
       if (initialized && progress === targetP) return
       targetP = progress
 
-      if (!initialized) {
+      if (!initialized || progress === 2) {
         initialized = true
         smoothP = targetP
       }
@@ -384,6 +420,7 @@ export default function Hero({ workshop, liveStatus }) {
     window.addEventListener('resize', resize)
 
     return () => {
+      observer.disconnect()
       cancelAnimationFrame(rafId)
       video?.removeEventListener('error', kick)
       video?.removeEventListener('seeked', kick)
@@ -391,6 +428,9 @@ export default function Hero({ workshop, liveStatus }) {
       video?.removeEventListener('canplay', kick)
       window.removeEventListener('scroll', syncScroll)
       window.removeEventListener('resize', resize)
+      sheet.inert = false
+      delete sheet.dataset.riding
+      sheet.style.removeProperty('--pull')
       section.removeAttribute('style')
       delete section.dataset.screen
       delete section.dataset.parked
@@ -398,14 +438,6 @@ export default function Hero({ workshop, liveStatus }) {
   }, [motion, desktopZoom])
 
   const handleOpenDoorClick = () => scrollToProgress(DOLLY_START)
-
-  const handleBackToTop = () => {
-    window.scrollTo({ top: 0, behavior: 'smooth' })
-  }
-
-  const statusLabel = liveStatus?.label || 'Buka hari ini'
-  const statusDetail = liveStatus?.detail || '08.00–20.00 WIB'
-  const isShopOpen = Boolean(liveStatus?.isOpen)
 
   return (
     <section
@@ -480,156 +512,23 @@ export default function Hero({ workshop, liveStatus }) {
               >
                 <div className="monitor-power-flash" aria-hidden="true" />
 
-                {/* SLIDE 1: CRT Boot Terminal (crt-dive.html style) */}
-                <div className="mon-screen mon-boot" inert={activeSlide !== 1}>
-                  <div className="crt-scanlines" aria-hidden="true" />
-                  <div className="crt-header">
-                    <span>BJM-DIAGNOSTIC OS v2.6</span>
-                    <span className="crt-badge">
-                      <i className={isShopOpen ? 'open' : ''} />
-                      {statusLabel}
-                    </span>
-                  </div>
-                  <div className="crt-terminal" aria-live="off">
-                    {renderBootLines(typedChars)}
-                  </div>
-                  <div className="crt-footer">
-                    <div className="mon-tabs" role="group" aria-label="Tampilan layar monitor">
-                      <button
-                        type="button"
-                        className="is-active"
-                        onClick={() => scrollToProgress(0.53)}
-                      >
-                        01 Boot
-                      </button>
-                      <button type="button" onClick={() => scrollToProgress(0.615)}>
-                        02 Sistem
-                      </button>
-                      <button type="button" onClick={() => scrollToProgress(0.75)}>
-                        03 Menu
-                      </button>
-                    </div>
-                    <button
-                      type="button"
-                      className="crt-next"
-                      onClick={() => scrollToProgress(0.615)}
-                    >
-                      Lanjut <ArrowDown />
-                    </button>
-                  </div>
+                <div className="monitor-id" inert={activeSlide !== 1}>
+                  <BrandMark className="monitor-mark" />
+                  <span className="monitor-status" data-open={liveStatus.isOpen} title={liveStatus.detail}>
+                    {liveStatus.label}
+                  </span>
                 </div>
-
-                {/* SLIDE 2: Phosphor Workshop Diagnostic Overview */}
-                <div className="mon-screen mon-overview" inert={activeSlide !== 2}>
-                  <div className="crt-scanlines" aria-hidden="true" />
-                  <div className="mon-ov-top">
-                    <span className="mon-ov-eyebrow">
-                      {workshop.shortName} &nbsp;/&nbsp; Sistem Digital
-                    </span>
-                    <span className="mon-slashes" aria-hidden="true">
-                      <i className="on" />
-                      <i className="on" />
-                      <i />
-                    </span>
-                  </div>
-
-                  <div className="mon-ov-body">
-                    <h2>Cek gejala motor sebelum datang ke bengkel.</h2>
-                    <p className="mon-ov-sub">
-                      {workshop.area} &middot; {statusLabel} &middot; {statusDetail}
-                    </p>
-                    <div className="mon-ov-grid">
-                      {diagnosticCards.map(([id, num, title, desc]) => (
-                        <a key={id} href={'#' + id} className="mon-ov-card">
-                          <span className="mon-ov-num">{num}</span>
-                          <strong>{title}</strong>
-                          <small>{desc}</small>
-                        </a>
-                      ))}
-                    </div>
-                  </div>
-
-                  <div className="crt-footer">
-                    <div className="mon-tabs" role="group" aria-label="Tampilan layar monitor">
-                      <button type="button" onClick={() => scrollToProgress(0.53)}>
-                        01 Boot
-                      </button>
-                      <button
-                        type="button"
-                        className="is-active"
-                        onClick={() => scrollToProgress(0.615)}
-                      >
-                        02 Sistem
-                      </button>
-                      <button type="button" onClick={() => scrollToProgress(0.75)}>
-                        03 Menu
-                      </button>
-                    </div>
-                    <button
-                      type="button"
-                      className="crt-next"
-                      onClick={() => scrollToProgress(0.75)}
-                    >
-                      Buka menu <ArrowDown />
-                    </button>
-                  </div>
+                <div className="monitor-boot" inert={activeSlide !== 1}>
+                  {renderBootLines(typedChars)}
                 </div>
-
-                {/* SLIDE 3: Warm-Paper (#f5f4f0) Interactive Menu inside Bezel */}
-                <div className="mon-screen mon-menu" inert={activeSlide !== 3}>
-                  <div className="mon-menu-inner">
-                    <div className="mon-menu-top">
-                      <span className="mon-menu-eyebrow">
-                        {workshop.shortName} &middot; Layanan Digital
-                      </span>
-                      <span className="mon-menu-pill">
-                        <i className={isShopOpen ? 'open' : ''} />
-                        {statusLabel}
-                      </span>
-                    </div>
-
-                    <h2>Mau cek apa hari ini?</h2>
-
-                    <nav className="mon-menu-grid" aria-label="Menu layanan utama">
-                      {monitorMenu.map(([id, title, desc], i) => (
-                        <a key={id} href={'#' + id} className="mon-menu-card">
-                          <span className="mon-menu-card-head">
-                            <span className="mon-menu-num">0{i + 1}</span>
-                            <ArrowUpRight />
-                          </span>
-                          <strong>{title}</strong>
-                          <small>{desc}</small>
-                        </a>
-                      ))}
-                    </nav>
-
-                    <div className="mon-menu-foot">
-                      <button type="button" className="mon-back-btn" onClick={handleBackToTop}>
-                        <ArrowUp /> Pintu
-                      </button>
-                      <div className="mon-tabs" role="group" aria-label="Tampilan layar monitor">
-                        <button type="button" onClick={() => scrollToProgress(0.53)}>
-                          01 Boot
-                        </button>
-                        <button type="button" onClick={() => scrollToProgress(0.615)}>
-                          02 Sistem
-                        </button>
-                        <button
-                          type="button"
-                          className="is-active"
-                          onClick={() => scrollToProgress(0.75)}
-                        >
-                          03 Menu
-                        </button>
-                      </div>
-                      <a href="#anatomi" className="mon-dive-link">
-                        Masuk <ArrowDown />
-                      </a>
-                    </div>
-                  </div>
-                </div>
-
-                <div className="monitor-bezel-inner-shadow" aria-hidden="true" />
+                <h2 className="monitor-slogan" inert={activeSlide !== 2}>
+                  {slogan.map((word, index) => (
+                    <span key={word}>
+                      <span className="slogan-word">{word}</span>
+                      {index === 1 ? <br /> : ' '}
+                    </span>
+                  ))}
+                </h2>
               </div>
             </>
           ) : (
@@ -651,7 +550,9 @@ export default function Hero({ workshop, liveStatus }) {
             {workshop.area}
             {workshop.isSampleData && '  /  Demo'}
           </p>
-          <h1>{workshop.shortName}</h1>
+          <h1 aria-label={workshop.shortName}>
+            <HangingSign liveStatus={liveStatus}>{workshop.shortName}</HangingSign>
+          </h1>
         </div>
 
         {motion ? (
@@ -672,7 +573,7 @@ export default function Hero({ workshop, liveStatus }) {
           </>
         ) : (
           <div className="quick-tools">
-            {monitorMenu.slice(0, 3).map(([id, label]) => (
+            {quickLinks.map(([id, label]) => (
               <a href={'#' + id} key={id}>
                 {label}
                 <ArrowUpRight />

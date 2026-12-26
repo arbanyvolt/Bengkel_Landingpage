@@ -170,3 +170,17 @@ Tujuannya mencatat **bagaimana tim mengarahkan AI secara terstruktur untuk memec
 - Gerbang kembali terbuka penuh setelah scroll melewati 16 px dan menutup ketika kembali ke 8 px atau kurang. Gerakan kamera dan panel monitor tetap mengikuti progres gulir.
 - Foto dan video intro diimpor dari src/assets/tur agar Vite memberi nama berdasarkan isi file. Browser tidak lagi meminta foto lama dari URL tetap /tur/ yang disimpan selama satu tahun.
 - Chrome 360×720 dan 1280×720 berhasil membuka penuh setelah satu guliran 22 px, menutup di posisi awal, dan membuka lewat tombol. Build produksi menghasilkan URL baru untuk kelima aset dan 23 tes Node lulus.
+
+### [2026-12-26] Papan jam operasional, monitor putih dan navigasi
+- Papan BUKA/TUTUP berayun dari huruf y pada Jaya. Papan, menu dan monitor memakai status WIB dari workshop.js yang disegarkan saat menit berganti atau tab dibuka kembali.
+- Monitor menampilkan logo, status dan lima baris pemeriksaan. Guliran berikutnya menampilkan “Motor terawat. Perjalanan tenang.” Tautan layanan tersedia di navigasi layar penuh.
+- Analisis REA atas JavaScript publik https://forgeautomotive.co.uk/ menjadi acuan titik pusat transformasi, urutan kata, pembesaran, blur, serta animasi menu. Identitas dan konten menggunakan BJM.
+- Build Vite dan 25 tes Node lulus. Chrome lokal pada simulasi 360×740, 390×844 dan 1440×900 diuji maju/mundur tanpa luapan horizontal. Saat simulasi Jumat 11.35 WIB, papan menunjukkan TUTUP dan layar menunjukkan Sedang Istirahat. Jam mengikuti jadwal terverifikasi yang tersimpan di proyek.
+
+### [2026-12-26] Transisi halaman saat navigasi dibuka
+- View Transitions API mengecilkan tampilan aktif ke tengah saat menu dibuka dan membesarkannya kembali saat ditutup. Memilih tautan memperbesar bagian tujuan. Mode minim gerakan melewati zoom.
+- Chrome desktop dan simulasi HP berhasil membuka dan menutup menu, mempertahankan posisi gulir saat kembali, membuka #cek-oli dan menutup lewat Escape. Build produksi serta 25 tes Node lulus.
+
+### [2026-12-26] Transisi skuter ke Anatomi Motor
+- Slogan tetap tampil sampai tertutup halaman Anatomi. Posisi vertikal halaman dikunci dengan CSS sticky selama transisi. Getaran dan kemiringan diterapkan pada bodi SVG, dengan efek knalpot dan tekstur jalan. Sudut kedua roda dalam radian dihitung dari jarak tempuh dibagi radius ban pada ukuran tampil.
+- Chrome pada 360×740, 390×844 dan 1440×900 menunjukkan perubahan posisi vertikal slide 0 px sepanjang 89 sampel gerak per ukuran. Uji mencakup putaran kedua roda, scroll balik, tautan navigasi dan tombol jenis motor. Build produksi dan 27 tes Node lulus.

@@ -1,0 +1,40 @@
+.garage-word { display: inline-block; }
+
+/* The empty inline box sits on the baseline just before the y. In EB Garamond
+   the round end of its descender is 0.06em right and 0.24em below that point. */
+.shop-pin {
+  display: inline-block;
+  position: relative;
+  vertical-align: baseline;
+  width: 0;
+  height: 0;
+  left: .06em;
+  top: .24em;
+}
+.tour .shop-pin svg {
+  position: absolute;
+  width: clamp(78px, 1.25em, 180px);
+  height: auto;
+  overflow: visible;
+  transform: translate(-50%, -5.283%);
+  filter: drop-shadow(2px 5px 4px #0006);
+  text-shadow: none;
+}
+.shop-pin text {
+  font-family: var(--font-sans);
+  font-weight: 800;
+  letter-spacing: 0;
+}
+.shop-pendulum {
+  transform-origin: 100px 14px;
+  animation: shop-sway 3.4s ease-in-out infinite alternate;
+  animation-delay: -1s;
+}
+@keyframes shop-sway {
+  from { transform: rotate(-6deg); }
+  to { transform: rotate(6deg); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .shop-pendulum { animation: none; }
+}
+
