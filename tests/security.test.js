@@ -291,10 +291,22 @@ test('resolveVehicleModelLabel and calculateOilStatus handle custom Other model 
 })
 
 test('getMaintenanceItems tailors components by vehicle type and cooling system', () => {
-  const beat = getMaintenanceItems('matic', 'beat').items.map((i) => i.id)
+  const beatItems = getMaintenanceItems('matic', 'beat').items
+  const beat = beatItems.map((i) => i.id)
   assert.ok(beat.includes('oli-gardan'))
   assert.ok(beat.includes('cvt-vbelt'))
+  assert.ok(beat.includes('throttle-body-matic'))
+  assert.ok(beat.includes('filter-bensin-matic'))
+  assert.ok(beat.includes('kampas-rem-matic'))
+  assert.ok(beat.includes('minyak-rem-matic'))
+  assert.ok(beat.includes('aki-matic'))
+  assert.ok(beat.includes('ban-matic'))
+  assert.ok(beat.includes('komstir-matic'))
+  assert.ok(beat.includes('oli-shock-matic'))
+  assert.ok(!beat.includes('rem-matic'))
+  assert.ok(!beat.includes('ban-aki-matic'))
   assert.ok(!beat.includes('coolant-matic'))
+  assert.ok(beatItems.every((i) => typeof i.system === 'string' && i.system.trim().length > 0))
 
   const nmax = getMaintenanceItems('matic', 'nmax').items.map((i) => i.id)
   assert.ok(nmax.includes('coolant-matic'))
@@ -302,16 +314,50 @@ test('getMaintenanceItems tailors components by vehicle type and cooling system'
   const maticOther = getMaintenanceItems('matic', 'matic-lainnya').items.find((i) => i.id === 'coolant-matic')
   assert.ok(maticOther?.conditionalNote)
 
-  const supra = getMaintenanceItems('bebek', 'supra-x').items.map((i) => i.id)
+  const supraItems = getMaintenanceItems('bebek', 'supra-x').items
+  const supra = supraItems.map((i) => i.id)
   assert.ok(supra.includes('rantai-gir-bebek'))
-  assert.ok(supra.includes('klep-kopling-bebek'))
+  assert.ok(supra.includes('celah-klep-bebek'))
+  assert.ok(supra.includes('kopling-ganda-bebek'))
+  assert.ok(supra.includes('injeksi-karbu-bebek'))
+  assert.ok(supra.includes('filter-bensin-bebek'))
+  assert.ok(supra.includes('kampas-rem-bebek'))
+  assert.ok(supra.includes('minyak-rem-bebek'))
+  assert.ok(supra.includes('aki-bebek'))
+  assert.ok(supra.includes('ban-bebek'))
+  assert.ok(supra.includes('komstir-bebek'))
+  assert.ok(supra.includes('oli-shock-bebek'))
+  assert.ok(!supra.includes('klep-kopling-bebek'))
+  assert.ok(!supra.includes('rem-bebek'))
+  assert.ok(!supra.includes('ban-aki-bebek'))
   assert.ok(!supra.includes('oli-gardan'))
   assert.ok(!supra.includes('cvt-vbelt'))
+  assert.ok(!supra.includes('coolant-bebek'))
+  assert.ok(supraItems.every((i) => typeof i.system === 'string' && i.system.trim().length > 0))
 
-  const vixion = getMaintenanceItems('sport', 'vixion').items.map((i) => i.id)
+  const bebekOther = getMaintenanceItems('bebek', 'bebek-lainnya').items.find((i) => i.id === 'coolant-bebek')
+  assert.ok(bebekOther?.conditionalNote)
+
+  const vixionItems = getMaintenanceItems('sport', 'vixion').items
+  const vixion = vixionItems.map((i) => i.id)
   assert.ok(vixion.includes('filter-oli-sport'))
+  assert.ok(vixion.includes('celah-klep-sport'))
   assert.ok(vixion.includes('kopling-sport'))
+  assert.ok(vixion.includes('busi-sport'))
+  assert.ok(vixion.includes('filter-udara-sport'))
+  assert.ok(!vixion.includes('busi-filter-sport'))
+  assert.ok(vixion.includes('injeksi-karbu-sport'))
+  assert.ok(vixion.includes('filter-bensin-sport'))
   assert.ok(vixion.includes('coolant-sport'))
+  assert.ok(vixion.includes('kampas-rem-sport'))
+  assert.ok(vixion.includes('minyak-rem-sport'))
+  assert.ok(vixion.includes('aki-sport'))
+  assert.ok(vixion.includes('ban-sport'))
+  assert.ok(!vixion.includes('rem-sport'))
+  assert.ok(!vixion.includes('ban-aki-sport'))
+  assert.ok(vixion.includes('komstir-sport'))
+  assert.ok(vixion.includes('oli-shock-sport'))
+  assert.ok(vixionItems.every((i) => typeof i.system === 'string' && i.system.trim().length > 0))
 
   const klx = getMaintenanceItems('sport', 'klx150').items.map((i) => i.id)
   assert.ok(!klx.includes('coolant-sport'))
@@ -351,13 +397,40 @@ test('buildWhatsAppMessage includes sanitized selectedMaintenance items', () => 
 test('getMaintenanceSlides starts with oli-mesin and adjusts count by cooling system', () => {
   const beat = getMaintenanceSlides('matic', 'beat').slides
   assert.equal(beat[0].id, 'oli-mesin')
-  assert.equal(beat.length, 7)
+  assert.equal(beat[0].system, 'Mesin & Pelumas')
+  assert.equal(beat.length, 13)
   assert.ok(!beat.some((s) => s.id === 'coolant-matic'))
+  assert.ok(beat.every((s) => typeof s.system === 'string' && s.system.trim().length > 0))
 
   const nmax = getMaintenanceSlides('matic', 'nmax').slides
   assert.equal(nmax[0].id, 'oli-mesin')
-  assert.equal(nmax.length, 8)
+  assert.equal(nmax.length, 14)
   assert.ok(nmax.some((s) => s.id === 'coolant-matic'))
+  assert.ok(nmax.every((s) => typeof s.system === 'string' && s.system.trim().length > 0))
+
+  const supra = getMaintenanceSlides('bebek', 'supra-x').slides
+  assert.equal(supra[0].id, 'oli-mesin')
+  assert.equal(supra.length, 14)
+  assert.ok(!supra.some((s) => s.id === 'coolant-bebek'))
+  assert.ok(supra.every((s) => typeof s.system === 'string' && s.system.trim().length > 0))
+
+  const bebekOther = getMaintenanceSlides('bebek', 'bebek-lainnya').slides
+  assert.equal(bebekOther[0].id, 'oli-mesin')
+  assert.equal(bebekOther.length, 15)
+  assert.ok(bebekOther.find((s) => s.id === 'coolant-bebek')?.conditionalNote)
+  assert.ok(bebekOther.every((s) => typeof s.system === 'string' && s.system.trim().length > 0))
+
+  const klx = getMaintenanceSlides('sport', 'klx150').slides
+  assert.equal(klx[0].id, 'oli-mesin')
+  assert.equal(klx.length, 15)
+  assert.ok(!klx.some((s) => s.id === 'coolant-sport'))
+  assert.ok(klx.every((s) => typeof s.system === 'string' && s.system.trim().length > 0))
+
+  const vixion = getMaintenanceSlides('sport', 'vixion').slides
+  assert.equal(vixion[0].id, 'oli-mesin')
+  assert.equal(vixion.length, 16)
+  assert.ok(vixion.some((s) => s.id === 'coolant-sport'))
+  assert.ok(vixion.every((s) => typeof s.system === 'string' && s.system.trim().length > 0))
 })
 
 test('calculateComponentStatus computes status safely for non-oil components', () => {

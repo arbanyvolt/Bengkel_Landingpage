@@ -320,7 +320,7 @@ export default function OilCalculatorSection({
             <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[var(--color-workshop-line)] pb-3.5">
               <div>
                 <p className="text-xs font-semibold text-[var(--color-workshop-accent)]">
-                  Komponen {activeIndex + 1} dari {slides.length}
+                  Komponen {activeIndex + 1} dari {slides.length}{activeSlide.system ? ` · ${activeSlide.system}` : ''}
                 </p>
                 <h3 className="mt-0.5 text-lg font-bold text-[var(--color-workshop-ink)]">
                   {activeSlide.name}
