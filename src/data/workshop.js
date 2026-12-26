@@ -44,18 +44,22 @@ export const workshop = {
   ],
   commitments: [
     {
+      icon: 'shield-check',
       title: 'Konfirmasi Sebelum Ganti Part',
       description: 'Mekanik selalu menjelaskan kondisi komponen dan meminta persetujuan sebelum mengganti part tambahan.',
     },
     {
+      icon: 'receipt-text',
       title: 'Rincian Jasa & Komponen Jelas',
       description: 'Estimasi dipisahkan antara biaya jasa pengerjaan dan harga komponen agar mudah dibandingkan sesuai budget.',
     },
     {
+      icon: 'package-check',
       title: 'Transparansi Komponen Bekas',
       description: 'Part lama yang diganti dapat diperlihatkan atau dibawa pulang kembali sesuai permintaan pelanggan.',
     },
     {
+      icon: 'messages-square',
       title: 'Ramah untuk Pengguna Awam',
       description: 'Bebas bertanya dengan bahasa sehari-hari tanpa rasa sungkan meski belum mengenal istilah otomotif.',
     },

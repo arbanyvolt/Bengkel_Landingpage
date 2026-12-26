@@ -8,7 +8,7 @@ export default function Footer({ workshop }) {
           <div className="max-w-md">
             <div className="flex items-center gap-2.5">
               <span className="flex h-8 w-8 items-center justify-center rounded-lg bg-[var(--color-workshop-steel)] text-white">
-                <Wrench className="h-4 w-4" />
+                <Wrench className="h-4 w-4" aria-hidden="true" />
               </span>
               <span className="text-base font-bold text-[var(--color-workshop-ink)]">
                 {workshop.brandName}
@@ -16,7 +16,7 @@ export default function Footer({ workshop }) {
             </div>
             <p className="mt-2.5 text-sm text-[var(--color-workshop-muted)]">{workshop.tagline}</p>
             <p className="mt-3 text-xs leading-relaxed text-[var(--color-workshop-muted)]">
-              <strong>Disclaimer:</strong> Panduan anatomi motor 2D, indikator status ganti oli, dan estimasi biaya pada halaman ini bersifat edukasi serta perkiraan awal. Diagnosa pasti dan harga akhir selalu dikonfirmasi oleh mekanik di bengkel.
+              <strong>Disclaimer:</strong> Panduan anatomi motor 2D, panduan perawatan berkala, dan estimasi biaya pada halaman ini bersifat edukasi serta perkiraan awal. Diagnosa pasti dan harga akhir selalu dikonfirmasi oleh mekanik di bengkel.
             </p>
           </div>
 
