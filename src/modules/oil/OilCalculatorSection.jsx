@@ -19,8 +19,14 @@ function loadDraft() {
     const parsed = JSON.parse(raw)
     if (!parsed || typeof parsed !== 'object' || Array.isArray(parsed)) return null
     const draft = {}
+    if (parsed.vehicleType === 'matic' || parsed.vehicleType === 'bebek' || parsed.vehicleType === 'sport') {
+      draft.vehicleType = parsed.vehicleType
+    }
     if (typeof parsed.modelId === 'string' && parsed.modelId.trim()) {
       draft.modelId = parsed.modelId.trim()
+    }
+    if (typeof parsed.customModelName === 'string') {
+      draft.customModelName = parsed.customModelName.trim().slice(0, 60)
     }
     if (typeof parsed.lastChangeDate === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(parsed.lastChangeDate)) {
       draft.lastChangeDate = parsed.lastChangeDate
@@ -71,12 +77,15 @@ export default function OilCalculatorSection({
   workshop,
   vehicleType,
   onChangeVehicleType,
+  modelId,
+  onChangeModelId,
+  customModelName,
+  onChangeCustomModelName,
   includeOilInBrief,
   onToggleOilInBrief,
   onResultChange,
 }) {
   const saved = useMemo(() => loadDraft(), [])
-  const [modelId, setModelId] = useState(saved?.modelId || 'beat')
   const [lastChangeDate, setLastChangeDate] = useState(saved?.lastChangeDate || defaultDateAgo(45))
   const [usageMode, setUsageMode] = useState(saved?.usageMode || 'daily')
   const [dailyKm, setDailyKm] = useState(saved?.dailyKm ?? 15)
@@ -88,26 +97,28 @@ export default function OilCalculatorSection({
 
   const selectedModel = currentSchedule.models.find(m => m.id === modelId) || currentSchedule.models[0]
 
-  // Ensure selected model always belongs to current vehicleType
+  // Restore saved vehicle selection once on mount
   useEffect(() => {
-    const exists = currentSchedule.models.some((m) => m.id === modelId)
-    if (!exists && currentSchedule.models[0]) {
-      setModelId(currentSchedule.models[0].id)
-    }
-  }, [vehicleType, currentSchedule, modelId])
+    if (!saved) return
+    if (saved.vehicleType) onChangeVehicleType?.(saved.vehicleType)
+    if (saved.modelId) onChangeModelId?.(saved.modelId)
+    if (saved.customModelName) onChangeCustomModelName?.(saved.customModelName)
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [])
 
   const result = useMemo(
     () =>
       calculateOilStatus({
         vehicleType,
         modelId,
+        customModelName,
         lastChangeDate,
         usageMode,
         dailyKm,
         weeklyTrips,
         kmPerTrip,
       }),
-    [vehicleType, modelId, lastChangeDate, usageMode, dailyKm, weeklyTrips, kmPerTrip]
+    [vehicleType, modelId, customModelName, lastChangeDate, usageMode, dailyKm, weeklyTrips, kmPerTrip]
   )
 
   useEffect(() => {
@@ -118,12 +129,12 @@ export default function OilCalculatorSection({
     try {
       localStorage.setItem(
         STORAGE_KEY,
-        JSON.stringify({ modelId, lastChangeDate, usageMode, dailyKm, weeklyTrips, kmPerTrip })
+        JSON.stringify({ vehicleType, modelId, customModelName, lastChangeDate, usageMode, dailyKm, weeklyTrips, kmPerTrip })
       )
     } catch {
       // Ignore storage errors (private mode)
     }
-  }, [modelId, lastChangeDate, usageMode, dailyKm, weeklyTrips, kmPerTrip])
+  }, [vehicleType, modelId, customModelName, lastChangeDate, usageMode, dailyKm, weeklyTrips, kmPerTrip])
 
   const ui = result.valid ? STATUS_UI[result.status] || STATUS_UI.hijau : STATUS_UI.hijau
   const StatusIcon = ui.icon
@@ -206,8 +217,8 @@ export default function OilCalculatorSection({
               </label>
               <select
                 id="oil-model"
-                value={modelId}
-                onChange={(e) => setModelId(e.target.value)}
+                value={selectedModel?.id || ''}
+                onChange={(e) => onChangeModelId?.(e.target.value)}
                 className="w-full rounded-xl border border-[var(--color-workshop-line)] bg-white px-3.5 py-2.5 text-sm font-medium text-[var(--color-workshop-ink)] outline-none focus:border-[var(--color-workshop-steel)]"
               >
                 {currentSchedule.models.map((m) => (
@@ -216,6 +227,31 @@ export default function OilCalculatorSection({
                   </option>
                 ))}
               </select>
+              {selectedModel?.isOther && (
+                <div className="mt-2.5">
+                  <label
+                    htmlFor="oil-custom-model"
+                    className="mb-1 block text-xs font-semibold text-[var(--color-workshop-steel)]"
+                  >
+                    Tulis Merek / Model Lainnya
+                  </label>
+                  <input
+                    id="oil-custom-model"
+                    type="text"
+                    maxLength={60}
+                    value={customModelName}
+                    onChange={(e) => onChangeCustomModelName?.(e.target.value)}
+                    placeholder={
+                      vehicleType === 'matic'
+                        ? 'Contoh: Vespa Sprint, Suzuki Burgman...'
+                        : vehicleType === 'bebek'
+                          ? 'Contoh: Honda Astrea, Suzuki Shogun...'
+                          : 'Contoh: Kawasaki W175, Honda Tiger...'
+                    }
+                    className="w-full rounded-xl border border-[var(--color-workshop-line)] bg-white px-3.5 py-2.5 text-sm font-medium text-[var(--color-workshop-ink)] outline-none focus:border-[var(--color-workshop-steel)]"
+                  />
+                </div>
+              )}
               <p className="mt-2 text-sm text-[var(--color-workshop-muted)]">
                 Acuan ganti oli sekitar {selectedModel.intervalKm.toLocaleString('id-ID')} km atau {selectedModel.intervalDays} hari.
               </p>

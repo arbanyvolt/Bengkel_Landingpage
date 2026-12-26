@@ -100,3 +100,13 @@ Tujuannya mencatat **bagaimana tim mengarahkan AI secara terstruktur untuk memec
 - **Validasi & Koreksi Manusia:**
   - Ditambahkan `tests/security.test.js` untuk menguji kasus guard API, CRLF `.ics`, clamping oli, sanitasi RTLO WA, dan fallback zona waktu.
   - Rate limit terdistribusi (Upstash Redis / Vercel Firewall) dan optimasi ukuran/hosting `masuk.mp4` (5,1 MB) tetap direkomendasikan di sisi infrastruktur produksi.
+
+### [2026-12-26] Dropdown Jenis & Merek/Model Motor + Input Lainnya (Other)
+- **PIC:** Tim *Zhangg bebas katanya* (AI-assisted)
+- **Masalah / Target:** Memudahkan pelanggan memilih jenis transmisi dan merek/model motor langsung di seksi `03 / Biaya servis` (serta tersinkron dengan `02 / Perawatan` dan Brief WA), termasuk opsi `Lainnya (Other)` untuk motor di luar daftar.
+- **Hasil Teknis:**
+  - `src/data/oilSchedule.js`: memperbarui daftar model populer Indonesia per kategori transmisi (matic, bebek/manual tanpa kopling, sport/kopling), menandai opsi `Lainnya (Other)` (`isOther: true`), dan menambah helper `resolveVehicleModelLabel()`.
+  - `src/App.jsx`, `src/modules/estimator/ServiceEstimator.jsx`, `src/modules/oil/OilCalculatorSection.jsx`, & `src/utils/oilCalculator.js`: mengangkat state `modelId` dan `customModelName` ke `App.jsx` agar pilihan motor tersinkron di semua seksi dan ringkasan Brief WA, serta menampilkan kolom ketik manual (maks 60 karakter) saat memilih `Lainnya (Other)`.
+  - `src/modules/assistant/knowledge.js`: mengecualikan entri `isOther` dari referensi interval oli asisten.
+- **Validasi & Koreksi Manusia:**
+  - Menambah unit test pengelompokan model & perilaku `isOther` di `tests/security.test.js`.

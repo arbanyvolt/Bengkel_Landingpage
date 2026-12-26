@@ -1,4 +1,4 @@
-import { oilSchedules } from '../data/oilSchedule.js'
+import { oilSchedules, resolveVehicleModelLabel } from '../data/oilSchedule.js'
 
 const MS_PER_DAY = 1000 * 60 * 60 * 24
 
@@ -14,6 +14,7 @@ function clampFinite(value, min, max, fallback) {
  * @param {Object} params
  * @param {'matic'|'bebek'|'sport'} params.vehicleType
  * @param {string} params.modelId
+ * @param {string} [params.customModelName='']
  * @param {string} params.lastChangeDate - Format YYYY-MM-DD
  * @param {'daily'|'weekly'} [params.usageMode='daily']
  * @param {number} [params.dailyKm=15]
@@ -24,6 +25,7 @@ function clampFinite(value, min, max, fallback) {
 export function calculateOilStatus({
   vehicleType = 'matic',
   modelId = '',
+  customModelName = '',
   lastChangeDate,
   usageMode = 'daily',
   dailyKm = 15,
@@ -93,7 +95,7 @@ export function calculateOilStatus({
     valid: true,
     vehicleType,
     vehicleTypeLabel: schedule.typeLabel,
-    modelName: model?.name ?? schedule.typeLabel,
+    modelName: resolveVehicleModelLabel(vehicleType, modelId, customModelName),
     intervalKm,
     intervalDays,
     daysElapsed,

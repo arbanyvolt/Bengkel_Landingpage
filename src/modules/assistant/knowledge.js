@@ -23,7 +23,7 @@ export function material(messages, selectedPart) {
     Object.values(p.byVehicleType || [p]).map(({ label, commonIssues, replacementSigns, careTips }) =>
       ({ label, commonIssues, replacementSigns, careTips })))
   const oil = ids.has('oli_mesin') ? Object.values(oilSchedules).flatMap(s =>
-    s.models.map(m => [m.name, m.intervalKm, m.intervalDays])) : undefined
+    s.models.filter(m => !m.isOther).map(m => [m.name, m.intervalKm, m.intervalDays])) : undefined
   return { parts, oil }
 }
 

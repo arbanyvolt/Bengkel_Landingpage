@@ -1,6 +1,7 @@
 import { useCallback, useMemo, useState } from 'react'
 import { workshop } from './data/workshop.js'
-import { anatomyHotspots, motorcycleTypes } from './data/anatomy.js'
+import { anatomyHotspots } from './data/anatomy.js'
+import { oilSchedules, resolveVehicleModelLabel } from './data/oilSchedule.js'
 import { services } from './data/services.js'
 import { getLiveWorkshopStatus } from './utils/liveStatus.js'
 import Navbar from './components/Navbar.jsx'
@@ -15,6 +16,8 @@ import AssistantShell from './components/AssistantShell.jsx'
 
 export default function App() {
   const [vehicleType, setVehicleType] = useState('matic')
+  const [modelId, setModelId] = useState('beat')
+  const [customModelName, setCustomModelName] = useState('')
   const [selectedPartId, setSelectedPartId] = useState(null)
   const [includePartInBrief, setIncludePartInBrief] = useState(false)
   const [oilResult, setOilResult] = useState(null)
@@ -32,10 +35,10 @@ export default function App() {
     return { ...base, label: dynamicLabel }
   }, [selectedPartId, vehicleType])
 
-  const vehicleLabel = useMemo(() => {
-    if (oilResult?.valid) return oilResult.modelName
-    return motorcycleTypes.find((t) => t.id === vehicleType)?.label || 'Motor Harian'
-  }, [oilResult, vehicleType])
+  const vehicleLabel = useMemo(
+    () => resolveVehicleModelLabel(vehicleType, modelId, customModelName),
+    [vehicleType, modelId, customModelName]
+  )
 
   const briefServices = useMemo(
     () =>
@@ -72,8 +75,14 @@ export default function App() {
     setOilResult(res)
   }, [])
 
+  const handleChangeVehicleType = useCallback((nextType) => {
+    setVehicleType(nextType)
+    const models = oilSchedules[nextType]?.models || []
+    setModelId((prev) => (models.some((m) => m.id === prev) ? prev : models[0]?.id || ''))
+  }, [])
+
   const handleApplySuggestion = (suggestion) => {
-    if (suggestion?.vehicleType) setVehicleType(suggestion.vehicleType)
+    if (suggestion?.vehicleType) handleChangeVehicleType(suggestion.vehicleType)
     if (suggestion?.partId) setSelectedPartId(suggestion.partId)
     if (suggestion?.sectionId) {
       const target = document.getElementById(suggestion.sectionId)
@@ -90,7 +99,7 @@ export default function App() {
 
         <MotorcycleAnatomy
           vehicleType={vehicleType}
-          onChangeVehicleType={setVehicleType}
+          onChangeVehicleType={handleChangeVehicleType}
           selectedPartId={selectedPartId}
           onSelectPart={handleSelectPart}
           includePartInBrief={includePartInBrief}
@@ -100,7 +109,11 @@ export default function App() {
         <OilCalculatorSection
           workshop={workshop}
           vehicleType={vehicleType}
-          onChangeVehicleType={setVehicleType}
+          onChangeVehicleType={handleChangeVehicleType}
+          modelId={modelId}
+          onChangeModelId={setModelId}
+          customModelName={customModelName}
+          onChangeCustomModelName={setCustomModelName}
           includeOilInBrief={includeOilInBrief}
           onToggleOilInBrief={() => setIncludeOilInBrief((v) => !v)}
           onResultChange={handleOilResultChange}
@@ -108,6 +121,11 @@ export default function App() {
 
         <ServiceEstimator
           vehicleType={vehicleType}
+          onChangeVehicleType={handleChangeVehicleType}
+          modelId={modelId}
+          onChangeModelId={setModelId}
+          customModelName={customModelName}
+          onChangeCustomModelName={setCustomModelName}
           selectedServices={selectedServices}
           onToggleService={handleToggleService}
           onChangePartOption={handleChangePartOption}
