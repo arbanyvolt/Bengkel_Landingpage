@@ -17,10 +17,13 @@ export const oilSchedules = {
       { id: 'vario', name: 'Honda Vario (125 / 150 / 160)', intervalKm: 2000, intervalDays: 60 },
       { id: 'scoopy', name: 'Honda Scoopy', intervalKm: 2000, intervalDays: 60 },
       { id: 'pcx', name: 'Honda PCX', intervalKm: 2500, intervalDays: 75 },
+      { id: 'genio', name: 'Honda Genio', intervalKm: 2000, intervalDays: 60 },
+      { id: 'mio', name: 'Yamaha Mio', intervalKm: 2000, intervalDays: 60 },
       { id: 'nmax', name: 'Yamaha NMAX', intervalKm: 2500, intervalDays: 75 },
       { id: 'aerox', name: 'Yamaha Aerox', intervalKm: 2500, intervalDays: 75 },
-      { id: 'mio', name: 'Yamaha Mio', intervalKm: 2000, intervalDays: 60 },
-      { id: 'matic-lainnya', name: 'Matic Lainnya', intervalKm: 2000, intervalDays: 60 },
+      { id: 'fazzio', name: 'Yamaha Fazzio / Filano', intervalKm: 2000, intervalDays: 60 },
+      { id: 'nex', name: 'Suzuki Nex II / Address', intervalKm: 2000, intervalDays: 60 },
+      { id: 'matic-lainnya', name: 'Lainnya (Other)', intervalKm: 2000, intervalDays: 60, isOther: true },
     ],
   },
   bebek: {
@@ -31,9 +34,11 @@ export const oilSchedules = {
     models: [
       { id: 'supra-x', name: 'Honda Supra X 125', intervalKm: 2000, intervalDays: 60 },
       { id: 'revo', name: 'Honda Revo', intervalKm: 2000, intervalDays: 60 },
-      { id: 'jupiter', name: 'Yamaha Jupiter Z / MX', intervalKm: 2000, intervalDays: 60 },
-      { id: 'vega', name: 'Yamaha Vega', intervalKm: 2000, intervalDays: 60 },
-      { id: 'bebek-lainnya', name: 'Bebek Lainnya', intervalKm: 2000, intervalDays: 60 },
+      { id: 'blade', name: 'Honda Blade', intervalKm: 2000, intervalDays: 60 },
+      { id: 'jupiter', name: 'Yamaha Jupiter Z / Z1', intervalKm: 2000, intervalDays: 60 },
+      { id: 'vega', name: 'Yamaha Vega (ZR / Force)', intervalKm: 2000, intervalDays: 60 },
+      { id: 'smash', name: 'Suzuki Smash', intervalKm: 2000, intervalDays: 60 },
+      { id: 'bebek-lainnya', name: 'Lainnya (Other)', intervalKm: 2000, intervalDays: 60, isOther: true },
     ],
   },
   sport: {
@@ -44,12 +49,34 @@ export const oilSchedules = {
     models: [
       { id: 'cb150r', name: 'Honda CB150R', intervalKm: 2500, intervalDays: 75 },
       { id: 'cbr150r', name: 'Honda CBR150R', intervalKm: 2500, intervalDays: 75 },
+      { id: 'verza', name: 'Honda CB150 Verza', intervalKm: 2500, intervalDays: 75 },
       { id: 'vixion', name: 'Yamaha Vixion', intervalKm: 2500, intervalDays: 75 },
       { id: 'r15', name: 'Yamaha R15', intervalKm: 2500, intervalDays: 75 },
-      { id: 'mx-king', name: 'Yamaha MX King', intervalKm: 2500, intervalDays: 75 },
-      { id: 'sport-lainnya', name: 'Sport / Kopling Lainnya', intervalKm: 2500, intervalDays: 75 },
+      { id: 'mx-king', name: 'Yamaha MX King 150', intervalKm: 2500, intervalDays: 75 },
+      { id: 'satria-f150', name: 'Suzuki Satria F150', intervalKm: 2500, intervalDays: 75 },
+      { id: 'klx150', name: 'Kawasaki KLX 150', intervalKm: 2500, intervalDays: 75 },
+      { id: 'sport-lainnya', name: 'Lainnya (Other)', intervalKm: 2500, intervalDays: 75, isOther: true },
     ],
   },
+}
+
+export function resolveVehicleModelLabel(vehicleType, modelId, customModelName = '') {
+  const schedule = oilSchedules[vehicleType] || oilSchedules.matic
+  const model = schedule.models.find((m) => m.id === modelId) || schedule.models[0]
+  if (model?.isOther) {
+    const custom = String(customModelName || '').trim().slice(0, 60)
+    if (custom) {
+      const typeShort =
+        vehicleType === 'matic'
+          ? 'Matic'
+          : vehicleType === 'bebek'
+            ? 'Manual / Bebek'
+            : 'Sport / Kopling'
+      return `${custom} (${typeShort})`
+    }
+    return `${schedule.typeLabel} (Lainnya)`
+  }
+  return model?.name ?? schedule.typeLabel
 }
 
 export const usagePresetOptions = [

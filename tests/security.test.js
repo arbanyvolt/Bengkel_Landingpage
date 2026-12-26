@@ -5,6 +5,7 @@ import { buildOilReminderICS } from '../src/utils/icsGenerator.js'
 import { calculateOilStatus } from '../src/utils/oilCalculator.js'
 import { buildWhatsAppMessage } from '../src/utils/waBrief.js'
 import { getLiveWorkshopStatus } from '../src/utils/liveStatus.js'
+import { oilSchedules, resolveVehicleModelLabel } from '../src/data/oilSchedule.js'
 
 function createMockRes() {
   return {
@@ -224,4 +225,42 @@ test('liveStatus falls back cleanly to WIB when timezone is invalid', () => {
   )
   assert.equal(status.isOpen, true)
   assert.equal(status.dayName, 'Sabtu')
+})
+
+test('oilSchedules categorizes popular models accurately and includes Other option', () => {
+  for (const type of ['matic', 'bebek', 'sport']) {
+    const models = oilSchedules[type].models
+    assert.ok(models.some((m) => m.isOther === true && m.name === 'Lainnya (Other)'), `${type} should include Lainnya (Other)`)
+  }
+  const hasId = (type, id) => oilSchedules[type].models.some((m) => m.id === id)
+  assert.ok(hasId('matic', 'mio'))
+  assert.ok(hasId('matic', 'beat'))
+  assert.ok(hasId('bebek', 'supra-x'))
+  assert.ok(hasId('sport', 'vixion'))
+  assert.ok(hasId('sport', 'cb150r'))
+})
+
+test('resolveVehicleModelLabel and calculateOilStatus handle custom Other model safely', () => {
+  assert.equal(
+    resolveVehicleModelLabel('matic', 'matic-lainnya', '  Vespa Sprint  '),
+    'Vespa Sprint (Matic)'
+  )
+  assert.equal(
+    resolveVehicleModelLabel('bebek', 'bebek-lainnya', ''),
+    'Motor Gigi Tanpa Kopling (Bebek) (Lainnya)'
+  )
+  const overlong = 'X'.repeat(100)
+  const capped = resolveVehicleModelLabel('sport', 'sport-lainnya', overlong)
+  assert.equal(capped, `${'X'.repeat(60)} (Sport / Kopling)`)
+
+  const res = calculateOilStatus({
+    vehicleType: 'matic',
+    modelId: 'matic-lainnya',
+    customModelName: 'Vespa Sprint',
+    lastChangeDate: '2026-11-01',
+    dailyKm: 15,
+    now: new Date('2026-12-26T00:00:00Z'),
+  })
+  assert.equal(res.valid, true)
+  assert.equal(res.modelName, 'Vespa Sprint (Matic)')
 })

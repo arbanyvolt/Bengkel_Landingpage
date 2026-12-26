@@ -6,15 +6,33 @@ import {
   sparePartCatalog,
   formatRupiahRange,
 } from '../../data/services.js'
+import { oilSchedules, resolveVehicleModelLabel } from '../../data/oilSchedule.js'
+
+const CUSTOM_PLACEHOLDERS = {
+  matic: 'Contoh: Vespa Sprint, Suzuki Burgman...',
+  bebek: 'Contoh: Honda Astrea, Suzuki Shogun...',
+  sport: 'Contoh: Kawasaki W175, Honda Tiger...',
+}
 
 export default function ServiceEstimator({
   vehicleType,
+  onChangeVehicleType,
+  modelId,
+  onChangeModelId,
+  customModelName,
+  onChangeCustomModelName,
   selectedServices,
   onToggleService,
   onChangePartOption,
   onOpenBrief,
 }) {
   const [activeCategory, setActiveCategory] = useState('all')
+
+  const currentSchedule = oilSchedules[vehicleType] || oilSchedules.matic
+  const selectedModel = currentSchedule.models.find((m) => m.id === modelId) || currentSchedule.models[0]
+  const isOtherModel = Boolean(selectedModel?.isOther)
+  const activeVehicleLabel = resolveVehicleModelLabel(vehicleType, modelId, customModelName)
+  const customPlaceholder = CUSTOM_PLACEHOLDERS[vehicleType] || 'Contoh: Tulis merek & tipe motor...'
 
   const filteredServices = services.filter(
     (svc) =>
@@ -60,8 +78,73 @@ export default function ServiceEstimator({
           </span>
         </div>
 
+        {/* Vehicle Type & Model Selector */}
+        <div className="mt-7 rounded-2xl border border-[var(--color-workshop-line)] bg-white p-4">
+          <div className={`grid gap-3 sm:grid-cols-2 ${isOtherModel ? 'lg:grid-cols-3' : ''}`}>
+            <div>
+              <label
+                htmlFor="estimator-vehicle-type"
+                className="mb-1.5 block text-xs font-bold tracking-wider text-[var(--color-workshop-steel)] uppercase"
+              >
+                Jenis Motor
+              </label>
+              <select
+                id="estimator-vehicle-type"
+                value={vehicleType}
+                onChange={(e) => onChangeVehicleType?.(e.target.value)}
+                className="w-full rounded-xl border border-[var(--color-workshop-line)] bg-[var(--color-workshop-bg)]/60 px-3.5 py-2.5 text-sm font-medium text-[var(--color-workshop-ink)] outline-none focus:border-[var(--color-workshop-steel)]"
+              >
+                <option value="matic">Matic</option>
+                <option value="bebek">Manual / Bebek (Gigi Tanpa Kopling)</option>
+                <option value="sport">Sport / Manual Kopling</option>
+              </select>
+            </div>
+
+            <div>
+              <label
+                htmlFor="estimator-vehicle-model"
+                className="mb-1.5 block text-xs font-bold tracking-wider text-[var(--color-workshop-steel)] uppercase"
+              >
+                Merek & Model Motor
+              </label>
+              <select
+                id="estimator-vehicle-model"
+                value={selectedModel?.id || ''}
+                onChange={(e) => onChangeModelId?.(e.target.value)}
+                className="w-full rounded-xl border border-[var(--color-workshop-line)] bg-[var(--color-workshop-bg)]/60 px-3.5 py-2.5 text-sm font-medium text-[var(--color-workshop-ink)] outline-none focus:border-[var(--color-workshop-steel)]"
+              >
+                {currentSchedule.models.map((m) => (
+                  <option key={m.id} value={m.id}>
+                    {m.name}
+                  </option>
+                ))}
+              </select>
+            </div>
+
+            {isOtherModel && (
+              <div className="sm:col-span-2 lg:col-span-1">
+                <label
+                  htmlFor="estimator-custom-model"
+                  className="mb-1.5 block text-xs font-bold tracking-wider text-[var(--color-workshop-steel)] uppercase"
+                >
+                  Tulis Merek / Model Lainnya
+                </label>
+                <input
+                  id="estimator-custom-model"
+                  type="text"
+                  maxLength={60}
+                  value={customModelName}
+                  onChange={(e) => onChangeCustomModelName?.(e.target.value)}
+                  placeholder={customPlaceholder}
+                  className="w-full rounded-xl border border-[var(--color-workshop-line)] bg-[var(--color-workshop-bg)]/60 px-3.5 py-2.5 text-sm font-medium text-[var(--color-workshop-ink)] outline-none focus:border-[var(--color-workshop-steel)]"
+                />
+              </div>
+            )}
+          </div>
+        </div>
+
         {/* Category Filter */}
-        <div className="mt-7 flex flex-wrap gap-2">
+        <div className="mt-5 flex flex-wrap gap-2">
           {serviceCategories.map((cat) => {
             const active = cat.id === activeCategory
             return (
@@ -167,6 +250,9 @@ export default function ServiceEstimator({
             </h3>
             <p className="mt-1 text-xs text-[var(--color-workshop-muted)]">
               Dipisah jelas agar tidak ada biaya tersembunyi sebelum motor dikerjakan.
+            </p>
+            <p className="mt-3 rounded-xl bg-[var(--color-workshop-bg)] px-3 py-2 text-xs text-[var(--color-workshop-muted)]">
+              Motor: <strong className="text-[var(--color-workshop-ink)]">{activeVehicleLabel}</strong>
             </p>
 
             {selectedEntries.length === 0 ? (
