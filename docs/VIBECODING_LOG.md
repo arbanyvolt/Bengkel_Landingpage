@@ -268,3 +268,11 @@ Tujuannya mencatat **bagaimana tim mengarahkan AI secara terstruktur untuk memec
   - `src/data/workshop.js` & `src/components/WorkshopInfoSection.jsx`: memendekkan deskripsi 4 komitmen menjadi 1 baris padat tanpa kicker `Komitmen 0X`, merapikan bar `Pola Keramaian` tanpa paragraf catatan panjang, memendekkan catatan pembayaran, menutup seluruh FAQ secara default (`openFaq = -1`), dan menghapus kicker kategori di tiap baris FAQ.
 - **Validasi & Koreksi Manusia:**
   - Menjalankan seluruh 6 suite unit test Node (`anatomy`, `chat`, `liveStatus`, `scooterPose`, `security`, `waBrief`), build produksi Vite, dan uji visual/interaktif di browser lokal pada desktop (`1440×900`) dan mobile (`390×844`).
+
+### [2026-12-26] Bedah interaktif untuk 12 motor
+
+- Merombak slide anatomi agar langsung menampilkan motor. Tombol gelembung membuka enam pilihan matic dan enam manual. Gambar acuan dan latar studio tersedia sebagai 37 WebP dengan ukuran total 3,64 MB.
+- Menyusun empat zona per model dari matriks bedah dan ensiklopedia lokal. Saat dipilih, empat lapisan gambar berpisah dan empat kelompok komponen muncul. Pengunjung dapat beralih kelompok, membaca gelembung penjelasan, serta membuka 36–43 komponen per model untuk diputar atau diperbesar.
+- Menyesuaikan geometri ilustratif untuk beberapa konfigurasi mesin, roda, rangka dan penggerak. Model utuh memakai gambar tampak samping. Bentuk 3D memakai geometri bersama dengan beberapa variasi per model. Dimensi, bentuk dan penjelasan membutuhkan validasi mekanik.
+- Menyimpan nama motor bersama bagian yang dipilih untuk konsultasi. Membatasi gulir tab kalkulator ke arah horizontal agar tautan langsung ke slide tetap pada tempatnya.
+- Pengujian otomatis mencakup 68 tes Node dan build Vite. Peringatan ukuran modul studio 544 kB sebelum gzip masih ada. Modul dimuat dinamis. Uji Chrome meliputi desktop 1440×900, simulasi sentuh 390×844, 48 zona dengan gerak dikurangi pada 360×740, dan kegagalan WebGL. Pengujian di HP fisik belum dilakukan.

@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { workshop } from './data/workshop.js'
 import { anatomyHotspots, catalogFor } from './data/anatomy.js'
+import { extraParts } from './data/anatomyCollection.js'
 import { oilSchedules, resolveVehicleModelLabel } from './data/oilSchedule.js'
 import { getMaintenanceItems } from './data/maintenanceSchedule.js'
 import { services, isServiceAvailableForVehicle } from './data/services.js'
@@ -23,6 +24,7 @@ export default function App() {
   const [vehicleType, setVehicleType] = useState('matic')
   const [modelId, setModelId] = useState('beat')
   const [customModelName, setCustomModelName] = useState('')
+  const [selectedMotor, setSelectedMotor] = useState(null)
   const [selectedPartId, setSelectedPartId] = useState(null)
   const [includePartInBrief, setIncludePartInBrief] = useState(false)
   const [oilResult, setOilResult] = useState(null)
@@ -61,7 +63,7 @@ export default function App() {
   const selectedPartObj = useMemo(() => {
     if (!selectedPartId) return null
     const base = anatomyHotspots.find((h) => h.id === selectedPartId)
-    if (!base) return inspectionParts.find(p => p.id === selectedPartId) ?? null
+    if (!base) return inspectionParts.find(p => p.id === selectedPartId) ?? extraParts.find(p => p.id === selectedPartId) ?? null
     const dynamicLabel = base.byVehicleType?.[vehicleType]?.label || base.label
     return { ...base, label: dynamicLabel }
   }, [selectedPartId, vehicleType])
@@ -87,7 +89,8 @@ export default function App() {
     [selectedServices, vehicleType, modelId]
   )
 
-  const handleSelectPart = (partId) => {
+  const handleSelectPart = (partId, motor) => {
+    setSelectedMotor(motor)
     setSelectedPartId(partId)
     if (!partId) setIncludePartInBrief(false)
   }
@@ -148,6 +151,7 @@ export default function App() {
           ref={inspection}
           vehicleType={vehicleType}
           selectedPartId={selectedPartId}
+          selectedMotor={selectedMotor}
           onSelectPart={handleSelectPart}
           includePartInBrief={includePartInBrief}
           onTogglePartInBrief={() => setIncludePartInBrief((v) => !v)}
@@ -188,8 +192,11 @@ export default function App() {
 
       <BriefBar
         workshop={workshop}
-        vehicleLabel={vehicleLabel}
-        selectedPart={includePartInBrief ? selectedPartObj : null}
+        vehicleLabel={includePartInBrief && selectedMotor && !includeOilInBrief && !briefMaintenance.length && !briefServices.length ? selectedMotor : vehicleLabel}
+        selectedPart={includePartInBrief && selectedPartObj ? {
+          ...selectedPartObj,
+          label: selectedMotor ? selectedPartObj.label + ' · ' + selectedMotor : selectedPartObj.label,
+        } : null}
         oilResult={includeOilInBrief ? oilResult : null}
         selectedMaintenance={briefMaintenance}
         selectedServices={briefServices}

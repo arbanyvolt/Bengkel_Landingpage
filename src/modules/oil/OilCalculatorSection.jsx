@@ -277,7 +277,14 @@ export default function OilCalculatorSection({
 
   useEffect(() => {
     setShowDetail(false)
-    activeTabRef.current?.scrollIntoView({ behavior: 'smooth', block: 'nearest', inline: 'nearest' })
+    // Only move the horizontal tab strip. Scrolling the page here overrides deep links.
+    const tab = activeTabRef.current
+    if (!tab) return
+    const strip = tab.parentElement
+    const bounds = strip.getBoundingClientRect()
+    const item = tab.getBoundingClientRect()
+    const left = Math.min(0, item.left - bounds.left) + Math.max(0, item.right - bounds.right)
+    if (left) strip.scrollBy({ left, behavior: 'auto' })
   }, [activeSlideId])
 
   const ui = activeResult.valid ? STATUS_UI[activeResult.status] || STATUS_UI.hijau : STATUS_UI.hijau

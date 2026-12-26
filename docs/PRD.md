@@ -15,9 +15,9 @@ Membangun landing page interaktif **100% frontend** yang tidak hanya memberi ide
 | Aspek Penilaian | Bobot | Strategi Karya |
 | :--- | :-: | :--- |
 | Kesesuaian Tema & Ide | **15%** | Mengatasi masalah nyata bengkel kecil (belum punya media digital, asimetri pengetahuan, stigma harga, lupa jadwal servis). |
-| Fungsionalitas | **25%** | Anatomi Motor 2D Zoom-In interaktif, Kalkulator Ganti Oli (Hijau/Kuning/Merah + `.ics`), Estimasi Servis & Spare Part, Live Status WIB, & Brief WA terpadu. |
+| Fungsionalitas | **25%** | Anatomi motor interaktif, Kalkulator Ganti Oli (Hijau/Kuning/Merah + `.ics`), Estimasi Servis & Spare Part, Live Status WIB, & Brief WA terpadu. |
 | UI/UX Design | **15%** | Arah visual bersih & ramah pemula (*utilitarian workshop craft*), navigasi jelas di HP, bebas jargon membingungkan. |
-| Kreativitas & Inovasi | **25%** | Eksplorasi visual *side-view* motor 2D dengan efek *zoom-in* & garis penunjuk (*callout lines*) langsung pada komponen yang diklik. |
+| Kreativitas & Inovasi | **25%** | Bodi motor terpisah ke empat arah, disertai ilustrasi 3D dan penjelasan bertahap sesuai zona yang dipilih. |
 | Implementasi VibeCoding | **20%** | Workflow terarah (`AGENTS.md`, `PRD.md`, `ARCHITECTURE.md`, `VIBECODING_LOG.md`), kode modular, dan validasi manusia pada data mekanik. |
 
 ---
@@ -26,7 +26,7 @@ Membangun landing page interaktif **100% frontend** yang tidak hanya memberi ide
 
 | Kode | Masalah Nyata | Dampak | Solusi di Landing Page |
 | :-: | :--- | :--- | :--- |
-| **P-01** | Pengguna awam tidak mengenal bagian motor & sulit menjelaskan keluhan (*"bunyi aneh / macet"*). | Pelanggan canggung (*mechanic anxiety*); mekanik butuh waktu lama menggali kronologi. | **Anatomi Motor 2D Interaktif** (*side-view zoom-in* + garis penunjuk + edukasi kerusakan, tanda ganti, & perawatan). |
+| **P-01** | Pengguna awam tidak mengenal bagian motor & sulit menjelaskan keluhan (*"bunyi aneh / macet"*). | Pelanggan canggung (*mechanic anxiety*); mekanik butuh waktu lama menggali kronologi. | **Anatomi Motor Interaktif** (empat zona dan detail komponen 3D). |
 | **P-02** | Lupa jadwal ganti oli & tidak sadar perbedaan interval antar jenis motor (*matic, bebek, sport*). | Perawatan terlambat, oli kering, kerusakan merembet mahal; bengkel kehilangan servis berkala. | **Kalkulator Status Ganti Oli** (input tipe/model, tanggal terakhir, pemakaian harian/mingguan → status **Hijau / Kuning / Merah** + tombol pengingat kalender `.ics`). |
 | **P-03** | Cemas biaya & stigma *"getok harga"*, bingung spare part apa yang tersedia. | Menunda ke bengkel atau curiga terhadap rekomendasi mekanik. | **Estimasi Servis & Katalog Spare Part Transparan** (memisahkan jasa vs pilihan part + durasi + konfirmasi via WA). |
 | **P-04** | Pertanyaan dasar berulang di WhatsApp & tidak ada media konsultasi awal. | Pemilik/mekanik kewalahan menjawab chat hal dasar di tengah jam sibuk. | **Kerangka Asisten / Chatbot Konsultasi Motor** *(dikerjakan rekan tim)* + FAQ terstruktur. |
@@ -36,14 +36,11 @@ Membangun landing page interaktif **100% frontend** yang tidak hanya memberi ide
 
 ## 3. Spesifikasi 5 Modul Fitur Utama
 
-### Modul 1 — Eksplorasi Anatomi Motor 2D (*Signature Feature*)
-* **Pilihan 3 tipe motor:** `Matic`, `Gigi Tanpa Kopling (Bebek)`, `Gigi Dengan Kopling (Sport)`.
-* **6 titik komponen interaktif (*hotspots*):** `Rem`, `Ban & Pelek`, `Lampu`, `Oli Mesin`, `Penggerak` *(otomatis menyesuaikan label: CVT untuk matic, Rantai & Gir untuk bebek, Rantai/Gir/Kopling untuk sport)*, dan `Aki & Kelistrikan`.
-* **Mekanik interaksi:**
-  1. Saat komponen diklik, gambar SVG *side-view* motor melakukan **`zoom-in` halus** ke koordinat titik komponen (`transform: scale(...) translate(...)`).
-  2. Muncul **garis penunjuk (*callout line*)** langsung pada bagian yang dipilih + panel edukasi di samping/bawah (tanpa popup yang menutup layar).
-  3. Isi panel edukasi: **Kerusakan umum**, **Tanda/ciri harus diganti**, **Cara perawatan**, dan tombol **`Masukkan ke Konsultasi WA`** / **`Reset Tampilan`**.
-  4. Wajib menampilkan **safety disclaimer**.
+### Modul 1 — Eksplorasi Anatomi Motor
+* Mulai dengan motor utuh dan pilihan enam motor matic serta enam motor manual melalui tombol gelembung di kiri.
+* Setiap model memiliki empat zona interaktif. Memilih satu zona memisahkan kelompok komponen dan menampilkan fungsi serta gejala secara bertahap.
+* Pengunjung dapat beralih zona, memutar komponen 360°, memperbesar detail, membuka katalog, dan menyimpan bagian yang ingin dikonsultasikan ke draf WhatsApp.
+* Klik ruang kosong untuk merakit ulang. Pertahankan keterangan edukasi di detail, dukungan pengurangan gerak, dan akses tanpa WebGL.
 
 ### Modul 2 — Kalkulator Cek Jadwal Ganti Oli (Hijau / Kuning / Merah)
 * **Input pengguna:**
@@ -67,7 +64,7 @@ Membangun landing page interaktif **100% frontend** yang tidak hanya memberi ide
 
 ### Modul 4 — Asisten / Chatbot Konsultasi Motor *(Ownership: Rekan Tim)*
 * **Tahap ini:** Hanya disiapkan **kerangka UI & kontrak integrasi** (`src/components/AssistantShell.jsx`).
-* **Target fungsi rekan tim:** Membantu menjawab keluhan mesin/motor secara *on-topic*, mengarahkan ke komponen di Anatomi 2D, atau mengarahkan ke Kalkulator Oli / WhatsApp.
+* **Target fungsi rekan tim:** Membantu menjawab keluhan mesin/motor secara *on-topic*, mengarahkan ke komponen di Anatomi motor, atau mengarahkan ke Kalkulator Oli / WhatsApp.
 * **Aturan wajib:** Nol API key di kode frontend/GitHub publik; jika memakai LLM eksternal wajib lewat serverless proxy Vercel + fallback lokal.
 
 ### Modul 5 — Branding Bengkel, Live Status WIB & Unified WhatsApp Brief
@@ -91,6 +88,6 @@ Membangun landing page interaktif **100% frontend** yang tidak hanya memberi ide
 * [ ] Jam buka harian & pola jam ramai/lengang.
 * [ ] Tipe motor yang dilayani & daftar 6–10 layanan utama beserta tarif jasa/kisaran harga *part* asli.
 * [ ] Kategori & merek *spare part* / oli yang benar-benar disediakan.
-* [ ] Validasi mekanik atas interval oli (`oilSchedule.js`) & edukasi 6 titik komponen (`anatomy.js`).
+* [ ] Validasi mekanik atas interval oli (`oilSchedule.js`) & edukasi 48 zona serta ilustrasi komponen 3D.
 * [ ] 4–6 foto asli bengkel, mekanik, dan area kerja.
 * [ ] Jawaban jujur untuk FAQ (metode bayar, aturan antrean, garansi pengerjaan).

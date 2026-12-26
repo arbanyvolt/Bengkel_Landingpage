@@ -25,7 +25,7 @@ Bengkel_Landingpage/
     ├── App.jsx                       # Orkestrator state global (ringan via useState)
     ├── data/                         # Single Source of Truth (brand-agnostic)
     │   ├── workshop.js               # Identitas, WA, jam buka, FAQ, komitmen
-    │   ├── anatomy.js                # 3 tipe motor & 6 hotspot side-view
+    │   ├── anatomy.js                # Katalog dasar dan panduan perawatan
     │   ├── oilSchedule.js            # Acuan interval oli per tipe & model populer
     │   └── services.js               # Layanan, durasi, harga (null bila belum konfirmasi)
     ├── utils/                        # Fungsi murni 100% client-side
@@ -35,7 +35,7 @@ Bengkel_Landingpage/
     ├── components/
     │   └── AssistantShell.jsx        # Kerangka UI Chatbot (kontrak integrasi tim)
     └── modules/                      # (Akan ditambah saat Sprint Tahap 2)
-        ├── anatomy/                  # Komponen SVG Side-View + Zoom-In + Callout Panel
+        ├── anatomy/                  # Tampilan motor, pilihan zona, dan detail Three.js
         ├── oil/                      # Form & hasil Kalkulator Ganti Oli
         ├── estimator/                # Filter & kalkulator Estimasi Servis/Spare Part
         └── assistant/                # Area implementasi Chatbot oleh rekan tim
@@ -43,24 +43,12 @@ Bengkel_Landingpage/
 
 ---
 
-## 2. Mekanisme Utama: Anatomi Motor 2D (*Zoom-In* & *Callout Lines*)
+## 2. Anatomi interaktif
 
-Daripada memuat 3D `.glb` berat yang lambat di HP, kita menggunakan **SVG *side-view* responsif + CSS Transform GPU-accelerated**:
-
-1. **Container Viewport (`overflow-hidden`, rasio `16:10` / `4:3`):**
-   Di dalamnya terdapat 1 lapisan transformasi (`<div style={{ transform, transformOrigin }}>`) yang membungkus ilustrasi vektor SVG *side-view* sesuai tipe motor (`matic` / `bebek` / `sport`) serta marker *hotspot* bernomor/berikon.
-2. **Transisi *Zoom-In*:**
-   Ketika pengguna mengklik komponen (misal `rem` dengan `zoomTarget: { x: 24, y: 68, scale: 2.35 }`):
-   ```js
-   const tx = 50 - zoomTarget.x
-   const ty = 50 - zoomTarget.y
-   transform = `translate(${tx}%, ${ty}%) scale(${zoomTarget.scale})`
-   transformOrigin = `${zoomTarget.x}% ${zoomTarget.y}%`
-   ```
-   *(Dengan `transition: transform 550ms cubic-bezier(0.22, 1, 0.36, 1)` dan otomatis instan bila `prefers-reduced-motion: reduce`).*
-3. **Garis Penunjuk (*Callout Lines*):**
-   Di atas titik `calloutAnchor` ditampilkan garis SVG halus menuju label nama bagian dan indikator urgensi, sedangkan panel detail lengkap dirender **di luar zoom** (samping kanan di Desktop, tepat di bawah gambar di HP) sehingga teks tetap tajam, besar, dan mudah dibaca!
-4. **Reset:** Tombol `Lihat Utuh` mengembalikan `transform` ke `translate(0%, 0%) scale(1)`.
+1. `anatomyCollection.js` memetakan 12 motor ke empat zona per motor. Koordinat memakai persen pada gambar transparan 16:9 dari `12_referensi_motor`. Komponen, fungsi, dan gejala mengikuti ensiklopedia di folder aset serta matriks zona di `PLANNING_BEDAH_ANATOMI.md`.
+2. `MotorcycleAnatomy.jsx` memakai WebP responsif di `public/anatomy/collection/`. Klik pin atau siluet membuka empat kelompok. Teks di tengah muncul berurutan. Klik ruang kosong merakit ulang. Pilihan motor untuk eksplorasi terpisah dari input kalkulator oli.
+3. `studio.js` dimuat saat mendekati slide. Three.js memproyeksikan posisi komponen dari koordinat pin ke empat area. Raycasting memilih objek. `tools/anatomy/collection.mjs` membangun bentuk ilustratif berdasarkan jenis mesin dan penggerak. Geometri belum divalidasi untuk servis atau identifikasi suku cadang.
+4. Pada perangkat terbatas, kurangi detail geometri, resolusi pencahayaan, dan rasio piksel. Jika WebGL gagal, gambar dan penjelasan tetap tersedia. Pengaturan pengurangan gerak meniadakan animasi dan efek ketik.
 
 ---
 
