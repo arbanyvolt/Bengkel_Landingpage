@@ -89,9 +89,7 @@ export function calculateComponentStatus({
 
   let status = 'hijau'
   let statusLabel = 'Aman'
-  let headline = isOil
-    ? 'Kondisi oli diperkirakan masih aman untuk pemakaian harian.'
-    : `Kondisi ${componentName} diperkirakan masih aman untuk pemakaian harian.`
+  let headline = isOil ? 'Oli mesin masih aman' : `${componentName} masih aman`
   let advice = isOil
     ? 'Tetap pantau suara mesin dan cek ulang secara berkala.'
     : 'Tetap pantau tanda gejala dan cek ulang secara berkala.'
@@ -99,9 +97,7 @@ export function calculateComponentStatus({
   if (wearRatio >= 1) {
     status = 'merah'
     statusLabel = isOil ? 'Sudah Saatnya Ganti' : 'Sudah Saatnya Cek / Ganti'
-    headline = isOil
-      ? 'Perkiraan pemakaian oli sudah mencapai atau melewati batas aman.'
-      : `Perkiraan pemakaian ${componentName} sudah mencapai atau melewati batas acuan.`
+    headline = isOil ? 'Waktunya ganti oli mesin' : `Waktunya cek / ganti ${componentName}`
     advice = isOil
       ? 'Disarankan segera ganti oli agar pelumasan mesin tetap optimal dan tidak merembet ke komponen lain.'
       : `Disarankan menjadwalkan pemeriksaan ${componentName} agar performa motor tetap aman dan nyaman.`
@@ -110,8 +106,8 @@ export function calculateComponentStatus({
     statusLabel = isOil ? 'Persiapan Ganti' : 'Persiapan Cek'
     const windowText = remainingDays <= 7 ? 'minggu ini' : '1-2 minggu lagi'
     headline = isOil
-      ? `Disarankan menjadwalkan ganti oli sekitar ${windowText}.`
-      : `Disarankan menjadwalkan cek/perawatan ${componentName} sekitar ${windowText}.`
+      ? `Siap ganti oli ${windowText}`
+      : `Siap cek ${componentName} ${windowText}`
     advice = isOil
       ? 'Oli mulai mendekati batas pakai. Siapkan waktu mampir bengkel atau konfirmasi stok oli via WhatsApp.'
       : `${componentName} mulai mendekati jadwal perawatan. Anda bisa memasukkannya ke Brief WA agar sekalian dicek.`

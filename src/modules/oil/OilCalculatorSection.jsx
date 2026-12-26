@@ -7,11 +7,12 @@ import {
   AlertTriangle,
   AlertOctagon,
   Info,
+  ChevronDown,
   ChevronLeft,
   ChevronRight,
 } from 'lucide-react'
 import { oilSchedules, usagePresetOptions } from '../../data/oilSchedule.js'
-import { getMaintenanceSlides, MAINTENANCE_DISCLAIMER } from '../../data/maintenanceSchedule.js'
+import { getMaintenanceSlides } from '../../data/maintenanceSchedule.js'
 import { calculateOilStatus, calculateComponentStatus } from '../../utils/oilCalculator.js'
 import { downloadOilReminderICS } from '../../utils/icsGenerator.js'
 
@@ -172,6 +173,7 @@ export default function OilCalculatorSection({
       ? Number(dailyKmInput) >= 1
       : Number(weeklyTripsInput) >= 1 && Number(kmPerTripInput) >= 1
   const [icsSaved, setIcsSaved] = useState(false)
+  const [showDetail, setShowDetail] = useState(false)
   const activeTabRef = useRef(null)
 
   const currentSchedule = oilSchedules[vehicleType] || oilSchedules.matic
@@ -274,6 +276,7 @@ export default function OilCalculatorSection({
   }, [vehicleType, modelId, customModelName, oilDate, datesByComponent, usageMode, dailyKm, weeklyTrips, kmPerTrip])
 
   useEffect(() => {
+    setShowDetail(false)
     activeTabRef.current?.scrollIntoView({ behavior: 'smooth', block: 'nearest', inline: 'nearest' })
   }, [activeSlideId])
 
@@ -336,7 +339,7 @@ export default function OilCalculatorSection({
             Perawatan berkala motor Anda
           </h2>
           <p className="mt-3 text-base text-[var(--color-workshop-muted)]">
-            Cek jadwal ganti oli mesin sekaligus komponen lain seperti oli gardan, CVT, rantai, busi, rem, dan radiator langsung di dalam satu kartu interaktif.
+            Cek jadwal oli mesin & komponen berkala dalam satu kartu.
           </p>
         </div>
 
@@ -435,7 +438,7 @@ export default function OilCalculatorSection({
                 </div>
               )}
               <p className="mt-2 text-xs leading-relaxed text-[var(--color-workshop-muted)]">
-                Acuan <strong className="text-[var(--color-workshop-ink)]">{activeSlide.shortLabel}</strong>: {activeSlide.intervalLabel}. ({coolingSummary})
+                Acuan: ~{activeSlide.intervalKm.toLocaleString('id-ID')} km / {activeSlide.intervalDays} hari · {coolingSummary}
               </p>
             </div>
 
@@ -445,7 +448,7 @@ export default function OilCalculatorSection({
                 htmlFor="oil-date"
                 className="mb-2 block text-xs font-bold tracking-wider text-[var(--color-workshop-steel)] uppercase"
               >
-                3. Tanggal Terakhir {activeSlide.isOil ? 'Ganti Oli Mesin' : `Cek / Ganti ${activeSlide.shortLabel}`}
+                3. Terakhir {activeSlide.isOil ? 'Ganti Oli' : `Cek ${activeSlide.shortLabel}`}
               </label>
               <input
                 id="oil-date"
@@ -613,7 +616,6 @@ export default function OilCalculatorSection({
                 <h3 className={`mt-4 font-display text-2xl font-bold leading-snug ${ui.text}`}>
                   {activeResult.headline}
                 </h3>
-                <p className="mt-2 text-sm leading-relaxed text-[var(--color-workshop-muted)]">{activeResult.advice}</p>
 
                 {/* Progress Meter */}
                 <div className="mt-5 rounded-2xl border border-black/10 bg-[var(--color-workshop-surface)]/80 p-4">
@@ -649,14 +651,38 @@ export default function OilCalculatorSection({
                   </div>
                 </div>
 
-                {/* Component Specific Notes & Warning Signs */}
-                <p className="mt-4 flex items-start gap-2 rounded-xl bg-[var(--color-workshop-surface)]/70 p-3 text-xs leading-relaxed text-[var(--color-workshop-muted)]">
-                  <Info className="mt-0.5 h-4 w-4 shrink-0 text-[var(--color-workshop-steel)]" aria-hidden="true" />
-                  <span>
-                    {activeSlide.whyItMatters} <strong className="text-[var(--color-workshop-ink)]">Tanda cek:</strong> {activeSlide.warningSign}
-                    {activeSlide.conditionalNote ? ` ${activeSlide.conditionalNote}` : ''}
-                  </span>
-                </p>
+                {/* Collapsible Component Notes & Warning Signs */}
+                <div className="mt-4 overflow-hidden rounded-xl border border-black/10 bg-[var(--color-workshop-surface)]/75">
+                  <button
+                    type="button"
+                    aria-expanded={showDetail}
+                    onClick={() => setShowDetail((v) => !v)}
+                    className="flex min-h-[44px] w-full cursor-pointer items-center justify-between gap-2 px-3 py-2 text-left text-xs font-semibold text-[var(--color-workshop-ink)] transition hover:bg-white/60"
+                  >
+                    <span className="inline-flex items-center gap-2">
+                      <Info className="h-4 w-4 shrink-0 text-[var(--color-workshop-steel)]" aria-hidden="true" />
+                      Info & tanda cek {activeSlide.shortLabel}
+                    </span>
+                    <ChevronDown
+                      aria-hidden="true"
+                      className={`h-4 w-4 shrink-0 text-[var(--color-workshop-muted)] transition-transform duration-200 ${
+                        showDetail ? 'rotate-180' : ''
+                      }`}
+                    />
+                  </button>
+                  {showDetail && (
+                    <div className="space-y-1.5 border-t border-black/10 px-3 py-2.5 text-xs leading-relaxed text-[var(--color-workshop-muted)]">
+                      <p>
+                        <strong className="text-[var(--color-workshop-ink)]">Acuan:</strong> {activeSlide.intervalLabel}
+                      </p>
+                      <p>{activeSlide.whyItMatters}</p>
+                      <p>
+                        <strong className="text-[var(--color-workshop-ink)]">Tanda cek:</strong> {activeSlide.warningSign}
+                        {activeSlide.conditionalNote ? ` ${activeSlide.conditionalNote}` : ''}
+                      </p>
+                    </div>
+                  )}
+                </div>
 
                 {/* Actions */}
                 <div className="mt-5 flex flex-wrap gap-2.5">
@@ -684,7 +710,7 @@ export default function OilCalculatorSection({
                 </div>
 
                 <p className="mt-3 text-xs leading-relaxed text-[var(--color-workshop-muted)]">
-                  * Acuan {activeSlide.shortLabel}: ~{activeResult.intervalKm.toLocaleString('id-ID')} km / {activeResult.intervalDays} hari. {MAINTENANCE_DISCLAIMER}
+                  * Estimasi awal (~{activeResult.intervalKm.toLocaleString('id-ID')} km / {activeResult.intervalDays} hari). Pastikan kondisi fisik dengan mekanik.
                 </p>
               </div>
             ) : (
@@ -756,7 +782,7 @@ export default function OilCalculatorSection({
           </div>
 
           <div className="mt-2.5 flex flex-wrap items-center justify-between gap-2 px-1 text-xs text-[var(--color-workshop-muted)]">
-            <span>Geser atau pilih komponen lain untuk melihat jadwal perawatannya di kartu atas.</span>
+            <span>Geser untuk komponen lain</span>
             <span className="font-semibold text-[var(--color-workshop-ink)]">
               {activeIndex + 1} / {slides.length} komponen
               {totalQueuedCount > 0 ? ` · ${totalQueuedCount} tercatat di Brief WA` : ''}

@@ -26,7 +26,7 @@ const LEVEL_STYLES = {
 }
 
 export default function WorkshopInfoSection({ workshop, liveStatus }) {
-  const [openFaq, setOpenFaq] = useState(0)
+  const [openFaq, setOpenFaq] = useState(-1)
 
   return (
     <section
@@ -43,7 +43,7 @@ export default function WorkshopInfoSection({ workshop, liveStatus }) {
             Rencanakan kunjungan
           </h2>
           <p className="mt-3 text-base text-[var(--color-workshop-muted)]">
-            Lihat jam buka, lokasi, dan cara kerja bengkel sebelum berangkat.
+            Jam buka, lokasi, dan cara kerja bengkel.
           </p>
         </div>
 
@@ -59,10 +59,7 @@ export default function WorkshopInfoSection({ workshop, liveStatus }) {
                 <div className="mb-3 flex h-9 w-9 items-center justify-center rounded-xl chapter-selected">
                   <Icon className="h-4 w-4" aria-hidden="true" />
                 </div>
-                <p className="text-[11px] font-bold tracking-wider text-[var(--color-workshop-accent)] uppercase">
-                  Komitmen 0{idx + 1}
-                </p>
-                <h3 className="mt-1 text-base font-bold text-[var(--color-workshop-ink)]">
+                <h3 className="text-base font-bold text-[var(--color-workshop-ink)]">
                   {item.title}
                 </h3>
                 <p className="mt-1.5 text-sm leading-relaxed text-[var(--color-workshop-muted)]">
@@ -107,7 +104,7 @@ export default function WorkshopInfoSection({ workshop, liveStatus }) {
             <div className="mt-5">
               <p className="mb-3 flex items-center gap-1.5 text-xs font-bold tracking-wider text-[var(--color-workshop-muted)] uppercase">
                 <Users className="h-3.5 w-3.5" aria-hidden="true" />
-                Pola Umum Antrean (Gambaran Pemilik)
+                Pola Keramaian
               </p>
               <div className="space-y-3">
                 {workshop.crowdPattern.map((slot) => {
@@ -126,7 +123,6 @@ export default function WorkshopInfoSection({ workshop, liveStatus }) {
                           style={{ width: `${slot.percent}%` }}
                         />
                       </div>
-                      <p className="mt-1.5 text-xs text-[var(--color-workshop-muted)]">{slot.note}</p>
                     </div>
                   )
                 })}
@@ -182,7 +178,7 @@ export default function WorkshopInfoSection({ workshop, liveStatus }) {
                 ))}
               </div>
               <p className="mt-2.5 text-xs leading-relaxed text-white/70">
-                Tidak ada pembayaran otomatis di website. Biaya akhir selalu dibayar setelah pemeriksaan fisik dan pengerjaan disetujui pelanggan.
+                Bayar di bengkel setelah pengerjaan selesai dan disetujui.
               </p>
             </div>
           </div>
@@ -195,11 +191,8 @@ export default function WorkshopInfoSection({ workshop, liveStatus }) {
               Pertanyaan Umum
             </p>
             <h3 className="mt-2 font-display text-2xl font-bold text-[var(--color-workshop-ink)]">
-              Hal yang sering ditanyakan sebelum datang
+              Pertanyaan umum
             </h3>
-            <p className="mt-2 text-sm text-[var(--color-workshop-muted)]">
-              Membantu mengurangi tanya-jawab berulang di chat agar mekanik bisa fokus menangani motor Anda.
-            </p>
           </div>
 
           <div className="space-y-2.5 lg:col-span-8">
@@ -216,14 +209,9 @@ export default function WorkshopInfoSection({ workshop, liveStatus }) {
                     aria-expanded={isOpen}
                     className="flex w-full items-center justify-between gap-4 px-5 py-4 text-left"
                   >
-                    <div>
-                      <span className="block text-[11px] font-semibold text-[var(--color-workshop-accent)] uppercase">
-                        {faq.category}
-                      </span>
-                      <span className="mt-0.5 block text-sm font-bold text-[var(--color-workshop-ink)]">
-                        {faq.question}
-                      </span>
-                    </div>
+                    <span className="text-sm font-bold text-[var(--color-workshop-ink)]">
+                      {faq.question}
+                    </span>
                     <ChevronDown
                       aria-hidden="true"
                       className={`h-5 w-5 shrink-0 text-[var(--color-workshop-muted)] transition-transform duration-200 ${
