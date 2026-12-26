@@ -22,12 +22,23 @@
 .bjm-nav[data-mode="solid"] > .bjm-bar { background: #151513fa }
 .bjm-nav[data-mode="screen"] > .bjm-bar {
   background: transparent;
-  mix-blend-mode: difference;
+}
+.bjm-nav[data-mode="screen"] > .bjm-bar .bjm-toggle {
+  background: #151513d9;
+  backdrop-filter: blur(6px);
+  color: #fff;
+  padding-inline: 14px;
+  border-radius: 4px;
+  border: 1px solid #ffffff2e;
 }
 .bjm-nav[data-mode="screen"] > .bjm-bar :is(.bjm-contacts, .bjm-home) { visibility: hidden }
 .bjm-home {
   grid-column: 2;
-  padding: 12px;
+  min-width: 44px;
+  min-height: 44px;
+  display: grid;
+  place-items: center;
+  padding: 10px 12px;
 }
 .bjm-home svg { width: clamp(54px, 5vw, 78px) }
 .bjm-contacts { display: flex; margin-left: -12px }
@@ -180,6 +191,16 @@ html:has(#bjm-menu[open]) { overflow: hidden }
   .bjm-bar { height: 64px }
   .bjm-toggle > span, .bjm-bar .bjm-contacts { display: none }
   .bjm-toggle i { --gap: 6px; width: 24px }
+  .bjm-nav[data-mode="screen"] > .bjm-bar .bjm-toggle {
+    justify-content: center;
+    padding-inline: 0;
+  }
+  #bjm-menu li a {
+    min-height: 44px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+  }
   #bjm-menu nav .bjm-contacts { display: flex; margin: 0 }
   #bjm-menu footer { flex-direction: column; padding-bottom: 22px; text-align: center }
   .bjm-watermark { width: 175%; left: -37.5% }

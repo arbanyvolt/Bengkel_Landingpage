@@ -103,13 +103,24 @@ export default function Navbar({ workshop, liveStatus }) {
 
   useEffect(() => {
     const hero = document.querySelector('#beranda')
+    const sheet = document.querySelector('#anatomi .anatomy-sheet')
     const update = () => {
-      if (!hero || hero.getBoundingClientRect().bottom < 76) setMode('solid')
-      else setMode(hero.dataset.screen === 'on' ? 'screen' : 'tour')
+      const navHeight = window.innerWidth < 1024 ? 64 : 76
+      const anatomySettled =
+        Boolean(sheet) &&
+        !sheet.inert &&
+        sheet.dataset.riding !== 'yes' &&
+        sheet.getBoundingClientRect().top <= navHeight
+      if (!hero || hero.getBoundingClientRect().bottom < navHeight || anatomySettled) {
+        setMode('solid')
+      } else {
+        setMode(hero.dataset.screen === 'on' ? 'screen' : 'tour')
+      }
     }
     update()
     const observer = new MutationObserver(update)
     if (hero) observer.observe(hero, { attributes: true, attributeFilter: ['data-screen'] })
+    if (sheet) observer.observe(sheet, { attributes: true, attributeFilter: ['data-riding', 'inert'] })
     window.addEventListener('scroll', update, { passive: true })
     window.addEventListener('resize', update)
     return () => {

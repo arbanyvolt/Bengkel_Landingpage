@@ -321,11 +321,11 @@ export default function ServiceEstimator({
                     <span className="shrink-0">Perkiraan Durasi</span>
                     <span className="text-right font-bold text-[var(--color-workshop-ink)]">{totalDurationLabel}</span>
                   </div>
-                  <div className="mt-2 flex items-baseline justify-between gap-2">
+                  <div className="mt-2 flex flex-wrap items-baseline justify-between gap-x-3 gap-y-0.5">
                     <span className="text-xs font-medium text-[var(--color-workshop-muted)]">
                       Estimasi Total
                     </span>
-                    <span className="text-base font-bold text-[var(--color-workshop-accent)]">
+                    <span className="whitespace-nowrap text-base font-bold text-[var(--color-workshop-accent)]">
                       {formatRupiahRange(totals.min, totals.max)}
                     </span>
                   </div>
@@ -352,8 +352,8 @@ export default function ServiceEstimator({
         <div className="mt-12 rounded-3xl border border-[var(--color-workshop-line)] bg-white p-6 sm:p-8">
           <div className="flex flex-wrap items-center justify-between gap-2">
             <div>
-              <h3 className="flex items-center gap-2 text-lg font-bold text-[var(--color-workshop-ink)]">
-                <Package className="h-5 w-5 text-[var(--color-workshop-steel)]" aria-hidden="true" />
+              <h3 className="flex items-start gap-2 text-lg font-bold text-[var(--color-workshop-ink)]">
+                <Package className="mt-0.5 h-5 w-5 shrink-0 text-[var(--color-workshop-steel)]" aria-hidden="true" />
                 Katalog Kategori Spare Part Umum
               </h3>
               <p className="mt-1 text-xs text-[var(--color-workshop-muted)]">

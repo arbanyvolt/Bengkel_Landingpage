@@ -182,8 +182,8 @@ export const services = [
     description: 'Pembongkaran mesin menyeluruh termasuk pemeriksaan kruk as, stang seher, blok silinder, piston set, dan paking set lengkap.',
     symptomHint: 'Asap putih pekat, bunyi ketukan keras di mesin bawah, atau mesin macet akibat telat oli.',
     partOptions: [
-      { id: 'overhaul-110-125', label: 'Motor 110-125cc (Estimasi Part Umum)', priceMin: 450000, priceMax: 900000 },
-      { id: 'overhaul-150-160', label: 'Motor 150-160cc (Estimasi Part Umum)', priceMin: 900000, priceMax: 2200000 },
+      { id: 'overhaul-110-125', label: 'Motor 110-125cc - Estimasi Part Umum', priceMin: 450000, priceMax: 900000 },
+      { id: 'overhaul-150-160', label: 'Motor 150-160cc - Estimasi Part Umum', priceMin: 900000, priceMax: 2200000 },
     ],
   },
   {
@@ -280,8 +280,8 @@ export const services = [
     description: 'Evakuasi air dari knalpot, ruang CVT atau filter, kuras oli mesin, pembersihan injektor, serta pengeringan soket kelistrikan utama.',
     symptomHint: 'Motor terendam banjir atau mogok setelah menerobos genangan dalam.',
     partOptions: [
-      { id: 'banjir-ringan', label: 'Ringan (Kuras Oli, CVT/Filter & Soket)', priceMin: 100000, priceMax: 300000 },
-      { id: 'banjir-berat', label: 'Berat (Indikasi Air Masuk Ruang Bakar)', priceMin: 450000, priceMax: 1200000 },
+      { id: 'banjir-ringan', label: 'Ringan: Kuras Oli, CVT/Filter & Soket', priceMin: 100000, priceMax: 300000 },
+      { id: 'banjir-berat', label: 'Berat: Indikasi Air Masuk Ruang Bakar', priceMin: 450000, priceMax: 1200000 },
     ],
   },
 ]

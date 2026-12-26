@@ -43,11 +43,10 @@ function SignPlate({ isOpen, label, detail }) {
           </g>
           <use href={`#${id}-chain`} stroke="#706e69" strokeWidth="4" />
           <use href={`#${id}-chain`} stroke="#e5e2da" strokeWidth="3" strokeDasharray="5 2" />
-          <g textAnchor="middle" fill={isOpen ? '#154731' : '#1e1c18'}>
-            <text x="100" y="201" fontSize="47">{isOpen ? 'BUKA' : 'TUTUP'}</text>
-            <rect x="23" y="207" width="154" height="3" />
-            <text x="100" y="245" fontSize="37">{isOpen ? 'OPEN' : 'CLOSED'}</text>
-          </g>
+          <rect x="23" y="207" width="154" height="3" fill={isOpen ? '#154731' : '#1e1c18'} />
+          <foreignObject x="4" y="148" width="192" height="110">
+            <div className="shop-plate-copy" data-open={isOpen} />
+          </foreignObject>
         </g>
         <circle cx="100" cy="14" r="8" fill={`url(#${id})`} stroke="#807c74" />
         <circle cx="100" cy="14" r="3" fill="#57554f" />

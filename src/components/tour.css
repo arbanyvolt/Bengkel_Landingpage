@@ -144,7 +144,7 @@
 }
 .tour .monitor-mark {width:16cqw;height:auto}
 .monitor-status {
-  display:flex;align-items:center;gap:.6em;font:550 clamp(10px,2cqw,16px) var(--font-sans);
+  display:flex;align-items:center;gap:.6em;font:550 clamp(11px,2cqw,16px) var(--font-sans);
 }
 .monitor-status::before {content:"";width:.6em;height:.6em;background:#a64729;border-radius:50%}
 .monitor-status[data-open=true]::before {background:#1f774e}
@@ -178,10 +178,10 @@
 .tour-head p {letter-spacing:.24em}
 .tour h1 {position:relative;font:400 min(8.2vw,14svh)/1.02 var(--font-display);letter-spacing:-.055em;transform:scaleX(.92);margin:10px auto 0;padding-inline:4%}
 
-.tour-foot {inset:auto 4% 6%;display:grid;justify-items:center;font-size:10px}
+.tour-foot {inset:auto 4% 6%;display:grid;justify-items:center;font-size:11px}
 .tour-foot.is-hidden {opacity:0;transform:scale(1.5);transform-origin:50% -30svh;pointer-events:none}
-.tour-foot a {position:absolute;left:0;bottom:0;color:#fffd}
-.tour-foot button {flex-direction:column;gap:9px;text-shadow:0 1px 8px #0009}
+.tour-foot a {position:absolute;left:0;bottom:0;color:#fffd;min-height:44px;padding-inline:10px}
+.tour-foot button {flex-direction:column;gap:9px;min-height:44px;padding-inline:10px;text-shadow:0 1px 8px #0009}
 .tour-foot[inert] :is(a,button) {pointer-events:none}
 
 .tour svg {width:17px;height:17px;stroke-width:1.5}
@@ -192,25 +192,56 @@
 .tour[data-screen="on"] .track {display:none}
 
 .quick-tools {position:absolute;bottom:7%;width:100%;display:flex;gap:2rem;justify-content:center;z-index:4}
-.quick-tools a {border-bottom:1px solid #fff8;background:#0c0b0990;padding:10px 14px;backdrop-filter:blur(5px)}
+.quick-tools a {border-bottom:1px solid #fff8;background:#0c0b0990;min-height:44px;padding:10px 14px;backdrop-filter:blur(5px)}
 
 .skip-tour {
   position:absolute;bottom:5%;left:4%;z-index:6;
   background:#0c0b09a8;backdrop-filter:blur(6px);
-  padding:10px 14px;border-bottom:1px solid #ffffff70;
+  min-height:44px;padding:10px 14px;border-bottom:1px solid #ffffff70;
 }
+
+.shop-plate-copy {
+  position:relative;
+  width:192px;
+  height:110px;
+  font-family:var(--font-sans);
+  font-weight:800;
+  letter-spacing:0;
+  line-height:1;
+  text-align:center;
+  color:#1e1c18;
+}
+.shop-plate-copy[data-open="true"] { color:#154731 }
+.shop-plate-copy::before,
+.shop-plate-copy::after {
+  position:absolute;
+  left:0;
+  right:0;
+}
+.shop-plate-copy::before {
+  content:"TUTUP";
+  top:11px;
+  font-size:47px;
+}
+.shop-plate-copy[data-open="true"]::before { content:"BUKA" }
+.shop-plate-copy::after {
+  content:"CLOSED";
+  top:68px;
+  font-size:37px;
+}
+.shop-plate-copy[data-open="true"]::after { content:"OPEN" }
 
 @media(max-width:1023px) {
   .tour-static .tour-stage {height:clamp(525px,84svh,900px)}
   .tour-head {top:24%}
-  .tour-head p {font-size:9px;letter-spacing:.16em}
+  .tour-head p {font-size:11px;letter-spacing:.14em}
   .tour h1 {font-size:clamp(40px,12.2vw,88px);margin-top:6px}
   .tour-scene {left:calc(26% + 24% * var(--dolly,0));transform:translate(calc(-26% - 24% * var(--dolly,0)),-50%)}
   .scene-static {object-position:28% center}
   .tour-foot {inset:auto 5% 6%;display:flex;flex-direction:column;align-items:center;gap:14px}
   .tour-foot a {position:static}
-  .quick-tools {gap:8px;justify-content:space-between;bottom:6%;padding:0 5%;font-size:10px;letter-spacing:.06em}
-  .quick-tools a {gap:3px;padding:10px 8px}
+  .quick-tools {gap:8px;justify-content:space-between;bottom:6%;padding:0 5%;font-size:11px;letter-spacing:.04em}
+  .quick-tools a {gap:4px;padding:10px 8px}
   .quick-tools svg {width:13px}
 }
 

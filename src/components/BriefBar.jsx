@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { MessageCircle, Copy, Check, X, ChevronUp } from 'lucide-react'
 import {
   buildWhatsAppMessage,
@@ -53,6 +53,20 @@ export default function BriefBar({
   const [visitTime, setVisitTime] = useState('')
   const [extraNote, setExtraNote] = useState('')
   const [copied, setCopied] = useState(false)
+  const closeButtonRef = useRef(null)
+  const previousFocusRef = useRef(null)
+  const wasOpenRef = useRef(false)
+
+  useEffect(() => {
+    if (isOpen && !wasOpenRef.current) {
+      previousFocusRef.current = document.activeElement
+      closeButtonRef.current?.focus({ preventScroll: true })
+    } else if (!isOpen && wasOpenRef.current) {
+      previousFocusRef.current?.focus?.({ preventScroll: true })
+      previousFocusRef.current = null
+    }
+    wasOpenRef.current = isOpen
+  }, [isOpen])
 
   useEffect(() => {
     if (!isOpen) return undefined
@@ -112,7 +126,7 @@ export default function BriefBar({
       {isOpen && (
         <div
           onClick={() => onSetOpen(false)}
-          className="fixed inset-0 z-50 flex items-end justify-center bg-black/45 p-3 backdrop-blur-[2px] sm:items-center sm:p-5"
+          className="fixed inset-0 z-[70] flex items-end justify-center bg-black/45 p-3 backdrop-blur-[2px] sm:items-center sm:p-5"
         >
           <div
             role="dialog"
@@ -129,6 +143,7 @@ export default function BriefBar({
                 </p>
               </div>
               <button
+                ref={closeButtonRef}
                 type="button"
                 onClick={() => onSetOpen(false)}
                 aria-label="Tutup ringkasan WA"
@@ -158,8 +173,8 @@ export default function BriefBar({
                       </button>
                     )}
                   </div>
-                  <div className="grid grid-cols-2 gap-2">
-                    <div>
+                  <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
+                    <div className="min-w-0">
                       <label
                         htmlFor="brief-visit-date"
                         className="mb-1 block text-[11px] font-medium text-[var(--color-workshop-muted)]"
@@ -172,10 +187,10 @@ export default function BriefBar({
                         min={todayWib}
                         value={visitDate}
                         onChange={(e) => setVisitDate(e.target.value)}
-                        className="min-h-[44px] w-full rounded-xl border border-[var(--color-workshop-line)] bg-[var(--color-workshop-bg)] px-3 py-2 text-xs outline-none focus:border-[var(--color-workshop-steel)]"
+                        className="min-h-[44px] w-full rounded-xl border border-[var(--color-workshop-line)] bg-[var(--color-workshop-bg)] px-3 py-2 text-base outline-none focus:border-[var(--color-workshop-steel)] sm:text-xs"
                       />
                     </div>
-                    <div>
+                    <div className="min-w-0">
                       <label
                         htmlFor="brief-visit-time"
                         className="mb-1 block text-[11px] font-medium text-[var(--color-workshop-muted)]"
@@ -189,7 +204,7 @@ export default function BriefBar({
                         max={timeBounds.max}
                         value={visitTime}
                         onChange={(e) => setVisitTime(e.target.value)}
-                        className="min-h-[44px] w-full rounded-xl border border-[var(--color-workshop-line)] bg-[var(--color-workshop-bg)] px-3 py-2 text-xs outline-none focus:border-[var(--color-workshop-steel)]"
+                        className="min-h-[44px] w-full rounded-xl border border-[var(--color-workshop-line)] bg-[var(--color-workshop-bg)] px-3 py-2 text-base outline-none focus:border-[var(--color-workshop-steel)] sm:text-xs"
                       />
                     </div>
                   </div>
@@ -217,7 +232,7 @@ export default function BriefBar({
                     value={extraNote}
                     onChange={(e) => setExtraNote(e.target.value)}
                     placeholder="Contoh: Bunyi decit pas ngerem"
-                    className="min-h-[44px] w-full rounded-xl border border-[var(--color-workshop-line)] bg-[var(--color-workshop-bg)] px-3 py-2 text-xs outline-none focus:border-[var(--color-workshop-steel)]"
+                    className="min-h-[44px] w-full rounded-xl border border-[var(--color-workshop-line)] bg-[var(--color-workshop-bg)] px-3 py-2 text-base outline-none focus:border-[var(--color-workshop-steel)] sm:text-xs"
                   />
                 </div>
               </div>
@@ -226,7 +241,7 @@ export default function BriefBar({
                 <p className="mb-1.5 text-[11px] font-bold tracking-wider text-[var(--color-workshop-muted)] uppercase">
                   Pratinjau Pesan Otomatis
                 </p>
-                <pre className="max-h-40 overflow-y-auto whitespace-pre-wrap rounded-xl border border-[var(--color-workshop-line)] bg-[var(--color-workshop-bg)] p-3 font-sans text-xs leading-relaxed text-[var(--color-workshop-ink)]">
+                <pre className="max-h-56 overflow-y-auto whitespace-pre-wrap rounded-xl border border-[var(--color-workshop-line)] bg-[var(--color-workshop-bg)] p-3 font-sans text-xs leading-relaxed text-[var(--color-workshop-ink)] sm:max-h-64">
                   {message}
                 </pre>
               </div>
@@ -273,7 +288,7 @@ export default function BriefBar({
 
       {/* Compact Sticky Summary Bar (left-aligned on desktop so it never overlaps AssistantShell) */}
       {!isOpen && itemCount > 0 && (
-        <div className="fixed bottom-4 left-4 z-40 max-w-[calc(100vw-165px)] sm:max-w-md">
+        <div className="fixed right-4 bottom-4 left-4 z-40 lg:right-auto lg:max-w-md">
           <button
             type="button"
             onClick={() => onSetOpen(true)}

@@ -14,6 +14,21 @@ const motionQuery = '(prefers-reduced-motion: no-preference)'
 const desktopQuery =
   '(min-width: 1024px) and (min-height: 560px) and (prefers-reduced-motion: no-preference)'
 
+// Cache the preloaded film Blob URL across React StrictMode remounts to avoid aborted double-fetches.
+let cachedFilmPromise = null
+function loadFilmBlobUrl() {
+  if (!cachedFilmPromise) {
+    cachedFilmPromise = fetch(filmUrl)
+      .then((res) => (res.ok ? res.blob() : Promise.reject(new Error(String(res.status)))))
+      .then((blob) => URL.createObjectURL(blob))
+      .catch((err) => {
+        cachedFilmPromise = null
+        throw err
+      })
+  }
+  return cachedFilmPromise
+}
+
 const quickLinks = [
   ['anatomi', 'Anatomi'],
   ['cek-oli', 'Cek oli'],
@@ -145,8 +160,6 @@ export default function Hero({ workshop, liveStatus }) {
     const video = videoRef.current
     if (!video) return
 
-    const controller = new AbortController()
-    let blobUrl = null
     let cancelled = false
 
     const markReady = () => {
@@ -164,11 +177,9 @@ export default function Hero({ workshop, liveStatus }) {
     video.addEventListener('loadeddata', markReady)
     video.addEventListener('canplay', markReady)
 
-    fetch(filmUrl, { signal: controller.signal })
-      .then((res) => (res.ok ? res.blob() : Promise.reject(new Error(String(res.status)))))
-      .then((blob) => {
+    loadFilmBlobUrl()
+      .then((blobUrl) => {
         if (cancelled) return
-        blobUrl = URL.createObjectURL(blob)
         video.src = blobUrl
         video.load()
       })
@@ -180,13 +191,11 @@ export default function Hero({ workshop, liveStatus }) {
 
     return () => {
       cancelled = true
-      controller.abort()
       video.removeEventListener('error', markFailed)
       video.removeEventListener('loadeddata', markReady)
       video.removeEventListener('canplay', markReady)
       video.removeAttribute('src')
       video.load()
-      if (blobUrl) URL.revokeObjectURL(blobUrl)
     }
   }, [motion, desktopZoom])
 

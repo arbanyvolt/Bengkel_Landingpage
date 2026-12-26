@@ -113,11 +113,42 @@ export default function App() {
     )
   }, [])
 
+  const pruneForVehicle = useCallback((nextType, nextModelId) => {
+    setSelectedServices((prev) => {
+      const keys = Object.keys(prev)
+      if (keys.length === 0) return prev
+      let changed = false
+      const next = {}
+      for (const id of keys) {
+        const svc = services.find((s) => s.id === id)
+        if (svc && isServiceAvailableForVehicle(svc, nextType, nextModelId)) {
+          next[id] = prev[id]
+        } else {
+          changed = true
+        }
+      }
+      return changed ? next : prev
+    })
+    setSelectedMaintenanceIds((prev) => {
+      if (prev.length === 0) return prev
+      const validIds = new Set(getMaintenanceItems(nextType, nextModelId).items.map((item) => item.id))
+      const filtered = prev.filter((id) => validIds.has(id))
+      return filtered.length === prev.length ? prev : filtered
+    })
+  }, [])
+
+  const handleChangeModelId = useCallback((nextModelId) => {
+    setModelId(nextModelId)
+    pruneForVehicle(vehicleType, nextModelId)
+  }, [vehicleType, pruneForVehicle])
+
   const handleChangeVehicleType = useCallback((nextType) => {
     setVehicleType(nextType)
     const models = oilSchedules[nextType]?.models || []
-    setModelId((prev) => (models.some((m) => m.id === prev) ? prev : models[0]?.id || ''))
-  }, [])
+    const nextModelId = models.some((m) => m.id === modelId) ? modelId : models[0]?.id || ''
+    setModelId(nextModelId)
+    pruneForVehicle(nextType, nextModelId)
+  }, [modelId, pruneForVehicle])
 
   const handleApplySuggestion = (suggestion) => {
     if (suggestion?.vehicleType) handleChangeVehicleType(suggestion.vehicleType)
@@ -149,7 +180,7 @@ export default function App() {
           vehicleType={vehicleType}
           onChangeVehicleType={handleChangeVehicleType}
           modelId={modelId}
-          onChangeModelId={setModelId}
+          onChangeModelId={handleChangeModelId}
           customModelName={customModelName}
           onChangeCustomModelName={setCustomModelName}
           includeOilInBrief={includeOilInBrief}
@@ -163,7 +194,7 @@ export default function App() {
           vehicleType={vehicleType}
           onChangeVehicleType={handleChangeVehicleType}
           modelId={modelId}
-          onChangeModelId={setModelId}
+          onChangeModelId={handleChangeModelId}
           customModelName={customModelName}
           onChangeCustomModelName={setCustomModelName}
           selectedServices={selectedServices}

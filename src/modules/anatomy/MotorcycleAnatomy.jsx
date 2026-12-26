@@ -43,18 +43,32 @@ export default function MotorcycleAnatomy({
   const careTips = vehicleMeta?.careTips || activeHotspot?.careTips || []
   const urgency = activeHotspot ? URGENCY_BADGE[activeHotspot.urgencyHint] || URGENCY_BADGE.kuning : null
 
-  // Exact zoom-to-center transform with edge clamping
+  // Exact zoom-to-center transform with edge clamping + matching SVG visibleBounds
   let stageTransform = 'translate(0%, 0%) scale(1)'
+  let visibleBounds = { minX: 0, minY: 0, maxX: 1000, maxY: 625 }
   if (activeHotspot) {
     const { x, y, scale } = activeHotspot.zoomTarget
     const minShift = 100 - 100 * scale
     const tx = clamp(50 - x * scale, minShift, 0)
     const ty = clamp(50 - y * scale, minShift, 0)
     stageTransform = `translate(${tx}%, ${ty}%) scale(${scale})`
+    const minX = (-tx / (100 * scale)) * 1000
+    const minY = (-ty / (100 * scale)) * 625
+    const visW = 1000 / scale
+    const visH = 625 / scale
+    visibleBounds = { minX, minY, maxX: minX + visW, maxY: minY + visH }
   }
 
   return (
-    <section id="anatomi">
+    <section
+      id="anatomi"
+      onKeyDown={(e) => {
+        if (e.key === 'Escape' && activeHotspot) {
+          e.preventDefault()
+          onSelectPart(null)
+        }
+      }}
+    >
       <div className="ride-track">
         <div className="anatomy-sheet">
         <Scooter />
@@ -104,10 +118,10 @@ export default function MotorcycleAnatomy({
         {/* Interactive Stage + Side Education Panel */}
         <div className="mt-8 grid items-start gap-6 lg:grid-cols-12">
           {/* SVG Viewport */}
-          <div className="lg:col-span-7">
+          <div className="min-w-0 lg:col-span-7">
             <div className="relative overflow-hidden rounded-3xl border border-[var(--color-workshop-line)] bg-[#faf8f4] shadow-sm">
-              <div className="flex items-center justify-between border-b border-[var(--color-workshop-line)] bg-white px-4 py-2.5">
-                <span className="text-xs font-semibold text-[var(--color-workshop-steel)]">
+              <div className="flex items-center justify-between gap-2 border-b border-[var(--color-workshop-line)] bg-white px-3.5 py-2.5 sm:px-4">
+                <span className="min-w-0 truncate text-xs font-semibold text-[var(--color-workshop-steel)]">
                   Tampak Samping ·{' '}
                   {motorcycleTypes.find((t) => t.id === vehicleType)?.label}
                 </span>
@@ -115,14 +129,15 @@ export default function MotorcycleAnatomy({
                   <button
                     type="button"
                     onClick={() => onSelectPart(null)}
-                    className="inline-flex items-center gap-1.5 rounded-lg border border-[var(--color-workshop-line)] bg-[var(--color-workshop-bg)] px-2.5 py-1 text-xs font-semibold text-[var(--color-workshop-ink)] transition hover:border-[var(--color-workshop-accent)] hover:text-[var(--color-workshop-accent)]"
+                    className="inline-flex shrink-0 items-center gap-1.5 whitespace-nowrap rounded-lg border border-[var(--color-workshop-line)] bg-[var(--color-workshop-bg)] px-2.5 py-1.5 text-xs font-semibold text-[var(--color-workshop-ink)] transition hover:border-[var(--color-workshop-accent)] hover:text-[var(--color-workshop-accent)]"
                   >
-                    <RotateCcw className="h-3.5 w-3.5" />
+                    <RotateCcw className="h-3.5 w-3.5 shrink-0" />
                     Lihat Utuh
                   </button>
                 ) : (
-                  <span className="text-[11px] font-medium text-[var(--color-workshop-muted)]">
-                    Klik angka 1–6 untuk zoom
+                  <span className="shrink-0 whitespace-nowrap text-[11px] font-medium text-[var(--color-workshop-muted)]">
+                    <span className="hidden sm:inline">Klik angka 1–6 untuk zoom</span>
+                    <span className="sm:hidden">Ketuk 1–6</span>
                   </span>
                 )}
               </div>
@@ -140,6 +155,7 @@ export default function MotorcycleAnatomy({
                     hotspots={anatomyHotspots}
                     activeId={selectedPartId}
                     onSelect={(id) => onSelectPart(id === selectedPartId ? null : id)}
+                    visibleBounds={visibleBounds}
                   />
                 </div>
               </div>
@@ -176,7 +192,7 @@ export default function MotorcycleAnatomy({
           </div>
 
           {/* Education Panel (outside zoom so text stays crisp) */}
-          <div className="rounded-3xl border border-[var(--color-workshop-line)] bg-white p-6 shadow-sm lg:col-span-5">
+          <div className="min-w-0 rounded-3xl border border-[var(--color-workshop-line)] bg-white p-6 shadow-sm lg:col-span-5">
             {!activeHotspot ? (
               <div className="py-4">
                 <div className="mb-4 flex h-11 w-11 items-center justify-center rounded-2xl bg-[var(--color-workshop-bg)] text-[var(--color-workshop-steel)]">
@@ -268,11 +284,11 @@ export default function MotorcycleAnatomy({
                 </div>
 
                 {/* Actions */}
-                <div className="mt-5 flex flex-wrap gap-2 border-t border-[var(--color-workshop-line)] pt-4">
+                <div className="mt-5 flex flex-col gap-2.5 border-t border-[var(--color-workshop-line)] pt-4 sm:flex-row">
                   <button
                     type="button"
                     onClick={onTogglePartInBrief}
-                    className={`inline-flex flex-1 items-center justify-center gap-1.5 rounded-xl px-4 py-2.5 text-xs font-semibold transition ${
+                    className={`inline-flex flex-1 items-center justify-center gap-1.5 whitespace-nowrap rounded-xl px-4 py-2.5 text-xs font-semibold transition ${
                       includePartInBrief
                         ? 'bg-emerald-700 text-white hover:bg-emerald-800'
                         : 'bg-[var(--color-workshop-accent)] text-white hover:bg-[var(--color-workshop-accent-hover)]'
@@ -280,12 +296,12 @@ export default function MotorcycleAnatomy({
                   >
                     {includePartInBrief ? (
                       <>
-                        <Check className="h-4 w-4" />
+                        <Check className="h-4 w-4 shrink-0" />
                         Tercatat di Brief WA
                       </>
                     ) : (
                       <>
-                        <Plus className="h-4 w-4" />
+                        <Plus className="h-4 w-4 shrink-0" />
                         Masukkan ke Brief WA
                       </>
                     )}
@@ -293,9 +309,9 @@ export default function MotorcycleAnatomy({
                   {activeHotspot.id === 'oli_mesin' && (
                     <a
                       href="#cek-oli"
-                      className="inline-flex items-center justify-center gap-1.5 rounded-xl border border-[var(--color-workshop-steel)]/25 bg-[var(--color-workshop-bg)] px-3.5 py-2.5 text-xs font-semibold text-[var(--color-workshop-steel)] hover:bg-stone-200/70"
+                      className="inline-flex min-h-[44px] shrink-0 items-center justify-center gap-1.5 whitespace-nowrap rounded-xl border border-[var(--color-workshop-steel)]/25 bg-[var(--color-workshop-bg)] px-3.5 py-2.5 text-xs font-semibold text-[var(--color-workshop-steel)] hover:bg-stone-200/70"
                     >
-                      <Gauge className="h-4 w-4" />
+                      <Gauge className="h-4 w-4 shrink-0" />
                       Cek Jadwal Oli
                     </a>
                   )}

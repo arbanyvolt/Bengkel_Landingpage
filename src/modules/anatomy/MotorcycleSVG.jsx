@@ -362,17 +362,62 @@ function SportBody({ activeId }) {
   )
 }
 
-export default function MotorcycleSVG({ vehicleType, hotspots, activeId, onSelect }) {
+const FULL_BOUNDS = { minX: 0, minY: 0, maxX: 1000, maxY: 625 }
+
+export default function MotorcycleSVG({
+  vehicleType,
+  hotspots,
+  activeId,
+  onSelect,
+  visibleBounds = FULL_BOUNDS,
+}) {
   const activeHotspot = hotspots.find((h) => h.id === activeId)
 
-  // Hitung offset leader line callout agar selalu mengarah ke area aman & tidak terpotong tepi zoom
-  const getCalloutCoords = (h) => {
+  // Hitung posisi callout agar selalu berada di dalam area visibleBounds saat di-zoom
+  const getCalloutLayout = (h, dynamicLabel) => {
+    const { minX, minY, maxX, maxY } = visibleBounds
+    const visW = Math.max(1, maxX - minX)
+    const pad = Math.min(20, visW * 0.045)
+    const boxHeight = 30
+    const rawBoxWidth = Math.max(118, dynamicLabel.length * 7.6 + 32)
+    const boxWidth = Math.min(rawBoxWidth, Math.max(80, visW - pad * 2))
+
     const cx = h.calloutAnchor.x * 10
     const cy = h.calloutAnchor.y * 6.25
-    const alignLeft = h.calloutAnchor.x >= 55
-    const dx = alignLeft ? -72 : 72
-    const dy = h.calloutAnchor.y > 55 ? -66 : -50
-    return { cx, cy, lx: cx + dx, ly: cy + dy, alignLeft }
+
+    const spaceLeft = cx - (minX + pad)
+    const spaceRight = maxX - pad - cx
+    const alignLeft = spaceLeft >= spaceRight
+
+    const dx = alignLeft ? -56 : 56
+    const rawLx = cx + dx
+    const rawBx = alignLeft ? rawLx - boxWidth : rawLx
+    const bx = Math.max(minX + pad, Math.min(maxX - pad - boxWidth, rawBx))
+
+    const preferAbove = cy - (minY + pad) >= (maxY - pad) - cy
+    const rawLy = preferAbove ? cy - 58 : cy + 58
+    const ly = Math.max(
+      minY + pad + boxHeight / 2,
+      Math.min(maxY - pad - boxHeight / 2, rawLy)
+    )
+    const by = ly - boxHeight / 2
+    const boxBottom = by + boxHeight
+
+    // Sambungkan garis leader tepat ke tepi terdekat kotak callout (tanpa terlepas/terpotong)
+    let points
+    if (cx < bx) {
+      const elbowX = Math.max(cx, bx - 18)
+      points = `${cx},${cy} ${elbowX},${ly} ${bx},${ly}`
+    } else if (cx > bx + boxWidth) {
+      const elbowX = Math.min(cx, bx + boxWidth + 18)
+      points = `${cx},${cy} ${elbowX},${ly} ${bx + boxWidth},${ly}`
+    } else {
+      const attachX = Math.max(bx + 12, Math.min(bx + boxWidth - 12, cx))
+      const attachY = ly <= cy ? boxBottom : by
+      points = `${cx},${cy} ${attachX},${attachY}`
+    }
+
+    return { points, bx, by, boxWidth, boxHeight, ly }
   }
 
   return (
@@ -382,6 +427,10 @@ export default function MotorcycleSVG({ vehicleType, hotspots, activeId, onSelec
       role="img"
       aria-label={`Ilustrasi anatomi tampak samping motor ${vehicleType}`}
     >
+      <style>{`
+        .bjm-hotspot-btn:focus { outline: none; }
+        .bjm-hotspot-btn:focus-visible .bjm-hotspot-focus { opacity: 1; }
+      `}</style>
       <defs>
         <pattern id="workshop-grid" width="50" height="50" patternUnits="userSpaceOnUse">
           <path d="M 50 0 L 0 0 0 50" fill="none" stroke="#e4ded3" strokeWidth="1" />
@@ -407,25 +456,22 @@ export default function MotorcycleSVG({ vehicleType, hotspots, activeId, onSelec
 
       {/* Callout leader line when zoomed onto a hotspot */}
       {activeHotspot && (() => {
-        const { cx, cy, lx, ly, alignLeft } = getCalloutCoords(activeHotspot)
         const dynamicLabel = activeHotspot.byVehicleType?.[vehicleType]?.label || activeHotspot.label
-        const boxWidth = Math.max(118, dynamicLabel.length * 6.9 + 24)
-        const rawBx = alignLeft ? lx - boxWidth : lx
-        const bx = Math.max(24, Math.min(976 - boxWidth, rawBx))
+        const { points, bx, by, boxWidth, boxHeight, ly } = getCalloutLayout(activeHotspot, dynamicLabel)
         return (
           <g className="pointer-events-none">
             <polyline
-              points={`${cx},${cy} ${cx + (alignLeft ? -28 : 28)},${ly} ${lx},${ly}`}
+              points={points}
               fill="none"
               stroke="#c4512d"
               strokeWidth="2.5"
               strokeLinecap="round"
               strokeLinejoin="round"
             />
-            <rect x={bx} y={ly - 17} width={boxWidth} height="30" rx="7" fill="#20373c" />
+            <rect x={bx} y={by} width={boxWidth} height={boxHeight} rx="7" fill="#20373c" />
             <text
               x={bx + boxWidth / 2}
-              y={ly + 3}
+              y={ly + 4}
               textAnchor="middle"
               fill="#ffffff"
               fontSize="12"
@@ -442,12 +488,14 @@ export default function MotorcycleSVG({ vehicleType, hotspots, activeId, onSelec
         const cx = h.calloutAnchor.x * 10
         const cy = h.calloutAnchor.y * 6.25
         const isActive = h.id === activeId
+        const dynamicLabel = h.byVehicleType?.[vehicleType]?.label || h.label
         return (
           <g
             key={h.id}
             role="button"
             tabIndex={0}
-            aria-label={`Lihat detail ${h.label}`}
+            aria-label={`Lihat detail ${dynamicLabel}`}
+            aria-pressed={isActive}
             onClick={() => onSelect(h.id)}
             onKeyDown={(e) => {
               if (e.key === 'Enter' || e.key === ' ') {
@@ -455,10 +503,31 @@ export default function MotorcycleSVG({ vehicleType, hotspots, activeId, onSelec
                 onSelect(h.id)
               }
             }}
-            className="cursor-pointer outline-none"
+            className="bjm-hotspot-btn cursor-pointer"
           >
+            {/* Area sentuh transparan lebih luas untuk layar HP */}
+            <circle cx={cx} cy={cy} r="44" fill="transparent" pointerEvents="all" />
+            {/* Focus ring terlihat jelas saat navigasi keyboard (:focus-visible) */}
+            <g className="bjm-hotspot-focus pointer-events-none" opacity="0">
+              <circle
+                cx={cx}
+                cy={cy}
+                r={isActive ? '24' : '23'}
+                fill="none"
+                stroke="#ffffff"
+                strokeWidth="6"
+              />
+              <circle
+                cx={cx}
+                cy={cy}
+                r={isActive ? '24' : '23'}
+                fill="none"
+                stroke="#773f28"
+                strokeWidth="3"
+              />
+            </g>
             {!activeId && (
-              <circle cx={cx} cy={cy} r="18" fill="#c4512d" className="hotspot-pulse" />
+              <circle cx={cx} cy={cy} r="18" fill="#c4512d" className="hotspot-pulse pointer-events-none" />
             )}
             <circle
               cx={cx}
@@ -475,6 +544,7 @@ export default function MotorcycleSVG({ vehicleType, hotspots, activeId, onSelec
               fill="#ffffff"
               fontSize="13"
               fontWeight="700"
+              className="pointer-events-none"
             >
               {idx + 1}
             </text>

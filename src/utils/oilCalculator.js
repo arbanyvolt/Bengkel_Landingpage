@@ -1,11 +1,36 @@
 import { oilSchedules, resolveVehicleModelLabel } from '../data/oilSchedule.js'
 
 const MS_PER_DAY = 1000 * 60 * 60 * 24
+const DATE_ONLY_RE = /^(\d{4})-(\d{2})-(\d{2})$/
 
 function clampFinite(value, min, max, fallback) {
   const n = Number(value)
   if (!Number.isFinite(n)) return fallback
   return Math.min(max, Math.max(min, n))
+}
+
+function parseLocalDate(value) {
+  if (typeof value === 'string') {
+    const match = DATE_ONLY_RE.exec(value.trim())
+    if (!match) return null
+    const year = Number(match[1])
+    const month = Number(match[2])
+    const day = Number(match[3])
+    const parsed = new Date(year, month - 1, day)
+    if (
+      Number.isNaN(parsed.getTime()) ||
+      parsed.getFullYear() !== year ||
+      parsed.getMonth() !== month - 1 ||
+      parsed.getDate() !== day
+    ) {
+      return null
+    }
+    return parsed
+  }
+  if (value instanceof Date && !Number.isNaN(value.getTime())) {
+    return new Date(value.getFullYear(), value.getMonth(), value.getDate())
+  }
+  return null
 }
 
 /**
@@ -53,17 +78,15 @@ export function calculateComponentStatus({
   )
   const isOil = componentName === 'Oli Mesin'
 
-  const lastDate = new Date(lastChangeDate)
-  if (
-    Number.isNaN(lastDate.getTime()) ||
-    lastDate.getFullYear() < 2000 ||
-    lastDate.getFullYear() > now.getFullYear() + 1
-  ) {
+  const start = parseLocalDate(lastChangeDate)
+  const today = new Date(now.getFullYear(), now.getMonth(), now.getDate())
+  if (!start || start.getFullYear() < 2000 || start.getFullYear() > now.getFullYear() + 1) {
     return { valid: false, error: `Tanggal terakhir ${isOil ? 'ganti oli' : 'cek ' + componentName} belum valid.` }
   }
+  if (start > today) {
+    return { valid: false, error: 'Tanggal terakhir tidak boleh di masa depan.' }
+  }
 
-  const today = new Date(now.getFullYear(), now.getMonth(), now.getDate())
-  const start = new Date(lastDate.getFullYear(), lastDate.getMonth(), lastDate.getDate())
   const daysElapsed = Math.max(0, Math.floor((today - start) / MS_PER_DAY))
 
   const safeWeeklyTrips = clampFinite(weeklyTrips, 1, 30, 5)

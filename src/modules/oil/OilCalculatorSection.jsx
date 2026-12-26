@@ -18,6 +18,10 @@ import { downloadOilReminderICS } from '../../utils/icsGenerator.js'
 const STORAGE_KEY = 'bengkel_oil_draft_v1'
 const DATE_RE = /^\d{4}-\d{2}-\d{2}$/
 
+function isValidPastOrTodayDate(dateStr, todayStr) {
+  return typeof dateStr === 'string' && DATE_RE.test(dateStr) && dateStr >= '2000-01-01' && dateStr <= todayStr
+}
+
 function defaultDateAgo(daysAgo = 45) {
   const d = new Date()
   d.setDate(d.getDate() - daysAgo)
@@ -160,6 +164,9 @@ export default function OilCalculatorSection({
     ...(saved?.datesByComponent || {}),
     'oli-mesin': saved?.datesByComponent?.['oli-mesin'] || saved?.lastChangeDate || defaultDateAgo(45),
   }))
+  const [isHydrated, setIsHydrated] = useState(
+    () => !saved || (!saved.vehicleType && !saved.modelId && !saved.customModelName)
+  )
   const [usageMode, setUsageMode] = useState(saved?.usageMode || 'daily')
   const [dailyKm, setDailyKm] = useState(saved?.dailyKm ?? 15)
   const [dailyKmInput, setDailyKmInput] = useState(() => String(saved?.dailyKm ?? 15))
@@ -173,6 +180,8 @@ export default function OilCalculatorSection({
       : Number(weeklyTripsInput) >= 1 && Number(kmPerTripInput) >= 1
   const [icsSaved, setIcsSaved] = useState(false)
   const activeTabRef = useRef(null)
+  const tablistRef = useRef(null)
+  const hasMountedTabRef = useRef(false)
 
   const currentSchedule = oilSchedules[vehicleType] || oilSchedules.matic
   const selectedModel = currentSchedule.models.find((m) => m.id === modelId) || currentSchedule.models[0]
@@ -184,7 +193,7 @@ export default function OilCalculatorSection({
 
   const activeIndex = Math.max(0, slides.findIndex((s) => s.id === activeSlideId))
   const activeSlide = slides[activeIndex] || slides[0]
-  const activeDate = datesByComponent[activeSlide.id] || defaultDateAgo(activeSlide.defaultDaysAgo)
+  const activeDate = datesByComponent[activeSlide.id] ?? defaultDateAgo(activeSlide.defaultDaysAgo)
 
   // Reset active slide to engine oil if switching bike removes the current component (e.g. Air Radiator)
   useEffect(() => {
@@ -193,17 +202,34 @@ export default function OilCalculatorSection({
     }
   }, [slides, activeSlideId])
 
-  // Restore saved vehicle selection once on mount
+  // Restore saved vehicle selection once on mount before enabling localStorage writes
   useEffect(() => {
-    if (!saved) return
+    if (!saved) {
+      setIsHydrated(true)
+      return
+    }
     if (saved.vehicleType) onChangeVehicleType?.(saved.vehicleType)
     if (saved.modelId) onChangeModelId?.(saved.modelId)
     if (saved.customModelName) onChangeCustomModelName?.(saved.customModelName)
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [])
 
+  useEffect(() => {
+    if (isHydrated) return
+    const typeOk = !saved?.vehicleType || vehicleType === saved.vehicleType
+    const targetSchedule = oilSchedules[saved?.vehicleType || vehicleType] || oilSchedules.matic
+    const validSavedModel = saved?.modelId
+      ? targetSchedule.models.some((m) => m.id === saved.modelId)
+      : false
+    const modelOk = !validSavedModel || modelId === saved.modelId
+    const customOk = !saved?.customModelName || customModelName === saved.customModelName
+    if (typeOk && modelOk && customOk) {
+      setIsHydrated(true)
+    }
+  }, [isHydrated, saved, vehicleType, modelId, customModelName])
+
   // Keep engine oil result synced with App/BriefBar/AssistantShell regardless of active slide
-  const oilDate = datesByComponent['oli-mesin'] || defaultDateAgo(45)
+  const oilDate = datesByComponent['oli-mesin'] ?? defaultDateAgo(45)
   const oilResult = useMemo(
     () =>
       calculateOilStatus({
@@ -253,28 +279,47 @@ export default function OilCalculatorSection({
   ])
 
   useEffect(() => {
+    if (!isHydrated) return
     try {
-      localStorage.setItem(
-        STORAGE_KEY,
-        JSON.stringify({
-          vehicleType,
-          modelId,
-          customModelName,
-          lastChangeDate: oilDate,
-          datesByComponent,
-          usageMode,
-          dailyKm,
-          weeklyTrips,
-          kmPerTrip,
-        })
-      )
+      const todayWib = defaultDateAgo(0)
+      const validDates = {}
+      for (const [key, val] of Object.entries(datesByComponent)) {
+        if (isValidPastOrTodayDate(val, todayWib)) {
+          validDates[key] = val
+        }
+      }
+      const draft = {
+        vehicleType,
+        modelId,
+        customModelName,
+        datesByComponent: validDates,
+        usageMode,
+        dailyKm,
+        weeklyTrips,
+        kmPerTrip,
+      }
+      if (isValidPastOrTodayDate(oilDate, todayWib)) {
+        draft.lastChangeDate = oilDate
+      }
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(draft))
     } catch {
       // Ignore storage errors (private mode)
     }
-  }, [vehicleType, modelId, customModelName, oilDate, datesByComponent, usageMode, dailyKm, weeklyTrips, kmPerTrip])
+  }, [isHydrated, vehicleType, modelId, customModelName, oilDate, datesByComponent, usageMode, dailyKm, weeklyTrips, kmPerTrip])
 
   useEffect(() => {
-    activeTabRef.current?.scrollIntoView({ behavior: 'smooth', block: 'nearest', inline: 'nearest' })
+    if (!hasMountedTabRef.current) {
+      hasMountedTabRef.current = true
+      return
+    }
+    const listEl = tablistRef.current
+    const tabEl = activeTabRef.current
+    if (!listEl || !tabEl) return
+    const listRect = listEl.getBoundingClientRect()
+    const tabRect = tabEl.getBoundingClientRect()
+    const targetLeft = listEl.scrollLeft + (tabRect.left - listRect.left) - (listEl.clientWidth - tabRect.width) / 2
+    const reduced = window.matchMedia?.('(prefers-reduced-motion: reduce)')?.matches
+    listEl.scrollTo({ left: Math.max(0, targetLeft), behavior: reduced ? 'auto' : 'smooth' })
   }, [activeSlideId])
 
   const ui = activeResult.valid ? STATUS_UI[activeResult.status] || STATUS_UI.hijau : STATUS_UI.hijau
@@ -425,17 +470,17 @@ export default function OilCalculatorSection({
                     onChange={(e) => onChangeCustomModelName?.(e.target.value)}
                     placeholder={
                       vehicleType === 'matic'
-                        ? 'Contoh: Vespa Sprint, Suzuki Burgman...'
+                        ? 'Misal: Vespa Sprint 150'
                         : vehicleType === 'bebek'
-                          ? 'Contoh: Honda Astrea, Suzuki Shogun...'
-                          : 'Contoh: Kawasaki W175, Honda Tiger...'
+                          ? 'Misal: Honda Astrea'
+                          : 'Misal: Kawasaki W175'
                     }
                     className="w-full rounded-xl border border-[var(--color-workshop-line)] bg-white px-3.5 py-2.5 text-sm font-medium text-[var(--color-workshop-ink)] outline-none focus:border-[var(--color-workshop-steel)]"
                   />
                 </div>
               )}
               <p className="mt-2 text-xs leading-relaxed text-[var(--color-workshop-muted)]">
-                Acuan <strong className="text-[var(--color-workshop-ink)]">{activeSlide.shortLabel}</strong>: {activeSlide.intervalLabel}. ({coolingSummary})
+                Acuan <strong className="text-[var(--color-workshop-ink)]">{activeSlide.shortLabel}</strong>: {activeSlide.intervalLabel} · {coolingSummary}.
               </p>
             </div>
 
@@ -659,13 +704,13 @@ export default function OilCalculatorSection({
                 </p>
 
                 {/* Actions */}
-                <div className="mt-5 flex flex-wrap gap-2.5">
+                <div className="mt-5 flex flex-col gap-2.5 sm:flex-row">
                   <button
                     type="button"
                     onClick={handleDownloadICS}
                     className="inline-flex min-h-[44px] flex-1 cursor-pointer items-center justify-center gap-2 rounded-xl bg-[var(--color-workshop-steel)] px-4 py-2.5 text-xs font-semibold text-white transition hover:opacity-90"
                   >
-                    {icsSaved ? <Check className="h-4 w-4" aria-hidden="true" /> : <CalendarPlus className="h-4 w-4" aria-hidden="true" />}
+                    {icsSaved ? <Check className="h-4 w-4 shrink-0" aria-hidden="true" /> : <CalendarPlus className="h-4 w-4 shrink-0" aria-hidden="true" />}
                     {icsSaved ? 'File Pengingat Terunduh!' : 'Simpan Pengingat Kalender (.ics)'}
                   </button>
                   <button
@@ -678,7 +723,7 @@ export default function OilCalculatorSection({
                         : 'border border-stone-300 bg-white text-[var(--color-workshop-ink)] hover:border-[var(--color-workshop-accent)]'
                     }`}
                   >
-                    {isCurrentIncluded ? <Check className="h-4 w-4" aria-hidden="true" /> : <Plus className="h-4 w-4" aria-hidden="true" />}
+                    {isCurrentIncluded ? <Check className="h-4 w-4 shrink-0" aria-hidden="true" /> : <Plus className="h-4 w-4 shrink-0" aria-hidden="true" />}
                     {isCurrentIncluded ? 'Tercatat di Brief WA' : 'Sertakan ke Brief WA'}
                   </button>
                 </div>
@@ -688,9 +733,18 @@ export default function OilCalculatorSection({
                 </p>
               </div>
             ) : (
-              <div className="rounded-3xl border border-[var(--color-workshop-line)] bg-[var(--color-workshop-bg)] p-6 text-sm text-[var(--color-workshop-muted)]">
+              <div
+                role={activeDate && !activeResult.valid ? 'alert' : undefined}
+                className={`rounded-3xl border p-6 text-sm ${
+                  activeDate && !activeResult.valid
+                    ? 'border-red-200 bg-red-50 text-red-900'
+                    : 'border-[var(--color-workshop-line)] bg-[var(--color-workshop-bg)] text-[var(--color-workshop-muted)]'
+                }`}
+              >
                 {!activeResult.valid
-                  ? `Pilih tanggal terakhir yang valid untuk melihat estimasi perawatan ${activeSlide.shortLabel}.`
+                  ? activeDate && activeResult.error
+                    ? activeResult.error
+                    : `Pilih tanggal terakhir yang valid untuk melihat estimasi perawatan ${activeSlide.shortLabel}.`
                   : `Masukkan perkiraan pemakaian (minimal 1) untuk melihat estimasi perawatan ${activeSlide.shortLabel}.`}
               </div>
             )}
@@ -710,9 +764,10 @@ export default function OilCalculatorSection({
             </button>
 
             <div
+              ref={tablistRef}
               role="tablist"
               aria-label="Pilih komponen perawatan"
-              className="flex min-w-0 flex-1 items-center gap-2 overflow-x-auto py-0.5"
+              className="flex min-w-0 flex-1 items-center gap-2 overflow-x-auto pt-0.5 pb-1.5"
             >
               {slides.map((slide) => {
                 const isActive = slide.id === activeSlide.id
