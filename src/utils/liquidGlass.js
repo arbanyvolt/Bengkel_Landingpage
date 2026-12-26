@@ -1,13 +1,32 @@
 /**
- * Liquid Glass optical refraction engine inspired by ybouane/liquidglass (MIT).
+ * Liquid Glass optical refraction engine matching ybouane/liquidglass (MIT) shaders.
  *
- * Generates an SVG displacement map using the exact rounded-rectangle SDF (rrSDF)
- * and biconvex pill bevel height field (bevelHeight) from ybouane/liquidglass's GLSL
- * fragment shader, then mounts a lightweight inline <svg> filter for native GPU
- * backdrop refraction + chromatic dispersion at 60fps with zero extra WebGL contexts.
+ * Uses the exact rounded-rectangle SDF (rrSDF) and biconvex pill bevel height field
+ * (bevelHeight) with the tuned crystal-clear preset:
+ *   blurAmount: 0, refraction: 0.69, chromAberration: 0.05, edgeHighlight: 0.05,
+ *   specular: 0, fresnel: 1, distortion: 0, cornerRadius: 40, zRadius: 40,
+ *   opacity: 1, saturation: 0, brightness: 0, shadowOpacity: 0.3, shadowSpread: 10, bevelMode: 0
  */
 
 const SVG_ID = 'bjm-liquid-glass-defs'
+
+export const LIQUID_GLASS_PRESET = Object.freeze({
+  blurAmount: 0,
+  refraction: 0.69,
+  chromAberration: 0.05,
+  edgeHighlight: 0.05,
+  specular: 0,
+  fresnel: 1,
+  distortion: 0,
+  cornerRadius: 40,
+  zRadius: 40,
+  opacity: 1,
+  saturation: 0,
+  brightness: 0,
+  shadowOpacity: 0.3,
+  shadowSpread: 10,
+  bevelMode: 0,
+})
 
 /** Signed distance to a rounded rectangle centered at origin (half-extents bx, by, corner radius r). */
 export function rrSDF(px, py, bx, by, r) {
@@ -25,13 +44,22 @@ export function bevelHeight(d, zR) {
 }
 
 /**
- * Compute surface refraction gradient at normalized pixel (px, py) relative to center.
+ * Compute biconvex dual-surface refraction vector matching ybouane/liquidglass FS_GLASS (bevelMode = 0).
  * Returns { gx, gy } normalized in [-1, 1] suitable for encoding into RG displacement channels.
  */
-export function computeBevelGradient(px, py, halfW, halfH, radius, zRadius, eps = 1.5) {
+export function computeBevelGradient(
+  px,
+  py,
+  halfW,
+  halfH,
+  radius = LIQUID_GLASS_PRESET.cornerRadius,
+  zRadius = LIQUID_GLASS_PRESET.zRadius,
+  eps = 2.0
+) {
   const inside = -rrSDF(px, py, halfW, halfH, radius)
   if (inside <= 0) return { gx: 0, gy: 0 }
 
+  const hC = bevelHeight(inside, zRadius)
   const dR = -rrSDF(px + eps, py, halfW, halfH, radius)
   const dL = -rrSDF(px - eps, py, halfW, halfH, radius)
   const dU = -rrSDF(px, py + eps, halfW, halfH, radius)
@@ -42,17 +70,35 @@ export function computeBevelGradient(px, py, halfW, halfH, radius, zRadius, eps 
   const hU = bevelHeight(dU, zRadius)
   const hD = bevelHeight(dD, zRadius)
 
-  const gx = (hR - hL) / (2 * eps)
-  const gy = (hU - hD) / (2 * eps)
+  const gradX = (hR - hL) / (2 * eps)
+  const gradY = (hU - hD) / (2 * eps)
 
-  // Softly clamp steep edge slope so displacement map encodes smoothly in [0..255]
-  const mag = Math.hypot(gx, gy)
+  // Biconvex dual-surface refraction (IOR = 1.5, entry + exit + through-thickness)
+  const refrPow = 1 - 1 / 1.5
+  const thickNorm = (hC * 2) / Math.max(zRadius * 2, 1)
+  const biconvexMult = refrPow * (2 + 0.5 * thickNorm)
+
+  const depth = Math.min(1, inside / Math.max(zRadius, 1))
+  const smoothDepth = depth * depth * (3 - 2 * depth)
+  const centerX = -px / Math.max(halfW, 1)
+  const centerY = -py / Math.max(halfH, 1)
+
+  // Combine rim bevel refraction + subtle center lens pull
+  const rx = gradX * biconvexMult + centerX * 0.13 * smoothDepth
+  const ry = gradY * biconvexMult + centerY * 0.13 * smoothDepth
+
+  const mag = Math.hypot(rx, ry)
   const scale = mag > 1 ? 1 / mag : 1
-  return { gx: gx * scale, gy: gy * scale }
+  return { gx: rx * scale, gy: ry * scale }
 }
 
-/** Renders the biconvex pill normal/refraction map onto an offscreen canvas PNG data URL. */
-function buildDisplacementDataUrl(width = 220, height = 96, radius = 44, zRadius = 26) {
+/** Renders the biconvex pill refraction displacement map onto an offscreen canvas PNG data URL. */
+function buildDisplacementDataUrl(
+  width = 240,
+  height = 88,
+  radius = LIQUID_GLASS_PRESET.cornerRadius,
+  zRadius = LIQUID_GLASS_PRESET.zRadius
+) {
   if (typeof document === 'undefined') return ''
   const canvas = document.createElement('canvas')
   canvas.width = width
@@ -65,7 +111,7 @@ function buildDisplacementDataUrl(width = 220, height = 96, radius = 44, zRadius
   const halfW = width * 0.5
   const halfH = height * 0.5
   const r = Math.min(radius, halfW, halfH)
-  const zR = Math.min(zRadius, r)
+  const zR = Math.min(zRadius, halfW, halfH)
 
   for (let y = 0; y < height; y++) {
     const py = y + 0.5 - halfH
@@ -73,9 +119,8 @@ function buildDisplacementDataUrl(width = 220, height = 96, radius = 44, zRadius
       const px = x + 0.5 - halfW
       const { gx, gy } = computeBevelGradient(px, py, halfW, halfH, r, zR)
       const idx = (y * width + x) * 4
-      // Neutral displacement is 128; bevel slopes refract light smoothly across the rim
-      data[idx] = Math.round(128 + gx * 124)
-      data[idx + 1] = Math.round(128 + gy * 124)
+      data[idx] = Math.round(128 + gx * 127)
+      data[idx + 1] = Math.round(128 + gy * 127)
       data[idx + 2] = 128
       data[idx + 3] = 255
     }
@@ -87,15 +132,22 @@ function buildDisplacementDataUrl(width = 220, height = 96, radius = 44, zRadius
 let mounted = false
 
 /**
- * Mounts the shared SVG liquid-glass refraction filters into document.body and
- * attaches a lightweight pointer specular tracker for [data-liquid-glass] elements.
+ * Mounts the shared SVG liquid-glass refraction filters into document.body using
+ * the exact crystal-clear preset (blur 0, refraction 0.69, chroma 0.05, corner/zRadius 40).
  */
 export function initLiquidGlass() {
   if (mounted || typeof document === 'undefined') return
   mounted = true
 
-  const pillMap = buildDisplacementDataUrl(220, 96, 44, 26)
-  const panelMap = buildDisplacementDataUrl(200, 200, 28, 22)
+  const { refraction, chromAberration, cornerRadius, zRadius } = LIQUID_GLASS_PRESET
+  const pillMap = buildDisplacementDataUrl(240, 88, cornerRadius, zRadius)
+  const panelMap = buildDisplacementDataUrl(200, 200, cornerRadius, zRadius)
+
+  // Scale displacement & chromatic aberration directly from preset values
+  const pillScale = +(refraction * 46).toFixed(1) // ~31.7 px strong crystal bevel refraction
+  const panelScale = +(refraction * 16).toFixed(1)
+  const caX = +(chromAberration * 28).toFixed(2) // ~1.4 px RGB dispersion
+  const caY = +(chromAberration * 10).toFixed(2) // ~0.5 px
 
   if (pillMap && panelMap && !document.getElementById(SVG_ID)) {
     const ns = 'http://www.w3.org/2000/svg'
@@ -107,38 +159,23 @@ export function initLiquidGlass() {
 
     svg.innerHTML = `
       <defs>
-        <filter id="lg-refract-pill" x="-8%" y="-8%" width="116%" height="116%" color-interpolation-filters="sRGB">
+        <filter id="lg-refract-pill" x="-12%" y="-12%" width="124%" height="124%" color-interpolation-filters="sRGB">
           <feImage href="${pillMap}" preserveAspectRatio="none" result="dispMap" />
-          <feDisplacementMap in="SourceGraphic" in2="dispMap" scale="13" xChannelSelector="R" yChannelSelector="G" result="refracted" />
+          <feDisplacementMap in="SourceGraphic" in2="dispMap" scale="${pillScale}" xChannelSelector="R" yChannelSelector="G" result="refracted" />
           <feColorMatrix in="refracted" type="matrix" values="1 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 1 0" result="chR" />
-          <feOffset in="chR" dx="0.65" dy="0.25" result="chRShift" />
+          <feOffset in="chR" dx="${caX}" dy="${caY}" result="chRShift" />
           <feColorMatrix in="refracted" type="matrix" values="0 0 0 0 0  0 1 0 0 0  0 0 0 0 0  0 0 0 1 0" result="chG" />
           <feColorMatrix in="refracted" type="matrix" values="0 0 0 0 0  0 0 0 0 0  0 0 1 0 0  0 0 0 1 0" result="chB" />
-          <feOffset in="chB" dx="-0.65" dy="-0.25" result="chBShift" />
+          <feOffset in="chB" dx="${-caX}" dy="${-caY}" result="chBShift" />
           <feBlend in="chRShift" in2="chG" mode="screen" result="chRG" />
           <feBlend in="chRG" in2="chBShift" mode="screen" />
         </filter>
-        <filter id="lg-refract-panel" x="-4%" y="-4%" width="108%" height="108%" color-interpolation-filters="sRGB">
+        <filter id="lg-refract-panel" x="-6%" y="-6%" width="112%" height="112%" color-interpolation-filters="sRGB">
           <feImage href="${panelMap}" preserveAspectRatio="none" result="dispMap" />
-          <feDisplacementMap in="SourceGraphic" in2="dispMap" scale="7" xChannelSelector="R" yChannelSelector="G" />
+          <feDisplacementMap in="SourceGraphic" in2="dispMap" scale="${panelScale}" xChannelSelector="R" yChannelSelector="G" />
         </filter>
       </defs>
     `
     document.body.appendChild(svg)
   }
-
-  // Live Blinn-Phong specular glint following cursor across any [data-liquid-glass] bubble
-  const onPointerMove = (event) => {
-    if (event.pointerType === 'touch') return
-    const target = event.target?.closest?.('[data-liquid-glass]')
-    if (!target) return
-    const rect = target.getBoundingClientRect()
-    if (!rect.width || !rect.height) return
-    const mx = ((event.clientX - rect.left) / rect.width) * 100
-    const my = ((event.clientY - rect.top) / rect.height) * 100
-    target.style.setProperty('--lg-mx', `${mx.toFixed(1)}%`)
-    target.style.setProperty('--lg-my', `${my.toFixed(1)}%`)
-  }
-
-  window.addEventListener('pointermove', onPointerMove, { passive: true })
 }
