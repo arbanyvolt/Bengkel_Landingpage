@@ -177,8 +177,8 @@ main > #estimasi {
 }
 #estimasi article { padding: 22px 18px; gap: 4px }
 #estimasi article p { font-size: 13px }
-#info-bengkel article { background: transparent; border-width: 1px 0 0; padding-inline: 0; padding-right: 14px }
-#info-bengkel article .chapter-selected { background: none; color: #c5a064; justify-content: flex-start }
+#info-bengkel article { background: var(--color-workshop-surface); border: 1px solid var(--color-workshop-line); padding: 20px }
+#info-bengkel article .chapter-selected { background: var(--color-workshop-tint); color: var(--color-workshop-gold); border: 1px solid #c5a06444 }
 @supports (animation-timeline: view()) {
   @media (prefers-reduced-motion:no-preference) {
     .chapter-title h2 {
