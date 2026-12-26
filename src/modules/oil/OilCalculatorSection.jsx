@@ -361,7 +361,7 @@ export default function OilCalculatorSection({
                   {activeSlide.name}
                 </h3>
               </div>
-              <span className="rounded-sm border border-[var(--color-workshop-line)] bg-white px-2.5 py-1 text-xs font-semibold text-[var(--color-workshop-steel)]">
+              <span className="rounded-sm border border-[var(--color-workshop-line)] bg-[var(--color-workshop-surface)] px-2.5 py-1 text-xs font-semibold text-[var(--color-workshop-steel)]">
                 {activeSlide.action}
               </span>
             </div>
@@ -657,7 +657,7 @@ export default function OilCalculatorSection({
                     type="button"
                     aria-expanded={showDetail}
                     onClick={() => setShowDetail((v) => !v)}
-                    className="flex min-h-[44px] w-full cursor-pointer items-center justify-between gap-2 px-3 py-2 text-left text-xs font-semibold text-[var(--color-workshop-ink)] transition hover:bg-white/60"
+                    className="flex min-h-[44px] w-full cursor-pointer items-center justify-between gap-2 px-3 py-2 text-left text-xs font-semibold text-[var(--color-workshop-ink)] transition hover:bg-white/10"
                   >
                     <span className="inline-flex items-center gap-2">
                       <Info className="h-4 w-4 shrink-0 text-[var(--color-workshop-steel)]" aria-hidden="true" />
@@ -730,7 +730,7 @@ export default function OilCalculatorSection({
               type="button"
               onClick={() => handleStepSlide(-1)}
               aria-label="Komponen sebelumnya"
-              className="inline-flex min-h-[44px] min-w-[44px] shrink-0 cursor-pointer items-center justify-center rounded-md border border-[var(--color-workshop-line)] bg-white text-[var(--color-workshop-ink)] transition hover:border-[var(--color-workshop-steel)]"
+              className="inline-flex min-h-[44px] min-w-[44px] shrink-0 cursor-pointer items-center justify-center rounded-md border border-[var(--color-workshop-line)] bg-[var(--color-workshop-surface)] text-[var(--color-workshop-ink)] transition hover:border-[var(--color-workshop-steel)]"
             >
               <ChevronLeft className="h-4 w-4" aria-hidden="true" />
             </button>
@@ -738,7 +738,7 @@ export default function OilCalculatorSection({
             <div
               role="tablist"
               aria-label="Pilih komponen perawatan"
-              className="flex min-w-0 flex-1 items-center gap-2 overflow-x-auto py-0.5"
+              className="flex min-w-0 flex-1 items-center gap-2 overflow-x-auto py-0.5 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
             >
               {slides.map((slide) => {
                 const isActive = slide.id === activeSlide.id
@@ -755,13 +755,13 @@ export default function OilCalculatorSection({
                     onClick={() => setActiveSlideId(slide.id)}
                     className={`inline-flex min-h-[44px] shrink-0 cursor-pointer items-center gap-1.5 whitespace-nowrap rounded-md border px-3.5 py-2 text-xs font-semibold transition ${
                       isActive
-                        ? 'border-[var(--color-workshop-steel)] bg-[var(--color-workshop-steel)] text-white'
-                        : 'border-[var(--color-workshop-line)] bg-white text-[var(--color-workshop-ink)] hover:border-[var(--color-workshop-steel)]/60'
+                        ? 'border-[var(--color-workshop-steel)] chapter-selected'
+                        : 'border-[var(--color-workshop-line)] bg-[var(--color-workshop-surface)] text-[var(--color-workshop-ink)] hover:border-[var(--color-workshop-steel)]/60'
                     }`}
                   >
                     {isSavedInBrief && (
                       <Check
-                        className={`h-3.5 w-3.5 ${isActive ? 'text-emerald-300' : 'text-emerald-700'}`}
+                        className={`h-3.5 w-3.5 ${isActive ? 'text-emerald-700' : 'text-emerald-400'}`}
                         aria-hidden="true"
                       />
                     )}
@@ -775,7 +775,7 @@ export default function OilCalculatorSection({
               type="button"
               onClick={() => handleStepSlide(1)}
               aria-label="Komponen berikutnya"
-              className="inline-flex min-h-[44px] min-w-[44px] shrink-0 cursor-pointer items-center justify-center rounded-md border border-[var(--color-workshop-line)] bg-white text-[var(--color-workshop-ink)] transition hover:border-[var(--color-workshop-steel)]"
+              className="inline-flex min-h-[44px] min-w-[44px] shrink-0 cursor-pointer items-center justify-center rounded-md border border-[var(--color-workshop-line)] bg-[var(--color-workshop-surface)] text-[var(--color-workshop-ink)] transition hover:border-[var(--color-workshop-steel)]"
             >
               <ChevronRight className="h-4 w-4" aria-hidden="true" />
             </button>

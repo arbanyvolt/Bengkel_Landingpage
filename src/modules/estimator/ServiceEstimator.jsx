@@ -204,9 +204,9 @@ export default function ServiceEstimator({
 
         <div className="mt-7 grid items-start gap-6 lg:grid-cols-12">
           {/* Service List */}
-          <div className="grid gap-3 sm:grid-cols-2 lg:col-span-8">
+          <div className="grid items-start gap-3 sm:grid-cols-2 lg:col-span-8">
             {filteredServices.length === 0 ? (
-              <div className="rounded-2xl border border-dashed border-[var(--color-workshop-line)] bg-white p-6 text-center text-sm text-[var(--color-workshop-muted)] sm:col-span-2">
+              <div className="rounded-2xl border border-dashed border-[var(--color-workshop-line)] bg-[var(--color-workshop-surface)] p-6 text-center text-sm text-[var(--color-workshop-muted)] sm:col-span-2">
                 Tidak ada layanan pada kategori ini untuk jenis motor yang dipilih.
               </div>
             ) : filteredServices.map((svc) => {
@@ -254,63 +254,73 @@ export default function ServiceEstimator({
                     </button>
                   </div>
 
-                  {/* Collapsible service detail */}
-                  <div className="mt-2">
-                    <button
-                      type="button"
-                      aria-expanded={Boolean(expandedIds[svc.id])}
-                      onClick={() => toggleDetail(svc.id)}
-                      className="inline-flex min-h-[32px] cursor-pointer items-center gap-1 text-[11px] font-semibold text-[var(--color-workshop-steel)] transition hover:text-[var(--color-workshop-accent)]"
-                    >
-                      Detail pengerjaan
-                      <ChevronDown
-                        aria-hidden="true"
-                        className={`h-3.5 w-3.5 transition-transform duration-200 ${
-                          expandedIds[svc.id] ? 'rotate-180' : ''
-                        }`}
-                      />
-                    </button>
-                    {expandedIds[svc.id] && (
-                      <p className="mt-1.5 rounded-lg bg-[var(--color-workshop-bg)]/80 px-2.5 py-2 text-[11px] leading-relaxed text-[var(--color-workshop-muted)]">
-                        {svc.description}
-                        {svc.requiresLiquidCooling && selectedModel?.liquidCooled === null
-                          ? ' (Berlaku jika motor beradiator.)'
-                          : ''}
-                      </p>
-                    )}
-                  </div>
-
-                  {/* Part options */}
-                  <div className="mt-4 mb-4 flex flex-wrap gap-1.5">
+                  {/* Part options: equal 2-column full-width tiles */}
+                  <div className="mt-3 mb-2 grid grid-cols-1 gap-2 min-[350px]:grid-cols-2">
                     {svc.partOptions.map((opt) => {
                       const optActive = isSelected && activeOpt?.id === opt.id
+                      const hasExtraPrice = (opt.priceMin || 0) > 0 || (opt.priceMax || 0) > 0
                       return (
                         <button
                           key={opt.id}
                           type="button"
                           aria-pressed={optActive}
                           onClick={() => onChangePartOption(svc.id, opt.id)}
-                          className={`rounded-lg border px-2.5 py-1 text-[11px] font-medium transition ${
+                          className={`flex w-full flex-col items-start justify-center gap-0.5 rounded-lg border px-3 py-2 text-left transition ${
                             optActive
                               ? 'border-[var(--color-workshop-steel)] chapter-selected'
                               : 'border-[var(--color-workshop-line)] bg-[var(--color-workshop-bg)] text-[var(--color-workshop-ink)] hover:border-[var(--color-workshop-steel)]/40'
                           }`}
                         >
-                          {opt.label}
+                          <span className="text-xs font-semibold leading-snug">{opt.label}</span>
+                          <span
+                            className={`text-[11px] leading-tight ${
+                              optActive ? 'opacity-80' : 'text-[var(--color-workshop-muted)]'
+                            }`}
+                          >
+                            {hasExtraPrice
+                              ? `+ ${formatRupiahRange(opt.priceMin, opt.priceMax)}`
+                              : 'Termasuk jasa'}
+                          </span>
                         </button>
                       )
                     })}
                   </div>
 
-                  <div className="mt-auto flex items-center justify-between border-t border-[var(--color-workshop-line)] pt-3.5 text-xs">
-                    <span className="inline-flex items-center gap-1 text-[var(--color-workshop-muted)]">
-                      <Clock className="h-3.5 w-3.5" aria-hidden="true" />
-                      {svc.durationLabel || `~${svc.durationMinutes} mnt`}
-                    </span>
+                  <div className="flex flex-wrap items-center justify-between gap-2 border-t border-[var(--color-workshop-line)] pt-2 text-xs">
+                    <div className="flex items-center gap-2">
+                      <span className="inline-flex items-center gap-1 text-[var(--color-workshop-muted)]">
+                        <Clock className="h-3.5 w-3.5" aria-hidden="true" />
+                        {svc.durationLabel || `~${svc.durationMinutes} mnt`}
+                      </span>
+                      <span className="text-[var(--color-workshop-line)]" aria-hidden="true">·</span>
+                      <button
+                        type="button"
+                        aria-expanded={Boolean(expandedIds[svc.id])}
+                        onClick={() => toggleDetail(svc.id)}
+                        className="inline-flex cursor-pointer items-center gap-0.5 font-semibold text-[var(--color-workshop-accent)] hover:underline"
+                      >
+                        {expandedIds[svc.id] ? 'Tutup' : 'Detail'}
+                        <ChevronDown
+                          aria-hidden="true"
+                          className={`h-3.5 w-3.5 transition-transform duration-200 ${
+                            expandedIds[svc.id] ? 'rotate-180' : ''
+                          }`}
+                        />
+                      </button>
+                    </div>
                     <span className="font-bold text-[var(--color-workshop-steel)]">
                       {formatRupiahRange(combinedMin, combinedMax)}
                     </span>
                   </div>
+
+                  {expandedIds[svc.id] && (
+                    <p className="mt-1 rounded-lg bg-[var(--color-workshop-bg)]/80 px-3 py-2 text-xs leading-relaxed text-[var(--color-workshop-muted)]">
+                      {svc.description}
+                      {svc.requiresLiquidCooling && selectedModel?.liquidCooled === null
+                        ? ' (Berlaku jika motor beradiator.)'
+                        : ''}
+                    </p>
+                  )}
                 </article>
               )
             })}

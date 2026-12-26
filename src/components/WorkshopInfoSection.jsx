@@ -54,7 +54,7 @@ export default function WorkshopInfoSection({ workshop, liveStatus }) {
             return (
               <article
                 key={item.title}
-                className="rounded-2xl border border-[var(--color-workshop-line)] bg-[var(--color-workshop-bg)]/60 p-5 transition hover:-translate-y-0.5 hover:bg-[var(--color-workshop-surface)] hover:shadow-sm"
+                className="rounded-2xl border border-[var(--color-workshop-line)] bg-[var(--color-workshop-surface)] p-5 transition hover:-translate-y-0.5 hover:border-[var(--color-workshop-gold)]/50"
               >
                 <div className="mb-3 flex h-9 w-9 items-center justify-center rounded-xl chapter-selected">
                   <Icon className="h-4 w-4" aria-hidden="true" />
@@ -188,7 +188,7 @@ export default function WorkshopInfoSection({ workshop, liveStatus }) {
         <div className="mt-14 grid gap-8 lg:grid-cols-12">
           <div className="lg:col-span-4">
             <p className="text-xs font-bold tracking-[0.14em] text-[var(--color-workshop-accent)] uppercase">
-              Pertanyaan Umum
+              Tanya Jawab
             </p>
             <h3 className="mt-2 font-display text-2xl font-bold text-[var(--color-workshop-ink)]">
               Pertanyaan umum
@@ -201,13 +201,13 @@ export default function WorkshopInfoSection({ workshop, liveStatus }) {
               return (
                 <div
                   key={faq.question}
-                  className="overflow-hidden rounded-2xl border border-[var(--color-workshop-line)] bg-[var(--color-workshop-bg)]/50 transition"
+                  className="overflow-hidden rounded-2xl border border-[var(--color-workshop-line)] bg-[var(--color-workshop-surface)] transition"
                 >
                   <button
                     type="button"
                     onClick={() => setOpenFaq(isOpen ? -1 : idx)}
                     aria-expanded={isOpen}
-                    className="flex w-full items-center justify-between gap-4 px-5 py-4 text-left"
+                    className="flex w-full items-center justify-between gap-4 px-5 py-4 text-left transition hover:bg-white/[0.04]"
                   >
                     <span className="text-sm font-bold text-[var(--color-workshop-ink)]">
                       {faq.question}
@@ -220,7 +220,7 @@ export default function WorkshopInfoSection({ workshop, liveStatus }) {
                     />
                   </button>
                   {isOpen && (
-                    <div className="border-t border-[var(--color-workshop-line)] bg-[var(--color-workshop-surface)] px-5 py-4 text-sm leading-relaxed text-[var(--color-workshop-muted)]">
+                    <div className="border-t border-[var(--color-workshop-line)] bg-[var(--color-workshop-bg)] px-5 py-4 text-sm leading-relaxed text-[var(--color-workshop-muted)]">
                       {faq.answer}
                     </div>
                   )}
