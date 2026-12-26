@@ -90,11 +90,14 @@ html:has(#bjm-menu[open]) { overflow: hidden }
   max-height: none;
   margin: 0;
   overflow-x: hidden;
+  scrollbar-width: none;
+  -ms-overflow-style: none;
   background: var(--color-workshop-accent);
   color: var(--color-workshop-bg);
   opacity: 0;
   transition: opacity .3s .3s, display .6s allow-discrete, overlay .6s allow-discrete;
 }
+#bjm-menu::-webkit-scrollbar { display: none }
 #bjm-menu[open] {
   display: grid;
   grid-template-rows: auto 1fr auto;

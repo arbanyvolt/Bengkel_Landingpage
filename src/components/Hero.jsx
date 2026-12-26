@@ -37,12 +37,31 @@ const OPEN_SCROLL_Y = 16
 const CLOSE_SCROLL_Y = 8
 const DOLLY_START = 0.12
 const DOLLY_END = 0.42
-const POWER_START = 0.405
-const POWER_END = 0.44
-const BOOT_START = 0.44
-const BOOT_TYPE_END = 0.54
+const POWER_START = 0.42
+const POWER_END = 0.455
+const BOOT_START = 0.455
+const BOOT_TYPE_END = 0.55
 const DIVE_START = 0.76
 const DIVE_END = 0.95
+
+// Exact inner glass seam measurements on src/assets/tur/monitor.webp (1920x1080)
+const GLASS_W_RATIO = 807 / 1920
+const GLASS_H_RATIO = 466.5 / 1080
+const GLASS_CY_RATIO = -158.25 / 1080
+const GLASS_SKEW_DEG = 1.3
+const GLASS_SKEW_TAN = Math.tan((GLASS_SKEW_DEG * Math.PI) / 180)
+
+// Auto-dive into full-screen slogan when scrolling down and stopping near/inside the dive transition
+const AUTO_DIVE_MIN_P = 0.72
+const AUTO_DIVE_MAX_P = 0.965
+const AUTO_DIVE_TARGET_P = 0.975
+const AUTO_DIVE_IDLE_MS = 170
+
+const TRAIL_PHOTOS = Array.from(
+  { length: 16 },
+  (_, index) => `/tur/trail/${String(index + 1).padStart(2, '0')}.webp`
+)
+const TRAIL_MAX_CARDS = 14
 
 const mix = (a, b, t) => a + (b - a) * t
 const clamp = (v) => Math.min(1, Math.max(0, v))
@@ -92,6 +111,8 @@ function animateWords(words, progress, exiting) {
 export default function Hero({ workshop, liveStatus }) {
   const rootRef = useRef(null)
   const videoRef = useRef(null)
+  const safeRef = useRef(null)
+  const trailRef = useRef(null)
 
   const [motion, setMotion] = useState(() => matchMedia(motionQuery).matches)
   const [desktopZoom, setDesktopZoom] = useState(() => matchMedia(desktopQuery).matches)
@@ -100,11 +121,14 @@ export default function Hero({ workshop, liveStatus }) {
   const [activeSlide, setActiveSlide] = useState(0)
   const [typedChars, setTypedChars] = useState(0)
   const [showSkip, setShowSkip] = useState(false)
+  const [trailHintVisible, setTrailHintVisible] = useState(true)
 
   const activeSlideRef = useRef(0)
   const typedCharsRef = useRef(0)
   const showSkipRef = useRef(false)
   const videoReadyRef = useRef(false)
+  const trailActiveRef = useRef(false)
+  const trailPreloadedRef = useRef(false)
 
   const scrollToProgress = useCallback((targetP) => {
     const section = rootRef.current
@@ -208,7 +232,13 @@ export default function Hero({ workshop, liveStatus }) {
     const sheet = anatomy.querySelector('.anatomy-sheet')
     const scooter = sheet.querySelector('.ride-scooter')
     const exhaust = scooter.querySelectorAll('.exhaust-cloud')
-    let width, height, sceneHeight, bikeWidth, tourDistance, rideDistance, lastRide
+    let width, height, sceneWidth, sceneHeight, bikeWidth, tourDistance, rideDistance, lastRide
+    let prevScrollY = window.scrollY
+    let scrollingDown = false
+    let snapTimer = 0
+    let autoSnapping = false
+    let autoSnapResetTimer = 0
+    const sceneEl = section.querySelector('.tour-scene')
     const title = section.querySelector('h1')
     const heading = section.querySelector('.monitor-slogan')
     const words = heading.querySelectorAll('.slogan-word')
@@ -231,9 +261,24 @@ export default function Hero({ workshop, liveStatus }) {
       lastRide = undefined
       rideDistance = height * 1.5
       tourDistance = section.offsetHeight - height - rideDistance
-      sceneHeight = Math.max(height, (width * 9) / 16)
+      sceneWidth = sceneEl?.clientWidth || Math.max(width, (height * 16) / 9)
+      sceneHeight = sceneEl?.clientHeight || Math.max(height, (width * 9) / 16)
+      section.style.setProperty('--stage-w', width + 'px')
+      section.style.setProperty('--stage-h', height + 'px')
     }
     measure()
+
+    const cancelAutoDive = () => {
+      if (snapTimer) {
+        clearTimeout(snapTimer)
+        snapTimer = 0
+      }
+      if (autoSnapResetTimer) {
+        clearTimeout(autoSnapResetTimer)
+        autoSnapResetTimer = 0
+      }
+      autoSnapping = false
+    }
 
     const readProgress = () => {
       const rect = section.getBoundingClientRect()
@@ -284,22 +329,31 @@ export default function Hero({ workshop, liveStatus }) {
       }
 
       const dive = smoothstep((p - DIVE_START) / (DIVE_END - DIVE_START))
-      // On narrow screens the sides of the physical monitor are outside the viewport.
-      // Keep text inside the crop and extend white just past the skewed edges.
-      const glassWidth = sceneHeight * (16 / 9) * 0.4185
-      const glassHeight = sceneHeight * 0.4287
-      const offset = Math.max(-sceneHeight * 0.1468, 84 + glassHeight / 2 - height / 2)
-      const lift = offset + sceneHeight * 0.1468
-      const panelWidth = Math.min(glassWidth, width + glassHeight * 0.035)
-      const scale = mix(1, Math.max(width / glassWidth, height / glassHeight), dive)
+      // Lock the carbon screen glass to the exact inner monitor bezel at every frame of dive
+      // across desktop, ultrawide, tablet, and mobile viewports.
+      const glassWidth = sceneWidth * GLASS_W_RATIO
+      const glassHeight = sceneHeight * GLASS_H_RATIO
+      const naturalY = sceneHeight * GLASS_CY_RATIO
+      const navSafeTop = width < 1024 ? 72 : 84
+      const offset = Math.max(naturalY, navSafeTop + glassHeight / 2 - height / 2)
+      const lift = offset - naturalY
+      const maxScale =
+        Math.max(
+          width / Math.max(1, glassWidth - glassHeight * GLASS_SKEW_TAN * 2),
+          height / glassHeight
+        ) * 1.04
+      const scale = mix(1, maxScale, dive)
+      const panelWidth = glassWidth * scale
+      const panelHeight = glassHeight * scale
       const panelY = offset * (1 - dive)
       // The background is translated before scaling. Compensate so the
-      // bezel stays centered behind the unscaled HTML throughout the zoom.
+      // bezel stays pixel-locked behind the glass throughout the zoom.
       const ty = ((lift * dolly + offset * ((1 - dive) / scale - 1)) / sceneHeight) * 100
-      const glassSkew = 1.7 * (1 - dive)
-      section.style.setProperty('--panel-w', mix(panelWidth, width, dive) + 'px')
-      section.style.setProperty('--panel-h', mix(glassHeight, height, dive) + 'px')
-      section.style.setProperty('--panel-y', panelY + 'px')
+      // Keep exact bezel skew until all four bezel edges have left the viewport, then straighten smoothly.
+      const glassSkew = GLASS_SKEW_DEG * (1 - smoothstep((dive - 0.94) / 0.06))
+      section.style.setProperty('--panel-w', panelWidth.toFixed(2) + 'px')
+      section.style.setProperty('--panel-h', panelHeight.toFixed(2) + 'px')
+      section.style.setProperty('--panel-y', panelY.toFixed(2) + 'px')
       section.style.setProperty('--approach', useFilm ? 0 : dolly)
       section.style.setProperty('--shutter-alpha', 1 - smoothstep(dolly / 0.12))
 
@@ -316,6 +370,24 @@ export default function Hero({ workshop, liveStatus }) {
       section.dataset.parked = dolly > 0.94 ? 'yes' : 'no'
       const screen = power > 0 ? 'on' : 'off'
       if (section.dataset.screen !== screen) section.dataset.screen = screen
+
+      const trailOn = dive >= 0.92 && progress < 1.06
+      if (trailActiveRef.current !== trailOn) {
+        trailActiveRef.current = trailOn
+        section.dataset.trail = trailOn ? 'on' : 'off'
+        if (!trailOn && trailRef.current) {
+          trailRef.current.replaceChildren()
+        }
+      }
+
+      if (power > 0 && !trailPreloadedRef.current) {
+        trailPreloadedRef.current = true
+        for (const src of TRAIL_PHOTOS) {
+          const img = new Image()
+          img.decoding = 'async'
+          img.src = src
+        }
+      }
 
       // Progressive boot typing driven directly by scroll
       const bootProgress = clamp((p - BOOT_START) / (BOOT_TYPE_END - BOOT_START))
@@ -388,11 +460,36 @@ export default function Hero({ workshop, liveStatus }) {
       // A small nudge starts the entire shutter travel, even after scrolling stops.
       // Separate thresholds prevent flicker when reversing near the top.
       const y = window.scrollY
+      const deltaY = y - prevScrollY
+      prevScrollY = y
+      if (Math.abs(deltaY) > 0.5) scrollingDown = deltaY > 0
+
       if ((closed && y > OPEN_SCROLL_Y) || (!closed && y <= CLOSE_SCROLL_Y)) {
         closed = y <= CLOSE_SCROLL_Y
         setClosed(closed)
       }
       const progress = readProgress()
+
+      // If scrolling pauses right near or partway through diving into the monitor,
+      // automatically complete the dive into the full-screen slogan view.
+      if (!autoSnapping && initialized) {
+        if (snapTimer) clearTimeout(snapTimer)
+        if (progress >= AUTO_DIVE_MIN_P && progress < AUTO_DIVE_MAX_P && (scrollingDown || progress >= 0.85)) {
+          snapTimer = setTimeout(() => {
+            snapTimer = 0
+            const currentP = readProgress()
+            if (currentP >= AUTO_DIVE_MIN_P && currentP < AUTO_DIVE_MAX_P) {
+              autoSnapping = true
+              scrollToProgress(AUTO_DIVE_TARGET_P)
+              autoSnapResetTimer = setTimeout(() => {
+                autoSnapping = false
+                autoSnapResetTimer = 0
+              }, 850)
+            }
+          }, AUTO_DIVE_IDLE_MS)
+        }
+      }
+
       if (initialized && progress === targetP) return
       targetP = progress
 
@@ -418,8 +515,12 @@ export default function Hero({ workshop, liveStatus }) {
     syncScroll()
     window.addEventListener('scroll', syncScroll, { passive: true })
     window.addEventListener('resize', resize)
+    window.addEventListener('wheel', cancelAutoDive, { passive: true })
+    window.addEventListener('touchstart', cancelAutoDive, { passive: true })
+    window.addEventListener('keydown', cancelAutoDive, { passive: true })
 
     return () => {
+      cancelAutoDive()
       observer.disconnect()
       cancelAnimationFrame(rafId)
       video?.removeEventListener('error', kick)
@@ -428,14 +529,150 @@ export default function Hero({ workshop, liveStatus }) {
       video?.removeEventListener('canplay', kick)
       window.removeEventListener('scroll', syncScroll)
       window.removeEventListener('resize', resize)
+      window.removeEventListener('wheel', cancelAutoDive)
+      window.removeEventListener('touchstart', cancelAutoDive)
+      window.removeEventListener('keydown', cancelAutoDive)
       sheet.inert = false
       delete sheet.dataset.riding
       sheet.style.removeProperty('--pull')
       section.removeAttribute('style')
       delete section.dataset.screen
       delete section.dataset.parked
+      delete section.dataset.trail
+      trailActiveRef.current = false
     }
-  }, [motion, desktopZoom])
+  }, [motion, desktopZoom, scrollToProgress])
+
+  // Cursor-driven workshop photo trail on the full-screen slogan view
+  useEffect(() => {
+    if (!motion) return
+    let lastX = null
+    let lastY = null
+    let photoIndex = 0
+    let zCounter = 1
+    let spawnCount = 0
+
+    const spawnCard = (x, y, dx, dy) => {
+      const container = trailRef.current
+      if (!container) return
+
+      const card = document.createElement('figure')
+      card.className = 'trail-card'
+      card.style.left = `${x}px`
+      card.style.top = `${y}px`
+      card.style.zIndex = String(zCounter++)
+
+      const img = document.createElement('img')
+      img.src = TRAIL_PHOTOS[photoIndex % TRAIL_PHOTOS.length]
+      img.alt = ''
+      img.decoding = 'async'
+      img.draggable = false
+      card.appendChild(img)
+      photoIndex += 1
+
+      container.appendChild(card)
+      while (container.childElementCount > TRAIL_MAX_CARDS) {
+        container.firstElementChild?.remove()
+      }
+
+      const dist = Math.hypot(dx, dy) || 1
+      const driftX = Math.max(-28, Math.min(28, (dx / dist) * 20))
+      const driftY = Math.max(-22, Math.min(22, (dy / dist) * 14))
+
+      if (card.animate) {
+        const anim = card.animate(
+          [
+            {
+              opacity: 0,
+              transform: 'translate3d(-50%, -50%, 0) scale(0.84)',
+            },
+            {
+              opacity: 1,
+              transform: `translate3d(calc(-50% + ${(driftX * 0.45).toFixed(1)}px), calc(-50% + ${(driftY * 0.45).toFixed(1)}px), 0) scale(1)`,
+              offset: 0.16,
+            },
+            {
+              opacity: 0.98,
+              transform: `translate3d(calc(-50% + ${(driftX * 0.78).toFixed(1)}px), calc(-50% + ${(driftY * 0.78).toFixed(1)}px), 0) scale(0.97)`,
+              offset: 0.56,
+            },
+            {
+              opacity: 0,
+              transform: `translate3d(calc(-50% + ${driftX.toFixed(1)}px), calc(-50% + ${driftY.toFixed(1)}px), 0) scale(0.76)`,
+            },
+          ],
+          {
+            duration: 1450,
+            easing: 'cubic-bezier(0.22, 1, 0.36, 1)',
+            fill: 'forwards',
+          }
+        )
+        anim.onfinish = () => card.remove()
+      } else {
+        setTimeout(() => card.remove(), 1100)
+      }
+
+      spawnCount += 1
+      if (spawnCount === 3) {
+        setTrailHintVisible(false)
+      }
+    }
+
+    const handlePointer = (event, forceSpawn = false) => {
+      if (!trailActiveRef.current) return
+      if (document.querySelector('#bjm-menu[open]')) return
+      if (event.target?.closest?.('button, a, input, select, textarea, [role="dialog"]')) return
+
+      const safe = safeRef.current
+      if (!safe) return
+      const rect = safe.getBoundingClientRect()
+      const x = event.clientX - rect.left
+      const y = event.clientY - rect.top
+      if (x < 0 || y < 0 || x > rect.width || y > rect.height) return
+
+      const threshold = event.pointerType === 'touch' ? 56 : 76
+      if (!forceSpawn && lastX !== null && lastY !== null) {
+        const dx = x - lastX
+        const dy = y - lastY
+        if (Math.hypot(dx, dy) < threshold) return
+        lastX = x
+        lastY = y
+        spawnCard(x, y, dx, dy)
+        return
+      }
+
+      const dx = lastX !== null ? x - lastX : 18
+      const dy = lastY !== null ? y - lastY : -6
+      lastX = x
+      lastY = y
+      spawnCard(x, y, dx, dy)
+    }
+
+    const onPointerMove = (e) => {
+      if (e.pointerType === 'touch') return
+      handlePointer(e, false)
+    }
+
+    const onPointerDown = (e) => {
+      if (e.pointerType !== 'touch') return
+      handlePointer(e, true)
+    }
+
+    const onPointerLeave = () => {
+      lastX = null
+      lastY = null
+    }
+
+    window.addEventListener('pointermove', onPointerMove, { passive: true })
+    window.addEventListener('pointerdown', onPointerDown, { passive: true })
+    document.addEventListener('pointerleave', onPointerLeave)
+
+    return () => {
+      window.removeEventListener('pointermove', onPointerMove)
+      window.removeEventListener('pointerdown', onPointerDown)
+      document.removeEventListener('pointerleave', onPointerLeave)
+    }
+  }, [motion])
 
   const handleOpenDoorClick = () => scrollToProgress(DOLLY_START)
 
@@ -445,6 +682,7 @@ export default function Hero({ workshop, liveStatus }) {
       className={`tour${motion ? ' tour-animated' : ' tour-static'}${desktopZoom ? ' tour-zoom' : ''}${!isClosed ? ' is-open' : ''}`}
       data-screen="off"
       data-parked="no"
+      data-trail="off"
       data-slide={activeSlide}
       ref={rootRef}
     >
@@ -511,24 +749,33 @@ export default function Hero({ workshop, liveStatus }) {
                 aria-label={`Layar komputer layanan ${workshop.shortName}`}
               >
                 <div className="monitor-power-flash" aria-hidden="true" />
+                <div className="monitor-safe" ref={safeRef}>
+                  <div className="slogan-trail" ref={trailRef} aria-hidden="true" />
 
-                <div className="monitor-id" inert={activeSlide !== 1}>
-                  <BrandMark className="monitor-mark" />
-                  <span className="monitor-status" data-open={liveStatus.isOpen} title={liveStatus.detail}>
-                    {liveStatus.label}
-                  </span>
-                </div>
-                <div className="monitor-boot" inert={activeSlide !== 1}>
-                  {renderBootLines(typedChars)}
-                </div>
-                <h2 className="monitor-slogan" inert={activeSlide !== 2}>
-                  {slogan.map((word, index) => (
-                    <span key={word}>
-                      <span className="slogan-word">{word}</span>
-                      {index === 1 ? <br /> : ' '}
+                  <div className="monitor-id" inert={activeSlide !== 1}>
+                    <BrandMark className="monitor-mark" />
+                    <span className="monitor-status" data-open={liveStatus.isOpen} title={liveStatus.detail}>
+                      {liveStatus.label}
                     </span>
-                  ))}
-                </h2>
+                  </div>
+                  <div className="monitor-boot" inert={activeSlide !== 1}>
+                    {renderBootLines(typedChars)}
+                  </div>
+                  <h2 className="monitor-slogan" inert={activeSlide !== 2}>
+                    {slogan.map((word, index) => (
+                      <span key={word}>
+                        <span className="slogan-word">{word}</span>
+                        {index === 1 ? <br /> : ' '}
+                      </span>
+                    ))}
+                  </h2>
+                  {trailHintVisible && (
+                    <p className="trail-hint" aria-hidden="true">
+                      <span className="trail-hint-desktop">Gerakkan kursor untuk melihat galeri bengkel</span>
+                      <span className="trail-hint-touch">Sentuh layar untuk melihat galeri bengkel</span>
+                    </p>
+                  )}
+                </div>
               </div>
             </>
           ) : (
